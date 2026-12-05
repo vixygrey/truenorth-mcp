@@ -15,7 +15,7 @@
     "preflight": "bash scripts/preflight.sh"
   },
   "devDependencies": {
-    "@modelcontextprotocol/inspector": "2.16.0",
+    "@modelcontextprotocol/inspector": "2.17.0",
     "prettier": "3.10.1",
     "puppeteer": "25.19.0"
   },
