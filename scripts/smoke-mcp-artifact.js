@@ -33,7 +33,6 @@ function smokeRemovedGuardCommand(command, args, root) {
   for (const mode of [[], ['--staged'], ['--range', 'HEAD~1..HEAD']]) {
     const result = spawnSync(executable, [...args, 'guard', ...mode], {
       cwd: root,
-      input: '{"path":"example.txt"}\n',
       encoding: 'utf8',
       timeout: 10_000,
     });
