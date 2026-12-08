@@ -333,6 +333,54 @@ fn checked_in_historical_manifest_migrates_an_exact_legacy_workspace() {
     );
 }
 
+#[test]
+fn previous_bundle_version_upgrades_without_rewriting_skills() {
+    let package = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("repository root")
+        .join("npm");
+    let repo = tempdir().expect("repo");
+    let package_path = package.to_str().expect("package path");
+    assert_success(run(
+        repo.path(),
+        &["init", "--profile", "generic", "--bundle-dir", package_path],
+    ));
+    let manifest_path = repo.path().join(".agent/workspace-manifest.yml");
+    let current = fs::read_to_string(&manifest_path).expect("current workspace manifest");
+    let previous = current.replacen(
+        &format!("bundle_version: {}", env!("CARGO_PKG_VERSION")),
+        "bundle_version: 2.0.0",
+        1,
+    );
+    assert_ne!(previous, current);
+    fs::write(&manifest_path, &previous).expect("previous workspace manifest");
+    let skill_path = repo.path().join("skills/using-truenorth/SKILL.md");
+    let original_skill = fs::read(&skill_path).expect("original skill");
+    git(repo.path(), &["init"]);
+    git(repo.path(), &["config", "user.email", "test@example.com"]);
+    git(repo.path(), &["config", "user.name", "Test"]);
+    git(repo.path(), &["add", "."]);
+    git(repo.path(), &["commit", "-m", "previous release fixture"]);
+
+    assert_success(run(
+        repo.path(),
+        &["upgrade", "--check", "--bundle-dir", package_path],
+    ));
+    assert_eq!(
+        fs::read_to_string(&manifest_path).expect("manifest after check"),
+        previous
+    );
+    assert_success(run(repo.path(), &["upgrade", "--bundle-dir", package_path]));
+    assert_eq!(
+        fs::read(&skill_path).expect("skill after upgrade"),
+        original_skill
+    );
+    let upgraded = WorkspaceManifest::read_optional(repo.path())
+        .expect("read upgraded manifest")
+        .expect("upgraded manifest");
+    assert_eq!(upgraded.bundle_version, env!("CARGO_PKG_VERSION"));
+}
+
 // Historical seed bytes are test evidence only; production retains solely their digest.
 const HISTORICAL_HOOK: &str = concat!(
     "{\n",
