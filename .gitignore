@@ -51,3 +51,6 @@ node_modules/
 
 # Kiro workspace files (specs, steering, agents, hooks). No longer tracked.
 .kiro/
+
+# Generated from skills/ by scripts/sync-npm-skills.js (npm prepack). Never tracked.
+/npm/skills/

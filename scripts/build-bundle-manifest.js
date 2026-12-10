@@ -5,6 +5,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
+const { trackedSkillFiles } = require('./sync-npm-skills.js');
 const REQUIRED_PLANNING_ARTIFACTS = [
   'group-manifest',
   'group-test-plan',
@@ -20,10 +21,6 @@ function trackedPaths(repoRoot, prefix) {
     encoding: 'buffer',
   });
   return output.toString('utf8').split('\0').filter(Boolean).sort();
-}
-
-function trackedSkillPaths(repoRoot) {
-  return trackedPaths(repoRoot, 'npm/skills').map((entry) => entry.replace(/^npm\//, ''));
 }
 
 function parseCatalog(repoRoot) {
@@ -47,8 +44,7 @@ function validateCatalog(repoRoot, catalog) {
       if (!metadata[field]) throw new Error(`skills/catalog.json: set ${name} is missing ${field}`);
     }
   }
-  const rootFiles = trackedPaths(repoRoot, 'skills');
-  const rootSkills = rootFiles
+  const rootSkills = trackedPaths(repoRoot, 'skills')
     .filter((entry) => /^skills\/[^/]+\/SKILL\.md$/.test(entry))
     .map((entry) => entry.split('/')[1]);
   const declared = Object.keys(catalog.skills).sort();
@@ -62,10 +58,6 @@ function validateCatalog(repoRoot, catalog) {
       throw new Error(`skills/catalog.json: ${skill} names unknown set ${set}`);
   }
   validatePlanningArtifacts(catalog);
-  validateMirror(
-    repoRoot,
-    rootFiles.filter((entry) => entry !== 'skills/catalog.json' && entry !== 'skills/catalog.yml'),
-  );
 }
 
 function validatePlanningArtifacts(catalog) {
@@ -117,29 +109,8 @@ function validatePlanningArtifacts(catalog) {
   }
 }
 
-function validateMirror(repoRoot, rootFiles) {
-  const packageFiles = trackedPaths(repoRoot, 'npm/skills');
-  const expected = rootFiles.map((entry) => `npm/${entry}`);
-  if (JSON.stringify(packageFiles) !== JSON.stringify(expected)) {
-    throw new Error('npm/skills must contain exactly the tracked skills/ file set');
-  }
-  for (const rootRelative of rootFiles) {
-    const packageRelative = `npm/${rootRelative}`;
-    const rootPath = path.join(repoRoot, rootRelative);
-    const packagePath = path.join(repoRoot, packageRelative);
-    if (!fs.readFileSync(rootPath).equals(fs.readFileSync(packagePath))) {
-      throw new Error(`${packageRelative} differs from ${rootRelative}`);
-    }
-    const rootExecutable = (fs.statSync(rootPath).mode & 0o111) !== 0;
-    const packageExecutable = (fs.statSync(packagePath).mode & 0o111) !== 0;
-    if (rootExecutable !== packageExecutable) {
-      throw new Error(`${packageRelative} mode differs from ${rootRelative}`);
-    }
-  }
-}
-
-function fileRecord(packageRoot, relative) {
-  const absolute = path.join(packageRoot, relative);
+function fileRecord(repoRoot, relative) {
+  const absolute = path.join(repoRoot, relative);
   const bytes = fs.readFileSync(absolute);
   const executable = (fs.statSync(absolute).mode & 0o111) !== 0;
   return {
@@ -168,7 +139,7 @@ function buildManifest(repoRoot) {
     workspace_schema_version: '3',
     supported_from: ['1.0.2', '1.0.4', '1.0.5', '1.2.1'],
     skill_sets: skillSets,
-    files: trackedSkillPaths(repoRoot).map((relative) => fileRecord(packageRoot, relative)),
+    files: trackedSkillFiles(repoRoot).map((relative) => fileRecord(repoRoot, relative)),
   };
 }
 
@@ -220,5 +191,4 @@ module.exports = {
   serialized,
   validateCatalog,
   validatePlanningArtifacts,
-  validateMirror,
 };
