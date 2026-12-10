@@ -76,122 +76,35 @@ jobs:
             --notes "release-notes/v${{ steps.version.outputs.version }}.md"
 
   build-platform:
-    name: build ${{ matrix.platform }}
+    name: build
     needs: verify-release-version
-    runs-on: ${{ matrix.os }}
+    uses: ./.github/workflows/release-build.yml
+    with:
+      version: ${{ needs.verify-release-version.outputs.version }}
+  # Attest the exact archives the build uploaded. This job stays in release.yml so the
+  # attestation is signed by this workflow and the build workflow holds no OIDC permission.
+  attest-binaries:
+    name: attest native binary archives
+    needs: build-platform
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       id-token: write
       attestations: write
-    strategy:
-      # Do not cancel the other legs when one fails, so every platform failure remains visible.
-      fail-fast: false
-      matrix:
-        include:
-          - target: aarch64-apple-darwin
-            os: macos-14
-            platform: darwin-arm64
-          - target: x86_64-apple-darwin
-            os: macos-15-intel
-            platform: darwin-x64
-          - target: x86_64-unknown-linux-gnu
-            os: ubuntu-24.04
-            platform: linux-x64
-          - target: aarch64-unknown-linux-gnu
-            os: ubuntu-24.04-arm
-            platform: linux-arm64
     steps:
-      - name: Check out the release tag
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Install the pinned Rust toolchain for the target
-        uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+      - name: Download the native binary archives
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          toolchain: "1.88.0"
-          targets: ${{ matrix.target }}
-
-      - name: Cache cargo artifacts
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          workspaces: runtime
-
-      - name: Build the release binary
-        working-directory: runtime
-        run: cargo build --locked --release --target ${{ matrix.target }}
-
-      - name: Capture native builder evidence
-        run: |
-          node scripts/release-record.js capture-build-evidence \
-            --platform "${{ matrix.platform }}" \
-            --target "${{ matrix.target }}" \
-            --commit "${GITHUB_SHA}" \
-            --runner-label "${{ matrix.os }}" \
-            --runner-os "${{ runner.os }}" \
-            --runner-arch "${{ runner.arch }}" \
-            --cargo-lock runtime/Cargo.lock \
-            --output "build-${{ matrix.platform }}.json"
-
-      - name: Stage the binary into the platform package
-        shell: bash
-        run: |
-          set -euo pipefail
-          pkg_dir="npm/packages/${{ matrix.platform }}"
-          cp "runtime/target/${{ matrix.target }}/release/truenorth-mcp" "${pkg_dir}/truenorth-mcp"
-          chmod +x "${pkg_dir}/truenorth-mcp"
-
-      - name: Set up Node.js for artifact verification
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
-        with:
-          node-version-file: .node-version
-          registry-url: "https://registry.npmjs.org"
-
-      - name: Smoke the staged native artifact
-        run: |
-          node scripts/smoke-mcp-artifact.js \
-            --expected-version "${{ needs.verify-release-version.outputs.version }}" \
-            -- "npm/packages/${{ matrix.platform }}/truenorth-mcp"
-
-      - name: Archive the public native binary
-        run: |
-          tar -C "runtime/target/${{ matrix.target }}/release" \
-            -czf "truenorth-mcp-v${{ needs.verify-release-version.outputs.version }}-${{ matrix.platform }}.tar.gz" \
-            truenorth-mcp
-
+          pattern: release-binary-*
+          path: release-binaries
+          merge-multiple: true
       - name: Attest native binary archive provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: "truenorth-mcp-v${{ needs.verify-release-version.outputs.version }}-${{ matrix.platform }}.tar.gz"
-
-      - name: Upload the public native binary archive
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-binary-${{ matrix.platform }}
-          path: truenorth-mcp-v${{ needs.verify-release-version.outputs.version }}-${{ matrix.platform }}.tar.gz
-          if-no-files-found: error
-      # GitHub Actions directory artifacts normalize file modes. The tar archive is the
-      # private release handoff format so the executable mode survives the later download.
-      - name: Archive the verified platform package
-        run: |
-          tar -C "npm/packages/${{ matrix.platform }}" \
-            -cf "release-package-${{ matrix.platform }}.tar" .
-
-      - name: Upload the verified platform package archive
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-package-${{ matrix.platform }}
-          path: release-package-${{ matrix.platform }}.tar
-          if-no-files-found: error
-
-      - name: Upload native builder evidence
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: release-evidence-build-${{ matrix.platform }}
-          path: build-${{ matrix.platform }}.json
-          if-no-files-found: error
-
+          subject-path: "release-binaries/*.tar.gz"
   authorize-publication:
     name: authorize publication
-    needs: [verify-release-version, build-platform]
+    needs: [verify-release-version, build-platform, attest-binaries]
     runs-on: ubuntu-24.04
     environment:
       name: release-publication
