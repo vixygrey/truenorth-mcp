@@ -1,6 +1,6 @@
 [package]
 name = "truenorth-mcp"
-version = "2.0.0"
+version = "2.0.1"
 edition = "2024"
 description = "Active, protocol-first MCP execution runtime for spec-driven engineering discipline"
 license = "MIT"
@@ -18,7 +18,7 @@ default = []
 tree-sitter = ["dep:tree-sitter", "dep:tree-sitter-rust"]
 
 [dependencies]
-rmcp = { version = "3.4", features = ["server", "macros", "schemars", "transport-io"] }
+rmcp = { version = "3.4", default-features = false, features = ["base64", "server", "macros", "schemars", "transport-io"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "io-std", "signal", "sync"] }
 serde = { version = "1", features = ["derive"] }
 saneyaml = "=0.3.1"
@@ -54,5 +54,5 @@ proptest = "1"
 # The `client` feature powers the in-process client in the integration test. Cargo unifies
 # it with the runtime `rmcp` features for test builds only, so the shipped binary stays
 # server-only.
-rmcp = { version = "3.4", features = ["client"] }
+rmcp = { version = "3.4", default-features = false, features = ["client"] }
 tokio = { version = "1", features = ["io-util"] }

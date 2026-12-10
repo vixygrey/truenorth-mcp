@@ -1,6 +1,6 @@
 {
   "name": "truenorth-mcp",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Thin launcher for the TrueNorth-MCP native binary.",
   "license": "MIT",
   "repository": {
@@ -20,10 +20,10 @@
     "node": ">=18"
   },
   "optionalDependencies": {
-    "@truenorth-mcp/darwin-arm64": "2.0.0",
-    "@truenorth-mcp/darwin-x64": "2.0.0",
-    "@truenorth-mcp/linux-x64": "2.0.0",
-    "@truenorth-mcp/linux-arm64": "2.0.0"
+    "@truenorth-mcp/darwin-arm64": "2.0.1",
+    "@truenorth-mcp/darwin-x64": "2.0.1",
+    "@truenorth-mcp/linux-x64": "2.0.1",
+    "@truenorth-mcp/linux-arm64": "2.0.1"
   },
   "scripts": {
     "prepack": "node ../scripts/sync-npm-skills.js",

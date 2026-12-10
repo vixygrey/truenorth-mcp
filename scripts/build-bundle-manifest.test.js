@@ -58,11 +58,11 @@ test('catalog JSON diagnostics name the canonical source', (t) => {
 
 test('current bundle retains older supported origins and the preceding release', () => {
   const manifest = buildManifest(root);
-  assert.deepStrictEqual(manifest.supported_from, ['1.0.2', '1.0.4', '1.0.5', '1.2.1']);
-  const previous = JSON.parse(fs.readFileSync(path.join(root, 'npm/bundle/history/1.2.1.json')));
-  assert.strictEqual(previous.bundle_version, '1.2.1');
+  assert.deepStrictEqual(manifest.supported_from, ['1.0.2', '1.0.4', '1.0.5', '1.2.1', '2.0.0']);
+  const previous = JSON.parse(fs.readFileSync(path.join(root, 'npm/bundle/history/2.0.0.json')));
+  assert.strictEqual(previous.bundle_version, '2.0.0');
   assert.strictEqual(previous.workspace_schema_version, '3');
-  assert.deepStrictEqual(previous.supported_from, ['1.0.2', '1.0.4', '1.0.5']);
+  assert.deepStrictEqual(previous.supported_from, ['1.0.2', '1.0.4', '1.0.5', '1.2.1']);
 });
 
 test('planning artifacts have one canonical writer and path', () => {
