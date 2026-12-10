@@ -84,8 +84,8 @@ impl StateFile {
     ///
     /// A typed accessor over the preserved document. Exercised by the spec tests that
     /// verify the map-backed model exposes the observed fields (design §3.1). No tool
-    /// reads it today, so it carries a non-test allow rather than being deleted.
-    #[cfg_attr(not(test), allow(dead_code))]
+    /// reads it today and is compiled for tests only.
+    #[cfg(test)]
     pub fn git_branch(&self) -> Option<&str> {
         self.root.get("git")?.get("branch")?.as_str()
     }
@@ -122,7 +122,7 @@ impl ReleasePlanFile {
     /// A typed accessor over the preserved document. Exercised by the spec tests; no tool
     /// reads it today (library code uses `root.get` directly), so it carries a non-test
     /// allow rather than being deleted.
-    #[cfg_attr(not(test), allow(dead_code))]
+    #[cfg(test)]
     pub fn build_order(&self) -> Option<&Vec<Value>> {
         self.root.get("build_order")?.as_array()
     }
@@ -130,8 +130,8 @@ impl ReleasePlanFile {
     /// Append an entry to the `build_order` sequence, creating it when absent.
     ///
     /// Every other field is preserved (Requirement 9.3). Exercised by the spec tests; no
-    /// tool calls it today, so it carries a non-test allow rather than being deleted.
-    #[cfg_attr(not(test), allow(dead_code))]
+    /// tool calls it today and is compiled for tests only.
+    #[cfg(test)]
     pub fn push_build_order(&mut self, entry: Value) {
         match self
             .root
@@ -150,7 +150,7 @@ impl ReleasePlanFile {
     ///
     /// Exercised by the spec tests; library code reads `root.get` directly, so this
     /// carries a non-test allow rather than being deleted.
-    #[cfg_attr(not(test), allow(dead_code))]
+    #[cfg(test)]
     pub fn get(&self, key: &str) -> Option<&Value> {
         self.root.get(key)
     }
