@@ -39,7 +39,22 @@ set -eu
 msg_file="$1"
 subject=$(head -n1 "$msg_file")
 
-# Merge, revert, fixup, and squash messages pass unchanged (Requirement 6.10).
+# Commit evidence, judged by the staged files rather than the type (issue #695).
+# Exit 2 is a block. Any other failure means an older truenorth-mcp without this check,
+# so the check is skipped with a warning. `git commit --no-verify` skips every hook.
+if command -v truenorth-mcp >/dev/null 2>&1; then
+  status=0
+  truenorth-mcp check-commit "$msg_file" || status=$?
+  if [ "$status" -eq 2 ]; then
+    exit 1
+  elif [ "$status" -ne 0 ]; then
+    echo "commit-msg: truenorth-mcp check-commit exited $status; update truenorth-mcp. The commit evidence check was skipped." >&2
+  fi
+else
+  echo "commit-msg: truenorth-mcp is not on PATH, so the commit evidence check was skipped." >&2
+fi
+
+# Merge, revert, fixup, and squash messages pass the format check (Requirement 6.10).
 case "$subject" in
   "Merge "*|"Revert "*|"fixup! "*|"squash! "*) exit 0 ;;
 esac

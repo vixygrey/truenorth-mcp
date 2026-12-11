@@ -152,6 +152,84 @@ struct GatesFile {
     verify: Option<String>,
     #[serde(default)]
     test: Option<String>,
+    /// Globs that replace the default test-file patterns (issue #695).
+    #[serde(default)]
+    test_paths: Option<Vec<String>>,
+    /// Whether tests live inside source files, so implementation files may be edited
+    /// before red (issue #695).
+    #[serde(default)]
+    inline_tests: Option<bool>,
+}
+
+/// The committed classification policy from `gates.yml` (issue #695).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct GatesPolicy {
+    /// Globs that replace the default test-file patterns, when set.
+    pub test_paths: Option<Vec<String>>,
+    /// Whether implementation files may be edited before red.
+    pub inline_tests: bool,
+}
+
+impl GatesPolicy {
+    /// The file classifier this policy selects.
+    ///
+    /// # Errors
+    ///
+    /// Returns a message when a `test_paths` glob is invalid.
+    pub fn classifier(&self) -> Result<crate::engine::file_class::Classifier, String> {
+        match &self.test_paths {
+            Some(globs) => crate::engine::file_class::Classifier::with_test_paths(globs),
+            None => Ok(crate::engine::file_class::Classifier::default()),
+        }
+    }
+}
+
+/// Read the committed classification policy with the system `git`.
+///
+/// # Errors
+///
+/// Returns [`GatesError::Invalid`] when the committed file is invalid, and
+/// [`GatesError::Git`] when Git cannot read it.
+pub fn policy(repo_root: &Path) -> Result<GatesPolicy, GatesError> {
+    policy_with(repo_root, || Command::new("git"))
+}
+
+/// Read the committed classification policy with an explicit `git` factory.
+///
+/// No commit, or no gates file at `HEAD`, yields the default policy.
+///
+/// # Errors
+///
+/// Returns [`GatesError::Invalid`] when the committed file is invalid, and
+/// [`GatesError::Git`] when Git cannot read it.
+pub fn policy_with(repo_root: &Path, git: impl Fn() -> Command) -> Result<GatesPolicy, GatesError> {
+    let text = match read_committed(repo_root, &git) {
+        Ok((_, text)) => text,
+        Err(GatesError::NotConfigured(_)) => return Ok(GatesPolicy::default()),
+        Err(error) => return Err(error),
+    };
+    let file = parse(&text)?;
+    let policy = GatesPolicy {
+        test_paths: file.test_paths,
+        inline_tests: file.inline_tests.unwrap_or(false),
+    };
+    policy
+        .classifier()
+        .map_err(|message| GatesError::Invalid(format!("{GATES_REL_PATH}: {message}")))?;
+    Ok(policy)
+}
+
+/// Parse and version-check the gates file text.
+fn parse(text: &str) -> Result<GatesFile, GatesError> {
+    let file: GatesFile = crate::engine::yaml::from_str(text)
+        .map_err(|error| GatesError::Invalid(format!("{GATES_REL_PATH}: {error}")))?;
+    if file.version != GATES_VERSION {
+        return Err(GatesError::Invalid(format!(
+            "{GATES_REL_PATH}: unsupported version `{}`; expected `{GATES_VERSION}`",
+            file.version
+        )));
+    }
+    Ok(file)
 }
 
 /// Resolve a gate command from the process environment and the system `git`.
@@ -182,14 +260,7 @@ pub fn resolve_with(
         });
     }
     let (commit, text) = read_committed(repo_root, &git)?;
-    let file: GatesFile = crate::engine::yaml::from_str(&text)
-        .map_err(|error| GatesError::Invalid(format!("{GATES_REL_PATH}: {error}")))?;
-    if file.version != GATES_VERSION {
-        return Err(GatesError::Invalid(format!(
-            "{GATES_REL_PATH}: unsupported version `{}`; expected `{GATES_VERSION}`",
-            file.version
-        )));
-    }
+    let file = parse(&text)?;
     let entry = match kind {
         GateKind::Verify => file.verify,
         GateKind::Test => file.test,

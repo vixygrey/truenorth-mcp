@@ -199,3 +199,51 @@ fn the_digest_is_the_sha256_of_the_exact_command() {
         crate::engine::digest::sha256(b"cargo test")
     );
 }
+
+#[test]
+fn the_policy_defaults_when_no_gates_file_is_committed() {
+    let repo = repo();
+    let policy = policy_with(repo.path(), hermetic_git).expect("default policy");
+    assert_eq!(policy, GatesPolicy::default());
+    assert!(!policy.inline_tests);
+    assert_eq!(policy.test_paths, None);
+}
+
+#[test]
+fn the_policy_reads_test_paths_and_inline_tests_from_head() {
+    let repo = repo();
+    write_gates(
+        repo.path(),
+        "version: 1\nverify: cargo test\ninline_tests: true\ntest_paths:\n  - \"src/**/*_tests.rs\"\n",
+    );
+    commit_all(repo.path(), "chore: gates");
+    write_gates(repo.path(), "version: 1\nverify: cargo test\n");
+    let policy = policy_with(repo.path(), hermetic_git).expect("policy");
+    assert!(
+        policy.inline_tests,
+        "the committed value applies, not the edit"
+    );
+    assert_eq!(
+        policy.test_paths,
+        Some(vec!["src/**/*_tests.rs".to_string()])
+    );
+    let classifier = policy.classifier().expect("classifier");
+    assert_eq!(
+        classifier.classify("src/engine/cockpit_tests.rs"),
+        crate::engine::file_class::FileClass::Test
+    );
+}
+
+#[test]
+fn invalid_test_paths_make_the_policy_invalid() {
+    let repo = repo();
+    write_gates(
+        repo.path(),
+        "version: 1\nverify: cargo test\ntest_paths:\n  - \"../outside/**\"\n",
+    );
+    commit_all(repo.path(), "chore: gates");
+    match policy_with(repo.path(), hermetic_git) {
+        Err(GatesError::Invalid(message)) => assert!(message.contains("test_paths"), "{message}"),
+        other => panic!("expected Invalid, got {other:?}"),
+    }
+}

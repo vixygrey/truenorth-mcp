@@ -190,3 +190,22 @@ fn unsupported_or_combined_arguments_return_usage() {
         .expect_err("must reject combined arguments");
     assert_eq!(error, USAGE);
 }
+#[test]
+fn check_commit_takes_an_optional_message_file() {
+    assert_eq!(
+        parse_args(["check-commit".to_string()]).expect("parse check-commit"),
+        Mode::CheckCommit { message_file: None }
+    );
+    assert_eq!(
+        parse_args([
+            "check-commit".to_string(),
+            ".git/COMMIT_EDITMSG".to_string()
+        ])
+        .expect("parse check-commit"),
+        Mode::CheckCommit {
+            message_file: Some(PathBuf::from(".git/COMMIT_EDITMSG")),
+        }
+    );
+    assert!(parse_args(["check-commit".to_string(), "--strict".to_string()]).is_err());
+    assert!(parse_args(["check-commit".to_string(), "a".to_string(), "b".to_string()]).is_err());
+}

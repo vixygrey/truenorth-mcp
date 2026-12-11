@@ -248,4 +248,29 @@ async fn a_committed_gates_file_runs_the_public_gate_without_an_override() {
         json["receipt"]["gate"]["command_sha256"],
         crate::engine::digest::sha256(b"true")
     );
+
+    // Issue #695: a pass records verify evidence at HEAD for the commit check.
+    let recorded = crate::engine::evidence::read(repo.path());
+    assert_eq!(recorded.verify_head.as_deref(), Some(head.as_str()));
+    assert_eq!(recorded.tdd_head, None);
+
+    // A failing gate records nothing.
+    std::fs::write(&gates, "version: 1\nverify: \"false\"\n").expect("gates file");
+    git(&["commit", "-q", "-am", "chore: failing gate"]);
+    server
+        .truenorth_verify_gate(
+            Parameters(VerifyGateArgs {
+                phase: "review".to_string(),
+            }),
+            rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(5)),
+        )
+        .await
+        .expect_err("the committed verify command fails");
+    assert_eq!(
+        crate::engine::evidence::read(repo.path())
+            .verify_head
+            .as_deref(),
+        Some(head.as_str()),
+        "the failing run leaves the earlier record"
+    );
 }

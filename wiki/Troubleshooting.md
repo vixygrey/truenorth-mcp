@@ -157,3 +157,16 @@ error data reports whether the excerpt was truncated and its captured and return
 When the excerpt is truncated, rerun the configured gate locally in the repository to inspect
 the complete command output. Exact inherited environment values are redacted from returned
 stderr. Do not send `mode` or `test_evidence`; both fields are rejected.
+
+## The `commit-msg` hook reports `commit blocked`
+
+The commit evidence check found staged implementation, test, or build files without a
+passing step since the last commit. The message names the files and the step to run:
+
+- For implementation files, run `truenorth_tdd_cycle` through green, then commit.
+- For only test or build files, run `truenorth_verify_gate`, or a green or refactor step.
+
+Evidence counts only for the current `HEAD`, so a step that passed before your last commit
+no longer counts. If a file is classified as implementation but is really a test, add a
+matching glob to `test_paths` in `.agent/config/gates.yml` and commit it. See
+[The commit evidence check](Install-and-connect#the-commit-evidence-check).
