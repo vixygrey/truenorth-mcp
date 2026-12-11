@@ -1,0 +1,32 @@
+schema_version: 1
+name: orchestrate
+description: Run a planned scope from branch to release, coordinate subagents, and diagnose a stalled run.
+scale: workflow
+side_effects: true
+risks: true
+effect_categories: [filesystem_read, filesystem_write, git_read, process_execution]
+risk_categories: [production_change]
+preconditions: [approved_plan]
+handoffs:
+  - skill: security-review
+    when: scope-selected
+    required: true
+  - skill: kickoff-branch
+    when: branch-missing
+    required: false
+  - skill: develop-tdd
+    when: task-selected
+    required: true
+  - skill: verify-work
+    when: scope-implemented
+    required: true
+  - skill: trace-requirement
+    when: scope-verified
+    required: true
+  - skill: review
+    when: evidence-complete
+    required: true
+  - skill: release-branch
+    when: scope-reviewed
+    required: true
+outputs: [execution_status, verification_evidence, agent_results, stall_diagnosis]

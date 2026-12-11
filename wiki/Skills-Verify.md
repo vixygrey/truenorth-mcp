@@ -70,12 +70,12 @@ Security analysis of code changes, tracing data flow across files.
   vulnerabilities, applies proven exclusions, and reports three sections:
   `Confirmed findings`, `Needs investigation`, and `Excluded`.
 - **When to use it**: when reviewing pending changes, before `release-branch`,
-  during `verify-work`, during `execute-group` threat modeling, or on request.
+  during `verify-work`, during `orchestrate` threat modeling, or on request.
 - **Hard gate**: requires git context. Confirmed unresolved HIGH/CRITICAL
   findings block. An uncertain potentially HIGH/CRITICAL path remains visible
   under `Needs investigation` and requires explicit disposition before release.
   Confidence alone never suppresses either class.
-- **Integration**: it touches `execute-group`, `plan-work`,
+- **Integration**: it touches `orchestrate`, `plan-work`,
   `review`, `fix-bug`,
   `verify-work`, and `release-branch`.
 

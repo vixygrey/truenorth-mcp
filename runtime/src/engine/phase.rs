@@ -21,20 +21,15 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
 
         "grill-me" => "Design",
 
-        "plan-work" | "seed-conventions" => "Plan",
+        "plan-work" => "Plan",
 
-        "develop-tdd"
-        | "kickoff-branch"
-        | "execute-group"
-        | "wire-ci"
-        | "orchestrate-project"
-        | "guard-git" => "Build",
+        "develop-tdd" | "kickoff-branch" | "orchestrate" | "wire-ci" | "guard-git" => "Build",
 
         "verify-work" | "review" | "fix-bug" | "trace-requirement" | "security-review" => "Verify",
 
         "release-branch" => "Release",
 
-        "compose-workflow" | "delegate-task" | "dispatch-agents" | "migrate-spec" => "Sustain",
+        "migrate-spec" => "Sustain",
 
         _ => return None,
     };

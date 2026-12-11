@@ -377,7 +377,7 @@ fn checked_in_catalog_has_complete_resolved_graph_contract() {
         result.diagnostics.unresolved_mentions
     );
     assert!(result.diagnostics.unclassified_mentions.is_empty());
-    assert!(result.graph.entities.contains_key("execute-group"));
+    assert!(result.graph.entities.contains_key("orchestrate"));
     for retired in ["build-epic", "build-group", "execute-plan", "run-planning"] {
         assert!(!result.graph.entities.contains_key(retired));
     }
@@ -389,12 +389,7 @@ fn checked_in_catalog_has_complete_resolved_graph_contract() {
             );
         }
     }
-    for orchestrator in [
-        "orchestrate-project",
-        "execute-group",
-        "plan-work",
-        "compose-workflow",
-    ] {
+    for orchestrator in ["orchestrate", "plan-work"] {
         assert!(
             result.graph.relations.iter().any(|relation| {
                 relation.from == orchestrator
@@ -409,7 +404,7 @@ fn checked_in_catalog_has_complete_resolved_graph_contract() {
                 .collect::<Vec<_>>()
         );
     }
-    for orchestrator in ["execute-group", "release-branch"] {
+    for orchestrator in ["orchestrate", "release-branch"] {
         assert!(
             result.graph.relations.iter().any(|relation| {
                 relation.from == orchestrator
@@ -428,11 +423,11 @@ fn checked_in_catalog_has_complete_resolved_graph_contract() {
     ] {
         assert!(
             result.graph.relations.iter().any(|relation| {
-                relation.from == "execute-group"
+                relation.from == "orchestrate"
                     && relation.to == gate
                     && matches!(relation.relation_type.as_str(), "invokes" | "handoff_to")
             }),
-            "execute-group must keep the {gate} control-flow gate reachable"
+            "orchestrate must keep the {gate} control-flow gate reachable"
         );
     }
     assert!(!result.graph.entities.contains_key("gate-trace"));

@@ -72,7 +72,7 @@ if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 fi
 
 if [ "$mode" = "team-pr" ] && ! command -v gh >/dev/null 2>&1; then
-  printf 'release route error: team-pr requires the GitHub CLI gh. Install and authenticate it, or explicitly configure workflow_mode: solo-git.\n' >&2
+  printf 'release route error: team-pr requires the GitHub CLI gh. Install and authenticate it, or pass --mode solo-git.\n' >&2
   exit 2
 fi
 

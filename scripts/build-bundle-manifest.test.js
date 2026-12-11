@@ -31,10 +31,10 @@ test('current bundle manifest is deterministic and matches tracked skills', () =
     ['core'],
   );
   const coreSkills = manifest.skill_sets.find((set) => set.name === 'core').skills;
-  assert.strictEqual(coreSkills.length, 23);
-  assert.strictEqual(manifest.skill_sets.flatMap((set) => set.skills).length, 23);
+  assert.strictEqual(coreSkills.length, 17);
+  assert.strictEqual(manifest.skill_sets.flatMap((set) => set.skills).length, 17);
   assert.ok(coreSkills.includes('senior-developer'));
-  assert.ok(coreSkills.includes('execute-group'));
+  assert.ok(coreSkills.includes('orchestrate'));
   assert.ok(!coreSkills.includes('build-group'));
   assert.ok(!coreSkills.includes('execute-plan'));
   assert.ok(!coreSkills.includes('run-planning'));
@@ -136,10 +136,10 @@ test('planning artifact validation rejects unknown or duplicate readers', () => 
   );
 
   const duplicateReader = structuredClone(catalog);
-  duplicateReader.planning_artifacts['group-manifest'].readers.push('execute-group');
+  duplicateReader.planning_artifacts['group-manifest'].readers.push('orchestrate');
   assert.throws(
     () => validatePlanningArtifacts(duplicateReader),
-    /planning artifact group-manifest repeats reader execute-group/,
+    /planning artifact group-manifest repeats reader orchestrate/,
   );
 
   const writerReader = structuredClone(catalog);
