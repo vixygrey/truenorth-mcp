@@ -68,7 +68,7 @@ Transform:
 - Implementation steps become the task list under `.agent/tasks/<group>/` with
   `verify:`.
 
-### `tasks.md` → `.agent/tasks/<group>/` (via slice-tasks)
+### `tasks.md` → `.agent/tasks/<group>/` (via plan-work)
 
 spec-kit tasks are atomic and verifiable in isolation, the same principle as the
 TrueNorth `verify:` mandate.
@@ -575,11 +575,11 @@ Full mapping tables: [REFERENCE-GSD.md](./REFERENCE-GSD.md) (GSD), this file
 | GSD `METHODOLOGY.md`      | `.agent/spec/methodology.md`                                                   |
 | spec-kit `spec.md`        | `.agent/product/scope.yml` + `.agent/spec/architecture.md`                     |
 | spec-kit `plan.md`        | `.agent/spec/architecture.md` + `.agent/tasks/release-plan.json` + task groups |
-| spec-kit `tasks.md`       | `.agent/tasks/<group>/` (see slice-tasks)                                      |
+| spec-kit `tasks.md`       | `.agent/tasks/<group>/` (see plan-work)                                        |
 | BMAD `prd.md`             | `.agent/product/scope.yml`                                                     |
 | BMAD `architecture.md`    | `.agent/spec/architecture.md` + `specs/adr/`                                   |
 | BMAD `epic-*.md`          | `.agent/tasks/release-plan.json` + task groups                                 |
-| BMAD `story-*.md`         | `.agent/tasks/<group>/` (see slice-tasks)                                      |
+| BMAD `story-*.md`         | `.agent/tasks/<group>/` (see plan-work)                                        |
 | BMAD `project-context.md` | the project agent guide (append a project-specific section)                    |
 | BMAD `decision-log.md`    | `specs/adr/` (one ADR per logged decision) or `.agent/spec/decision-log.md`    |
 

@@ -3,5 +3,5 @@ active_flow: execute_group
 active_task: normalize-display-name
 active_group: null
 handoff:
-  next_skill: change-request
+  next_skill: plan-work
   context: execution active before requirement change

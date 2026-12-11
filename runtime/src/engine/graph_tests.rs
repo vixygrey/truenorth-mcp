@@ -392,7 +392,7 @@ fn checked_in_catalog_has_complete_resolved_graph_contract() {
     for orchestrator in [
         "orchestrate-project",
         "execute-group",
-        "change-request",
+        "plan-work",
         "compose-workflow",
     ] {
         assert!(

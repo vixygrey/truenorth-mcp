@@ -31,10 +31,8 @@ Detailed documentation for the `orchestrate-project` meta-skill.
   ledger files.
 - **Sequence**:
   1. `elaborate-spec` — produce the bounded `.agent/product/scope.yml`.
-  2. `plan-release` — build the release index and define profile-appropriate group boundaries.
-  3. `slice-tasks` — register vertical work items and reserve filenames in each selected capsule's manifest; grouping fields remain optional by profile.
-  4. `plan-tests` — design test architecture when risk requires explicit scenario coverage.
-  5. `plan-work` — write runnable task specifications and ledgers.
+  2. `plan-work` — build the release index, register vertical work items, design test architecture for risky work, and write each work item's spec and ledger.
+  3. `plan-work` — write runnable task specifications and ledgers.
 - **Gate**: Risk-required review has no unresolved blocker plus slopcheck [SUS]/[SLOP].
 
 ### PHASE 4: EXECUTE
@@ -45,7 +43,7 @@ Detailed documentation for the `orchestrate-project` meta-skill.
 - **Skills**: `execute-group` runs `using-truenorth`, `plan-work`,
   `kickoff-branch`, `develop-tdd`, `verify-work`, `audit-code`,
   and `release-branch`.
-- **Estimation**: `slice-tasks` records BCP only when project policy selects it.
+- **Estimation**: `plan-work` records BCP only when project policy selects it.
 - **next_skill**: Each critical-path skill writes `handoff.next_skill` to
   `.agent/tasks/state.json`. Agents resume by reading that file.
 - **Dashboard**: `npm run dashboard` (TUI) or `npm run dashboard:web` (browser, port 7742)

@@ -11,7 +11,6 @@
       "prerequisites": "none",
       "skills": [
         "audit-code",
-        "change-request",
         "compose-workflow",
         "delegate-task",
         "develop-tdd",
@@ -25,8 +24,6 @@
         "kickoff-branch",
         "migrate-spec",
         "orchestrate-project",
-        "plan-release",
-        "plan-tests",
         "plan-work",
         "release-branch",
         "request-review",
@@ -34,7 +31,6 @@
         "security-review",
         "seed-conventions",
         "senior-developer",
-        "slice-tasks",
         "trace-requirement",
         "using-truenorth",
         "verify-work",
@@ -56,21 +52,6 @@
     {
       "path": "skills/audit-code/contract.yml",
       "sha256": "5e6fcc20bf0c5f3f4e1a9121dba932f09cc72a4c540100a453d2d6fc3c8d54b6",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/change-request/REFERENCE.md",
-      "sha256": "e8f03624af33f2bfa2ad1cc38daf3604d2fb6a2b0f967f76b10c148c444aebe9",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/change-request/SKILL.md",
-      "sha256": "ad04fdfeceb4e5bc0bdc58ec62a79f2294239a79f8feaa235601aad4c60d5a2d",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/change-request/contract.yml",
-      "sha256": "6276a1e5c9ce9fee18da59431f961f03c4d77d557c86a6396c408e4baa557dac",
       "mode": "0644"
     },
     {
@@ -175,7 +156,7 @@
     },
     {
       "path": "skills/execute-group/SKILL.md",
-      "sha256": "e5aabfc5f419c838a546f298763c07ecf26f11ebff6d45fb4be0bc240a9ab483",
+      "sha256": "027aee091ce2fec4b598b3b08a837d71c6cd04aad687108c82c55e93af6d4114",
       "mode": "0644"
     },
     {
@@ -260,7 +241,7 @@
     },
     {
       "path": "skills/migrate-spec/REFERENCE.md",
-      "sha256": "b4a3a941af246dd33571233270dbd5109370e0b76408e41f8ea46ec1f9388ba4",
+      "sha256": "2f5ea53dce5d226b5003f1f15fb50fe2acdb625177b3d257c8891e9572e5a05e",
       "mode": "0644"
     },
     {
@@ -285,7 +266,7 @@
     },
     {
       "path": "skills/orchestrate-project/REFERENCE.md",
-      "sha256": "a248e704ecdf709392127cc21c9ace30fbd5b180720b6bf500812f9ca3edb2cf",
+      "sha256": "030ec863c7172624f8695b8ebf9f1907642d6b74a02ced3216d7d032f04b43d3",
       "mode": "0644"
     },
     {
@@ -299,43 +280,18 @@
       "mode": "0644"
     },
     {
-      "path": "skills/plan-release/SKILL.md",
-      "sha256": "1d2776918851fce527abbff4448e01b02d1a64590f7f862bd7d6fa5c914190d0",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/plan-release/contract.yml",
-      "sha256": "5943923a7e6579c4c0f46299aba636d202675826b2c96a956b0d973cd0715931",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/plan-tests/REFERENCE.md",
-      "sha256": "2235fea8be827c24547888fd1a5b012133deca61eb491e9ff60dfd50245afb62",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/plan-tests/SKILL.md",
-      "sha256": "060bbe8055f02ab51330c3e0ff43954006e70a002d666ab1526b69473c0191a0",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/plan-tests/contract.yml",
-      "sha256": "3bdb1a942bc23f4e0ea6302bf591c1ea5887be168ff186931ead7d274812c128",
-      "mode": "0644"
-    },
-    {
       "path": "skills/plan-work/REFERENCE.md",
-      "sha256": "2f901b27b15ec09743a15598f033fa77e4af0316b3a1b979c96f17c84a84f677",
+      "sha256": "111dbbc2567a326c91cdaa90f6890f41cbf4308d4dd2423cb7620c847413f7c1",
       "mode": "0644"
     },
     {
       "path": "skills/plan-work/SKILL.md",
-      "sha256": "890ae244e7634f18d7e8ac41193c52073704f3c1c18fe7c2cb1d2727155a3d59",
+      "sha256": "a94d0035a146f2ba2b533d16c5c9c4348869975dfdde2471e31237c7d0c7669f",
       "mode": "0644"
     },
     {
       "path": "skills/plan-work/contract.yml",
-      "sha256": "a83d266597fb304349c0efded5cd139e5905c6913a5f944c3d93416586ecd7d6",
+      "sha256": "7960c97d14e9b00703b592bd65331c9bff57fd587e44b02f1b939e4398c9d506",
       "mode": "0644"
     },
     {
@@ -474,18 +430,8 @@
       "mode": "0644"
     },
     {
-      "path": "skills/slice-tasks/SKILL.md",
-      "sha256": "f7b80d658e7dc46ff2614ab8843c250f3139dc58a59b48ab1b7d4448e3c3a19a",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/slice-tasks/contract.yml",
-      "sha256": "99917a983c740b359d80d08d1d8836d62631688d6966492b5a83a045afcaf689",
-      "mode": "0644"
-    },
-    {
       "path": "skills/trace-requirement/SKILL.md",
-      "sha256": "fc271f110d676428764703376c5205ae9c549a4285e16d10e832061e9754c0c0",
+      "sha256": "983e9ced7bcfeb4c2ab093ec1834370345699d6b2b455c4a1ee419abe0dff0f3",
       "mode": "0644"
     },
     {

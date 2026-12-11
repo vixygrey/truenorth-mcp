@@ -112,7 +112,7 @@ Security analysis of code changes, tracing data flow across files.
   findings block. An uncertain potentially HIGH/CRITICAL path remains visible
   under `Needs investigation` and requires explicit disposition before release.
   Confidence alone never suppresses either class.
-- **Integration**: it touches `execute-group`, `plan-work`, `plan-release`,
+- **Integration**: it touches `execute-group`, `plan-work`,
   `audit-code`, `request-review`, `fix-bug`,
   `verify-work`, and `release-branch`.
 

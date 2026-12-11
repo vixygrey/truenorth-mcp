@@ -9,7 +9,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | Skill                 | Purpose                                                             | Phase page                  |
 | --------------------- | ------------------------------------------------------------------- | --------------------------- |
 | `audit-code`          | Self-review checklist before dispatching a reviewer                 | [Verify](Skills-Verify)     |
-| `change-request`      | Add a requirement or reorder work by selected project policy        | [Plan](Skills-Plan)         |
 | `compose-workflow`    | Chain multiple skills into a custom workflow recipe                 | [Sustain](Skills-Sustain)   |
 | `delegate-task`       | Delegate one complex task to a subagent with two-stage review       | [Sustain](Skills-Sustain)   |
 | `develop-tdd`         | Test-driven development with a red-green-refactor loop              | [Build](Skills-Build)       |
@@ -23,8 +22,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `kickoff-branch`      | Create an isolated worktree and verify a clean baseline             | [Build](Skills-Build)       |
 | `migrate-spec`        | Transform a foreign spec artifact into the project layout           | [Sustain](Skills-Sustain)   |
 | `orchestrate-project` | Coordinate a multi-phase project with hard gates                    | [Build](Skills-Build)       |
-| `plan-release`        | Sequence tasks and optional groups by project policy                | [Plan](Skills-Plan)         |
-| `plan-tests`          | Design a risk-scaled test architecture for a group                  | [Plan](Skills-Plan)         |
 | `plan-work`           | Write detailed, verifiable implementation tasks                     | [Plan](Skills-Plan)         |
 | `release-branch`      | Verify the gates and land a finished branch                         | [Release](Skills-Release)   |
 | `request-review`      | Dispatch risk-scaled independent reviewers                          | [Verify](Skills-Verify)     |
@@ -32,7 +29,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `security-review`     | Security analysis of code changes across files                      | [Verify](Skills-Verify)     |
 | `seed-conventions`    | Generate the agent guide and conventions for a new project          | [Plan](Skills-Plan)         |
 | `senior-developer`    | Apply the default engineering judgment and working baseline         | [Build](Skills-Build)       |
-| `slice-tasks`         | Break a scoped PRD into vertical slices (spine step 2)              | [Plan](Skills-Plan)         |
 | `trace-requirement`   | Report and gate task-to-evidence traceability                       | [Verify](Skills-Verify)     |
 | `using-truenorth`     | The one-time bootstrap and routing entry point                      | [Discover](Skills-Discover) |
 | `verify-work`         | The multi-phase UAT gate                                            | [Verify](Skills-Verify)     |
