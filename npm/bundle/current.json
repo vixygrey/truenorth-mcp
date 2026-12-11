@@ -273,12 +273,12 @@
     },
     {
       "path": "skills/security-review/REFERENCE-vuln-categories.md",
-      "sha256": "e6e20c28c2fbc97b3595b7d88bbc9577156c896c00868fa442af807e34d27580",
+      "sha256": "b5aeed18f7f8da68d436f2899793b4f7f3fb8b3e3e6445f7c3ef392208627c2e",
       "mode": "0644"
     },
     {
       "path": "skills/security-review/SKILL.md",
-      "sha256": "a0aa171368dc9fa1543d0420fa96b184aa047fd46cf42997ccd2982a653ede89",
+      "sha256": "1b2193dffc8d91858437bae7c57a1f12cbd4341386060bd3a24db0c64377f5a7",
       "mode": "0644"
     },
     {

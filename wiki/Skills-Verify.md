@@ -68,10 +68,11 @@ Security analysis of code changes, tracing data flow across files.
 
 - **What it does**: resolves scope, researches trust boundaries, assesses
   vulnerabilities, applies proven exclusions, and reports three sections:
-  `Confirmed findings`, `Needs investigation`, and `Excluded`.
+  `Confirmed findings`, `Needs investigation`, and `Excluded`. The report names the
+  commit range it covers.
 - **When to use it**: when reviewing pending changes, before `release-branch`,
   during `verify-work`, during `orchestrate-work` threat modeling, or on request.
-- **Hard gate**: requires git context. Confirmed unresolved HIGH/CRITICAL
+- **Blocking rule**: requires git context. Confirmed unresolved HIGH/CRITICAL
   findings block. An uncertain potentially HIGH/CRITICAL path remains visible
   under `Needs investigation` and requires explicit disposition before release.
   Confidence alone never suppresses either class.
