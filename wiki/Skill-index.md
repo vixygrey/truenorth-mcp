@@ -24,7 +24,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `grill-me`            | Challenge a plan in context-only or docs mode                       | [Design](Skills-Design)     |
 | `guard-git`           | Block a dangerous git command, enforce opt-in policy                | [Build](Skills-Build)       |
 | `kickoff-branch`      | Create an isolated worktree and verify a clean baseline             | [Build](Skills-Build)       |
-| `map-codebase`        | Derive the tech-stack note by scanning the codebase                 | [Discover](Skills-Discover) |
 | `migrate-spec`        | Transform a foreign spec artifact into the project layout           | [Sustain](Skills-Sustain)   |
 | `model-domain`        | Stress-test a plan against the domain model, capture invariants     | [Design](Skills-Design)     |
 | `orchestrate-project` | Coordinate a multi-phase project with hard gates                    | [Build](Skills-Build)       |
@@ -39,9 +38,7 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `security-review`     | Security analysis of code changes across files                      | [Verify](Skills-Verify)     |
 | `seed-conventions`    | Generate the agent guide and conventions for a new project          | [Plan](Skills-Plan)         |
 | `senior-developer`    | Apply the default engineering judgment and working baseline         | [Build](Skills-Build)       |
-| `session-state`       | Track decisions and progress to prevent context rot                 | [Sustain](Skills-Sustain)   |
 | `slice-tasks`         | Break a scoped PRD into vertical slices (spine step 2)              | [Plan](Skills-Plan)         |
-| `survey-context`      | Read the current state, map the phase, suggest the next skill       | [Discover](Skills-Discover) |
 | `trace-requirement`   | Report and gate task-to-evidence traceability                       | [Verify](Skills-Verify)     |
 | `using-truenorth`     | The one-time bootstrap and routing entry point                      | [Discover](Skills-Discover) |
 | `verify-work`         | The multi-phase UAT gate                                            | [Verify](Skills-Verify)     |

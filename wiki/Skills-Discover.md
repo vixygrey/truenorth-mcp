@@ -11,60 +11,17 @@ alphabetical list, see [Skill index](Skill-index).
 
 ## using-truenorth
 
-The one-time bootstrap. It introduces the skills system, the lifecycle arc, and tells you
-which skill to call first for your situation.
+Finds where the project stands and which skill to run next.
 
-- **What it does**: explains the methodology, the six-phase lifecycle, the cockpit under
-  `.agent/`, and the key conventions. It is the entry point for a new user or a new
-  session.
-- **When to use it**: the first time, when a user asks "where do I start?", or when the
-  skills system needs explaining.
-- **Inputs**: none. It reads no project state.
-- **Outputs**: orientation, plus a routing table from your situation to a first skill.
-- **Hard gate**: do not skip it when onboarding a new user or starting a new session.
-- **Handoff**: call `survey-context` next, to read the project state and get a
-  recommendation.
-- **Catalog search**: when the right skill is unclear, call `search_skills` directly.
-  Compare the leading matches by intent fit, lifecycle phase, and description, then
-  choose one and explain why it fits. Use `index_skills` only for the complete catalog.
-
-## survey-context
-
-The per-task context bootstrap. It reads the current state and gives a phase map plus a
-next-skill recommendation. This is the "where am I?" skill.
-
-- **What it does**: reads the conventions, the cockpit under `.agent/` (state, release
-  plan, execution status), the product docs, the agent guide, and the VCS state. It maps
-  the current lifecycle phase and recommends the next skill. It records a story-start
-  timestamp as an informational marker.
-- **When to use it**: at the start of any task, when returning after a break, or when
-  unsure what to do next.
-- **Inputs**: the existing narrative docs and the project tech-stack note. It does not
-  re-derive them.
-- **Outputs**: a phase map, a named next-skill recommendation, and a blocker report.
-- **Hard gate**: read the cockpit and narrative files before suggesting a step. When the
-  state is stale or contradicts the code, ask rather than assume.
-- **Handoff**: gate READY, next `plan-work`, writing `handoff.next_skill`. In practice it
-  routes to the phase-appropriate skill (for example `kickoff-branch` on `main`,
-  `execute-group` mid-execution, `verify-work` after implementation).
-- **Related**: for deriving a tech-stack note from scratch, run `map-codebase` first.
-
-## map-codebase
-
-Derive the tech-stack note from scratch by scanning the codebase. Where `survey-context`
-identifies "where we are", `map-codebase` identifies "what we are dealing with".
-
-- **What it does**: scans the dependency manifests, maps the architecture and data flow,
-  analyzes the gray areas (error handling, API shapes, type safety, observability,
-  testing), identifies planning signals (consistency gaps, debt hotspots, integration
-  points), and persists the findings to the tech-stack note.
-- **When to use it**: when first joining a project, before a major refactor, or when
-  `survey-context` reveals a lack of domain knowledge and the tech-stack note does not
-  exist yet.
-- **Inputs**: the codebase itself.
-- **Outputs**: the project tech-stack note (the project long-term memory).
-- **Hard gate**: cold analysis only. Do not assume a pattern without reading the code.
-- **Handoff**: once the tech-stack note exists, `survey-context` consumes it.
+- **What it does**: reads the conventions and cockpit through the `truenorth://`
+  resources, reads `AGENTS.md`, calls `get_git_context`, reports blockers, and recommends
+  one next skill. It absorbs the former `survey-context`, `map-codebase`, and
+  `session-state` skills.
+- **Existing codebase**: when no tech-stack note exists, it maps the stack, architecture,
+  and conventions into `.agent/product/tech-stack.md`.
+- **State**: it never edits `state.json` by hand. The runtime tools own it.
+- **When to use it**: at the start of a session or task, after a break, when joining an
+  existing codebase, or when unsure what to do.
 
 ## research-first
 
@@ -73,7 +30,7 @@ Look before you build. Search for prior art before implementing.
 - **What it does**: reads the scope and current task, then searches in order (this repo,
   the skill catalog, the package registries, the web docs), reads any locally cached
   source for API shapes, and appends a prior-art section to the scope or the active story.
-- **When to use it**: after `survey-context` and before `elaborate-spec`, when adding a
+- **When to use it**: after `using-truenorth` and before `elaborate-spec`, when adding a
   dependency, or when the task may already be solved.
 - **Inputs**: the product scope, the release plan and task groups, the current task
   statement.

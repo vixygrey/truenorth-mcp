@@ -13,7 +13,7 @@ phase hands off to the next.
 
 ```text
 BOOTSTRAP   using-truenorth (first time only)
-DISCOVER    survey-context, research-first, elaborate-spec, map-codebase
+DISCOVER    using-truenorth, research-first, elaborate-spec
 DESIGN      model-domain, define-language, grill-me (context-only or docs mode)
 PLAN        scope-work, slice-tasks, plan-work, plan-tests, plan-release,
             assess-impact, change-request, seed-conventions
@@ -24,7 +24,6 @@ BUG?        fix-bug, verify-work
 REVIEW      audit-code, request-review, respond-review, security-review,
             trace-requirement (report and gate modes)
 INTEGRATE   release-branch
-SUSTAIN     session-state (ongoing)
 ```
 
 ## The core loop
@@ -32,8 +31,7 @@ SUSTAIN     session-state (ongoing)
 ```mermaid
 flowchart TD
     Start([new session]) --> UT[using-truenorth]
-    UT --> SC[survey-context]
-    SC --> Discover[Discover: research-first, elaborate-spec]
+    UT --> Discover[Discover: research-first, elaborate-spec]
     Discover --> Design[Design: model-domain, grill-me]
     Design --> Plan[Plan: scope-work, slice-tasks, plan-work]
     Plan --> Kickoff[kickoff-branch]
@@ -57,7 +55,7 @@ The `using-truenorth` bootstrap routes you from your situation to the first acti
 | Your situation                       | First action                              |
 | ------------------------------------ | ----------------------------------------- |
 | A greenfield project, nothing set up | Call `seed-conventions`                   |
-| An existing project, a new task      | Call `survey-context`                     |
+| An existing project, a new task      | Call `using-truenorth`                    |
 | A vague idea that needs shaping      | Call `elaborate-spec`                     |
 | A plan exists, ready to implement    | Call `kickoff-branch`, then `develop-tdd` |
 | A bug to fix                         | Call `fix-bug`                            |
@@ -103,14 +101,14 @@ unsafe or untraceable merge in `release-branch`.
 gates, calling `execute-group` as the sole conductor during Execute. `compose-workflow`
 chains skills into a named recipe. The Standard Recipe Library maps a command to a skill chain:
 
-| Command        | Skill chain                                   |
-| -------------- | --------------------------------------------- |
-| `/check-stack` | survey-context, assess-impact, kickoff-branch |
-| `/plan`        | survey-context, research-first, plan-work     |
-| `/tdd`         | develop-tdd, verify-work                      |
-| `/build-fix`   | fix-bug, develop-tdd, verify-work             |
-| `/code-review` | audit-code, request-review, respond-review    |
-| `/ship`        | audit-code, release-branch                    |
+| Command        | Skill chain                                    |
+| -------------- | ---------------------------------------------- |
+| `/check-stack` | using-truenorth, assess-impact, kickoff-branch |
+| `/plan`        | using-truenorth, research-first, plan-work     |
+| `/tdd`         | develop-tdd, verify-work                       |
+| `/build-fix`   | fix-bug, develop-tdd, verify-work              |
+| `/code-review` | audit-code, request-review, respond-review     |
+| `/ship`        | audit-code, release-branch                     |
 
 ## security-review touches many phases
 
@@ -123,7 +121,7 @@ and `release-branch` (the merge gate).
 
 The lifecycle uses one vocabulary: discover, design, plan, execute, review, and integrate.
 This is the runtime's phase enum, the typed contract the tools enforce. The six-phase lists
-in `orchestrate-project` and `survey-context` use these names. This manual uses the same
+in `orchestrate-project` and `using-truenorth` use these names. This manual uses the same
 vocabulary throughout.
 
 A few skills name a finer-grained activity within a phase, for example `kickoff-branch` as

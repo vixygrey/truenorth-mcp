@@ -8,7 +8,7 @@ effect_categories: [filesystem_read, filesystem_write, process_execution]
 risk_categories: []
 preconditions: [workflow_stall_observed]
 handoffs:
-  - skill: survey-context
+  - skill: using-truenorth
     when: state-unclear
     required: false
 outputs: [stall_diagnosis, recovery_recommendation]

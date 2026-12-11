@@ -378,7 +378,7 @@ git:
   pushed: false
 
 handoff:
-  next_skill: survey-context
+  next_skill: using-truenorth
   last_step_completed: "Migrated from <framework> on <date>"
   context: "Migration completed using the canonical TrueNorth workspace."
   open_decisions: [] # Empty when all decisions were resolved during migration

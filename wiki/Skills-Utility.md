@@ -24,7 +24,7 @@ READY or NOT READY verdict.
   `seed-conventions` on an unfamiliar codebase.
 - **Hard gate**: do not start build skills until the verdict is READY. A plan missing test
   commands, scope boundaries, or success criteria produces drift.
-- **Handoff**: `survey-context` (READY), `seed-conventions` (needs bootstrapping),
+- **Handoff**: `using-truenorth` (READY), `seed-conventions` (needs bootstrapping),
   `elaborate-spec` (needs elaboration), `migrate-spec` (foreign format), or `grill-me`.
 
 ### diagnose-stall
@@ -38,7 +38,7 @@ Diagnose why agent orchestration stopped producing progress.
 - **When to use it**: when work appears hung, there is no output for several minutes, or a
   subagent never returned. It is invoked by `/loop`, `dispatch-agents`, and `execute-group`.
 - **Hard gate**: do not restart work blindly. Run the diagnostic first.
-- **Handoff**: `survey-context` if the state is unclear, or resume the prior skill.
+- **Handoff**: `using-truenorth` if the state is unclear, or resume the prior skill.
 
 ---
 

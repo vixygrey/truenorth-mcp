@@ -36,7 +36,7 @@ prove the validation delta did not regress.
    - Unavailable evidence: stop as described in step 3.
 7. **Record the decision**: write an ADR with definition and skill digests,
    baseline and current report paths, and before-and-after validation deltas.
-   Update `session-state`.
+   Record the outcome in the PR description.
 
 ## Verify
 

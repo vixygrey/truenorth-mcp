@@ -1,14 +1,20 @@
 schema_version: 1
 name: using-truenorth
-description: Introduce the TrueNorth lifecycle and select an appropriate first skill.
+description: Read project and cockpit state, map an existing codebase, and recommend the next skill.
 scale: task
-side_effects: false
+side_effects: true
 risks: false
-effect_categories: []
+effect_categories: [filesystem_read, filesystem_write, git_read]
 risk_categories: []
-preconditions: []
+preconditions: [repository_available]
 handoffs:
-  - skill: survey-context
-    when: existing-project-task
+  - skill: elaborate-spec
+    when: idea-needs-shaping
     required: false
-outputs: [lifecycle_orientation, first_skill_recommendation]
+  - skill: plan-work
+    when: planning-ready
+    required: false
+  - skill: kickoff-branch
+    when: plan-ready
+    required: false
+outputs: [phase_map, next_skill_recommendation, tech_stack_note]

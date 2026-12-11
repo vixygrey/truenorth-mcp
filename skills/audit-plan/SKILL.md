@@ -82,12 +82,12 @@ Assess an incoming project plan for alignment with the project principles, ident
 
 ## Verdict
 
-READY — proceed with survey-context
+READY — proceed with using-truenorth
 NOT READY — N gaps remain; close before proceeding
 ```
 
 5. **Recommend next skill**:
-   - READY → `survey-context`
+   - READY → `using-truenorth`
    - Needs bootstrapping → `seed-conventions`
    - Needs spec elaboration → `elaborate-spec`
    - Has foreign spec format → `migrate-spec`

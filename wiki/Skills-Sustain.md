@@ -11,22 +11,6 @@ alphabetical list, see [Skill index](Skill-index).
 
 ## Session and context
 
-### session-state
-
-Track decisions and progress in `.agent/tasks/state.json` to prevent context rot.
-
-- **What it does**: maintains a single source of truth for the session (the active flow,
-  the git block, the handoff, the cycle counters), reads and writes it through the
-  `truenorth://state` resource, and provides strategic compaction and a universal checkpoint
-  pattern. It absorbs the reset-state and compact-state operations.
-- **When to use it**: at the start of a session to load context, and whenever a significant
-  decision or milestone is reached.
-- **Hard gate**: the session state must stay synchronized with the git state. On a
-  conflict, halt and ask.
-- **Context strategies**: it implements isolation and state compaction. Compaction archives
-  durable decisions and keeps only current handoff state. It does not change prose style.
-  `survey-context` handles selection, and the conventions ensure token-efficient writing.
-
 ## Agent delegation
 
 These two are a deliberate pair. The distinction is stated in both.

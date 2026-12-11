@@ -17,8 +17,7 @@ pub fn phase_for_skill(name: &str) -> String {
 /// The raw phase lookup, mirroring the legacy `PHASE_MAP` (`phase-map.ts`).
 fn phase_lookup(name: &str) -> Option<&'static str> {
     let phase = match name {
-        "survey-context" | "research-first" | "using-truenorth" | "map-codebase"
-        | "elaborate-spec" => "Discover",
+        "research-first" | "using-truenorth" | "elaborate-spec" => "Discover",
 
         "model-domain" | "define-language" | "grill-me" => "Design",
 
@@ -37,8 +36,7 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
 
         "release-branch" => "Release",
 
-        "session-state" | "compose-workflow" | "delegate-task" | "dispatch-agents"
-        | "migrate-spec" => "Sustain",
+        "compose-workflow" | "delegate-task" | "dispatch-agents" | "migrate-spec" => "Sustain",
 
         _ => return None,
     };

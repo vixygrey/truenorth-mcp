@@ -91,7 +91,7 @@ pair. When a marker pair is missing, append a new fenced block at the file end.
 Never rewrite the whole file.
 
 Standard marker ids: `project` (seed-conventions), `context-routing`
-(seed-conventions), `learned-preferences` (session-state), `tooling`
+(seed-conventions), `learned-preferences` (using-truenorth), `tooling`
 (kickoff-branch, guard-git). User prose outside a fence is sacred.
 
 ## Checklist

@@ -8,7 +8,7 @@ effect_categories: [filesystem_read, filesystem_write]
 risk_categories: []
 preconditions: [incoming_plan_available]
 handoffs:
-  - skill: survey-context
+  - skill: using-truenorth
     when: plan-ready
     required: false
 outputs: [plan_audit_report, readiness_verdict]
