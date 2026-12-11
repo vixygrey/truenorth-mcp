@@ -61,6 +61,12 @@ pub struct OperationReceipt {
     pub schema_version: u32,
     pub operation: &'static str,
     pub runtime_version: &'static str,
+    /// A one-way digest of the MCP request identifier (issue #660).
+    ///
+    /// It is derived from the request identifier alone, so a client that knows its own
+    /// request id can match a receipt to the request. JSON-RPC request ids are unique only
+    /// within one connection, so receipts from different sessions, or from a restarted
+    /// server, can share a value. It is not a unique receipt id.
     pub correlation_id: String,
     pub changes: Vec<ChangedContent>,
     pub gate: Option<GateReceipt>,
@@ -179,6 +185,32 @@ mod tests {
         assert_ne!(numeric.correlation_id, string.correlation_id);
         assert!(!secret_receipt.correlation_id.contains(secret));
         assert_eq!(secret_receipt.correlation_id.len(), 75);
+    }
+
+    #[test]
+    fn correlation_depends_only_on_the_request_identifier() {
+        // Issue #660: two sessions that reuse a request id share the correlation id, by
+        // design. Nothing else in the receipt feeds it.
+        let same_id = request_id(NumberOrString::Number(5));
+        let first =
+            OperationReceipt::new("truenorth_generate_ontology", &same_id, Vec::new(), None)
+                .unwrap();
+        let second = OperationReceipt::new(
+            "truenorth_record_task",
+            &same_id,
+            vec![ChangedContent::new(".agent/tasks/release-plan.json", b"{}").unwrap()],
+            None,
+        )
+        .unwrap();
+        assert_eq!(first.correlation_id, second.correlation_id);
+        let next = OperationReceipt::new(
+            "truenorth_record_task",
+            &request_id(NumberOrString::Number(6)),
+            Vec::new(),
+            None,
+        )
+        .unwrap();
+        assert_ne!(first.correlation_id, next.correlation_id);
     }
 
     #[test]
