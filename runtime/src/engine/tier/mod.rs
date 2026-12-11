@@ -63,7 +63,7 @@ pub(crate) fn estimate_tokens_from_chars(chars: usize) -> usize {
 /// The running truncation uses [`estimate_tokens_from_chars`] directly, so in a non-test
 /// build this string wrapper has no caller. It is the test-facing public measurement API,
 /// so it is allowed to be unused outside tests rather than deleted.
-#[cfg_attr(not(test), allow(dead_code))]
+#[cfg(test)]
 pub fn estimate_tokens(text: &str) -> usize {
     estimate_tokens_from_chars(text.chars().count())
 }
