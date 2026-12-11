@@ -44,34 +44,6 @@ Diagnose why agent orchestration stopped producing progress.
 
 ## Documentation and writing aids
 
-### maintain-wiki
-
-Keep the concept-wiki bundle consistent with its source docs.
-
-- **What it does**: three operations. Ingest (regenerate concept pages from a source doc, a
-  SKILL.md, or the conventions), lint (stale, orphan, missing cross-reference,
-  contradiction, broken link), and query (search across the concept pages).
-- **When to use it**: to keep the wiki current with the skills, the conventions, and the
-  agent guide.
-- **Hard gate**: none stated. The verify confirms no concept page is older than its source.
-
 ## Reporting and visualization
-
-### run-benchmark
-
-Run deterministic skill benchmarks with isolated with-skill and without-skill contexts.
-
-- **What it does**: executes a versioned JSON definition in fresh disposable workspaces,
-  runs direct code graders, and emits one stable JSON schema with per-run evidence and
-  weighted train and validation deltas.
-- **Command**: `node skills/run-benchmark/scripts/run.js --definition <path> --skill
-skills/<name>/SKILL.md --output .agent/tasks/<capsule>/benchmark-<name>.json`.
-- **Baseline**: use `--update-baseline <path>` before a change and
-  `--check-baseline <path>` after it. A lower validation delta fails.
-- **Hard gate**: missing definitions, skills, or baselines are unavailable and
-  non-passing. Failed or timed-out graders remain failed evidence. Scores measure change;
-  they do not certify correctness.
-
----
 
 ## Specialized operations

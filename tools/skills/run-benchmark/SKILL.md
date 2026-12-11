@@ -2,7 +2,7 @@
 name: run-benchmark
 description: "Run a deterministic skill benchmark from a versioned definition. Isolate with-skill and without-skill contexts, report train and validation deltas, and compare one JSON report schema with a baseline. Use it to measure a skill change against reviewed scenarios."
 kind: scripted
-verify: node skills/run-benchmark/scripts/tests/run.js
+verify: node tools/skills/run-benchmark/scripts/tests/run.js
 ---
 
 # Run Benchmark
@@ -13,7 +13,7 @@ verify: node skills/run-benchmark/scripts/tests/run.js
 Run a versioned benchmark definition with:
 
 ```bash
-node skills/run-benchmark/scripts/run.js \
+node tools/skills/run-benchmark/scripts/run.js \
   --definition path/to/benchmark.json \
   --skill skills/<name>/SKILL.md \
   --output .agent/tasks/<capsule>/benchmark-<name>.json
@@ -57,5 +57,5 @@ systems. Do not substitute either for a skill benchmark.
 ## Verify
 
 ```bash
-node skills/run-benchmark/scripts/tests/run.js
+node tools/skills/run-benchmark/scripts/tests/run.js
 ```

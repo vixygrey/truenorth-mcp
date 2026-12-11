@@ -83,41 +83,6 @@ Dispatch multiple subagents in parallel on independent tasks.
 These skills maintain the skill library itself. This is the runtime governing its own
 tooling with the same discipline it applies to a target project.
 
-### stocktake-skills
-
-A batch audit of the skill catalog for drift, stale triggers, missing gates, and
-frontmatter problems.
-
-- **What it does**: enumerates the catalog with `index_skills`, then delegates naming,
-  frontmatter, kind, the 150-line source cap, and link checks to `validate_skill`. It
-  separately audits description quality, gates, handoffs, lifecycle placement, cockpit
-  paths, and writing rules.
-- **When to use it**: during a sustain phase, before a major release, or when catalog drift
-  is suspected.
-- **Modes**: quick scan (changed skills), full (every skill plus a catalog audit), `--verify`
-  (run commands declared by scripted skills only).
-- **Hard gate**: a failed structural report, stale description, missing necessary gate, or
-  failed scripted verification command is a defect, not cosmetic.
-
-A full report keeps structural, semantic, usage, and optional verify-health findings
-separate. TrueNorth does not collect skill invocation counts or timings, so the usage
-section reports evidence as unavailable, with no source, observation window, or
-retention. Unavailable evidence is not zero usage. This follows the no-journal decision
-in [issue #436](https://github.com/vixygrey/truenorth-mcp/issues/436).
-
-### evolve-skill
-
-Benchmark-gated skill evolution.
-
-- **What it does**: runs a regression gate, establishes a benchmark baseline, identifies the
-  failing scenarios, plans a minimal change with `plan-work`, edits via `craft-skill`,
-  re-runs the benchmark, and records an ADR with before-and-after scores. A regression
-  reverts and loops.
-- **When to use it**: when a skill underperforms on a benchmark, or a stocktake finds a
-  systemic gap.
-- **Hard gate**: no skill change ships without a benchmark score at or above the pre-change
-  baseline. Learning is measured and versioned, never implicit.
-
 ### compose-workflow
 
 Chain multiple skills into a custom workflow recipe.

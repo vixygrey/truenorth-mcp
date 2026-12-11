@@ -20,7 +20,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT" || exit 1
 
 # The tracked skill documents. A git glob, not a shell glob, so detection matches CI.
-mapfile -t FILES < <(git ls-files 'skills/**/*.md')
+mapfile -t FILES < <(git ls-files 'skills/**/*.md' 'tools/skills/**/*.md')
 if [ "${#FILES[@]}" -eq 0 ]; then
   echo "lint-skill-handoffs: no skill documents to lint."
   exit 0

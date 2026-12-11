@@ -14,7 +14,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `change-request`      | Add a requirement or reorder work by selected project policy    | [Plan](Skills-Plan)         |
 | `commit-message`      | Draft a Conventional Commits message and its SemVer bump        | [Release](Skills-Release)   |
 | `compose-workflow`    | Chain multiple skills into a custom workflow recipe             | [Sustain](Skills-Sustain)   |
-| `craft-skill`         | Create a new skill with the correct structure                   | [Build](Skills-Build)       |
 | `define-language`     | Extract a ubiquitous-language glossary from the conversation    | [Design](Skills-Design)     |
 | `delegate-task`       | Delegate one complex task to a subagent with two-stage review   | [Sustain](Skills-Sustain)   |
 | `develop-tdd`         | Test-driven development with a red-green-refactor loop          | [Build](Skills-Build)       |
@@ -22,7 +21,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `dispatch-agents`     | Dispatch multiple subagents in parallel                         | [Sustain](Skills-Sustain)   |
 | `elaborate-spec`      | Refine a rough idea into a clear specification                  | [Discover](Skills-Discover) |
 | `enforce-first`       | Apply the F.I.R.S.T test-quality rubric                         | [Verify](Skills-Verify)     |
-| `evolve-skill`        | Benchmark-gated skill evolution                                 | [Sustain](Skills-Sustain)   |
 | `execute-group`       | Execute active work with checkpoint or autonomous control       | [Build](Skills-Build)       |
 | `fix-bug`             | Orchestrate the bug-fix chain                                   | [Verify](Skills-Verify)     |
 | `grill-me`            | Challenge a plan in context-only or docs mode                   | [Design](Skills-Design)     |
@@ -30,7 +28,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `inspect-quality`     | An interactive QA session that logs bugs to the registry        | [Verify](Skills-Verify)     |
 | `investigate-bug`     | Investigate a bug, find the root cause, write a fix plan        | [Verify](Skills-Verify)     |
 | `kickoff-branch`      | Create an isolated worktree and verify a clean baseline         | [Build](Skills-Build)       |
-| `maintain-wiki`       | Keep the concept-wiki bundle consistent with its sources        | [Utility](Skills-Utility)   |
 | `map-codebase`        | Derive the tech-stack note by scanning the codebase             | [Discover](Skills-Discover) |
 | `migrate-spec`        | Transform a foreign spec artifact into the project layout       | [Sustain](Skills-Sustain)   |
 | `model-domain`        | Stress-test a plan against the domain model, capture invariants | [Design](Skills-Design)     |
@@ -44,8 +41,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `research-first`      | Search for prior art before implementing                        | [Discover](Skills-Discover) |
 | `reset-baseline`      | Restore the project to a known clean state                      | [Sustain](Skills-Sustain)   |
 | `respond-review`      | Act on reviewer feedback systematically                         | [Verify](Skills-Verify)     |
-| `run-benchmark`       | Run isolated skill benchmarks with validation deltas            | [Utility](Skills-Utility)   |
-| `run-evals`           | Eval-driven development, define evals before building           | [Verify](Skills-Verify)     |
 | `scope-work`          | Define what is in and out of scope (spine step 1)               | [Plan](Skills-Plan)         |
 | `security-review`     | Security analysis of code changes across files                  | [Verify](Skills-Verify)     |
 | `seed-conventions`    | Generate the agent guide and conventions for a new project      | [Plan](Skills-Plan)         |
@@ -53,7 +48,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `session-state`       | Track decisions and progress to prevent context rot             | [Sustain](Skills-Sustain)   |
 | `setup-environment`   | Pre-install dependencies and configure tools                    | [Build](Skills-Build)       |
 | `slice-tasks`         | Break a scoped PRD into vertical slices (spine step 2)          | [Plan](Skills-Plan)         |
-| `stocktake-skills`    | A batch audit of the skill catalog                              | [Sustain](Skills-Sustain)   |
 | `survey-context`      | Read the current state, map the phase, suggest the next skill   | [Discover](Skills-Discover) |
 | `trace-requirement`   | Report and gate task-to-evidence traceability                   | [Verify](Skills-Verify)     |
 | `using-truenorth`     | The one-time bootstrap and routing entry point                  | [Discover](Skills-Discover) |

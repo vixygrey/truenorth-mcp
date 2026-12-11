@@ -78,12 +78,11 @@ DESIGN      model-domain, define-language, grill-me
 PLAN        scope-work, slice-tasks, plan-work
 INITIATE    kickoff-branch, guard-git, seed-conventions
 EXECUTE     execute-group, develop-tdd + enforce-first, delegate-task, dispatch-agents
-VERIFY      run-evals, verify-work
+VERIFY      verify-work
 BUG?        investigate-bug, validate-fix
 REVIEW      audit-code, request-review, respond-review
 INTEGRATE   commit-message, release-branch
 SUSTAIN     inspect-quality (ongoing)
-UTILITY     craft-skill (any phase)
 ```
 
 ## Where to start

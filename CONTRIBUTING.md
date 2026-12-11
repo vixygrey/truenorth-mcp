@@ -57,6 +57,15 @@ opt-in and are not part of preflight.
 The preflight never publishes, tags, or uses production credentials. Release
 rehearsal and cross-platform publication remain CI release responsibilities.
 
+## Maintainer skills
+
+Six skills maintain TrueNorth's own skills and wiki, and they live in `tools/skills/`
+instead of `skills/`, so the package does not ship them: `craft-skill`, `evolve-skill`,
+`maintain-wiki`, `run-benchmark`, `run-evals`, and `stocktake-skills`. Load one by path
+when you work on the skill library. `run-benchmark` is also the phase 2 test for keeping a
+core skill (ADR-0023). The scripted-skill verifier and the skill lints cover
+`tools/skills/` as well.
+
 ## Commits
 
 - Use atomic, Conventional Commits: `type(scope): description`.

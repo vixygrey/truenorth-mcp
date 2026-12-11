@@ -56,7 +56,7 @@ ADR_TOKEN_RE='[A-Za-z0-9_.-]+/([Aa][Dd][Rr][Ss]?/|[Aa][Dd][Rr]-?[0-9])'
 
 # The source skill documents and in-repo wiki. The packaged `npm/skills/` copy is generated
 # from `skills/` at pack time and is not tracked, so it is not scanned.
-mapfile -t FILES < <(git ls-files 'skills/**/*.md' 'wiki/*.md')
+mapfile -t FILES < <(git ls-files 'skills/**/*.md' 'tools/skills/**/*.md' 'wiki/*.md')
 if [ "${#FILES[@]}" -eq 0 ]; then
   echo "lint-skill-paths: no skill or wiki documents to lint."
   exit 0

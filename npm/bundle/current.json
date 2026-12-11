@@ -16,7 +16,6 @@
         "change-request",
         "commit-message",
         "compose-workflow",
-        "craft-skill",
         "define-language",
         "delegate-task",
         "develop-tdd",
@@ -24,7 +23,6 @@
         "dispatch-agents",
         "elaborate-spec",
         "enforce-first",
-        "evolve-skill",
         "execute-group",
         "fix-bug",
         "grill-me",
@@ -45,8 +43,6 @@
         "research-first",
         "reset-baseline",
         "respond-review",
-        "run-benchmark",
-        "run-evals",
         "scope-work",
         "security-review",
         "seed-conventions",
@@ -54,7 +50,6 @@
         "session-state",
         "setup-environment",
         "slice-tasks",
-        "stocktake-skills",
         "survey-context",
         "trace-requirement",
         "using-truenorth",
@@ -62,13 +57,6 @@
         "verify-work",
         "wire-ci"
       ]
-    },
-    {
-      "name": "maintainer",
-      "support": "internal",
-      "description": "TrueNorth repository maintenance workflows not required by normal target projects.",
-      "prerequisites": "A checkout containing the versioned TrueNorth wiki sources.",
-      "skills": ["maintain-wiki"]
     }
   ],
   "files": [
@@ -150,21 +138,6 @@
     {
       "path": "skills/compose-workflow/contract.yml",
       "sha256": "e00c200f746ff3de483b2927f810d35f8c8d67b8482900c350612451cf0be11e",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/craft-skill/REFERENCE.md",
-      "sha256": "5cb8d207b25a7f2f4159a7a1c7685052645c1903f0977d98e02a3bb294111abf",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/craft-skill/SKILL.md",
-      "sha256": "fb328b4bef4f667be549d867718a0fb5fad9fcdf41081568631d9b6e1205b2ef",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/craft-skill/contract.yml",
-      "sha256": "6bd184752a471b3c005966dda7bdba6f91b6b2b909faa8d9d3ed480b2a3e5326",
       "mode": "0644"
     },
     {
@@ -268,21 +241,6 @@
       "mode": "0644"
     },
     {
-      "path": "skills/evolve-skill/REFERENCE.md",
-      "sha256": "fe3e3c556b5908935b8de2453fa02f9482e3e2e8a986d00938d762d849ba8f6c",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/evolve-skill/SKILL.md",
-      "sha256": "f4cf20fa126c5a323791f40b27cfe2983b5e8be0781d10a8a32c99dc5c15c090",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/evolve-skill/contract.yml",
-      "sha256": "2881309ae0bda443a9a6e6fc1c67092eb78e06cb1d8c73995835a0dcabf74c41",
-      "mode": "0644"
-    },
-    {
       "path": "skills/execute-group/SKILL.md",
       "sha256": "ec6fb27f2cb04052b538c03fc5f16b49e22074389b38d9fd1ec915ff4c091c1b",
       "mode": "0644"
@@ -383,16 +341,6 @@
       "mode": "0644"
     },
     {
-      "path": "skills/maintain-wiki/SKILL.md",
-      "sha256": "85ec09a5551d33f6ce63795b583232963fe7433cf3673cf34edb08b125bb0593",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/maintain-wiki/contract.yml",
-      "sha256": "047466c173ad9b3572a4573c7c214f8281d8aa663d6cf0d419f3f547bf95798a",
-      "mode": "0644"
-    },
-    {
       "path": "skills/map-codebase/SKILL.md",
       "sha256": "28a57f69cd0573a56c2727ce2f9ad180ee9fab1dc816a452582539d2284112d3",
       "mode": "0644"
@@ -454,7 +402,7 @@
     },
     {
       "path": "skills/orchestrate-project/REFERENCE.md",
-      "sha256": "ca4ac820addf019cd96ecf8b7794aada29f79411ee1713c1e7751cba42c48f59",
+      "sha256": "b0d9f9fee6c793dda5c4cb1f740d05fbc04a1646f14642f14ee68dd7758fa95c",
       "mode": "0644"
     },
     {
@@ -588,96 +536,6 @@
       "mode": "0644"
     },
     {
-      "path": "skills/run-benchmark/REFERENCE.md",
-      "sha256": "b00a2ed95e211170363e2e83d2445d71e67d8b15f2295bcdc2fb06c772c1f3ec",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-benchmark/SKILL.md",
-      "sha256": "edde4095190a6b475f0d228d814f646bb5c2d5707f7bf58249300192f8ab36c2",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-benchmark/contract.yml",
-      "sha256": "ffe987be44b8c55badcccb5dac0b0703a01b7113fd698677931f6cd4712f0545",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-benchmark/definitions/sample/SKILL.md",
-      "sha256": "084b9a2d0ec81435189dbbace113d3ec0e65be43bae0f3d5c48341eb478bc218",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-benchmark/definitions/sample/benchmark.json",
-      "sha256": "0ec8d1a5930318e4a8f1ed824fc7e736b744daa1aa07f6cc0509fa0d7f4d0cf0",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-benchmark/definitions/sample/train/executor.js",
-      "sha256": "4335913a636083879b62c99cfa1536d27decaa93197fc36265f769d9ba483297",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-benchmark/definitions/sample/train/expected.txt",
-      "sha256": "8e8546a643534bf243946011e1982c36509bffe661d224a1bc887734310d9733",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-benchmark/definitions/sample/train/grader.js",
-      "sha256": "139aed7b5cc30fd907a0995c731efbb2789930d5f351a8fdb44679624485e79b",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-benchmark/definitions/sample/train/input.txt",
-      "sha256": "d5166af39ec117bd0a141fe6e93fcf1c0c61274e23ad84f5339395197043ce7b",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-benchmark/definitions/sample/validation/executor.js",
-      "sha256": "4335913a636083879b62c99cfa1536d27decaa93197fc36265f769d9ba483297",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-benchmark/definitions/sample/validation/expected.txt",
-      "sha256": "d92fc3c4af54bb83857ca9a2887e5614a89e019a5933251a80bc6d71db7a57e7",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-benchmark/definitions/sample/validation/grader.js",
-      "sha256": "139aed7b5cc30fd907a0995c731efbb2789930d5f351a8fdb44679624485e79b",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-benchmark/definitions/sample/validation/input.txt",
-      "sha256": "65cc27654a144e4574bc5750f01554da880e1642c19842548969834aa15d1f7f",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-benchmark/scripts/run.js",
-      "sha256": "8803525f49372a12dc99cd2726a00c34005c8006aee6acff94a61b4f48606b77",
-      "mode": "0755"
-    },
-    {
-      "path": "skills/run-benchmark/scripts/tests/run.js",
-      "sha256": "c0f1273898750b44660c855fe8153f74042a5d8f3eb3efc1680a420215c30fba",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-evals/REFERENCE.md",
-      "sha256": "9c039373eec21712947d85d787a6bb7ab45e0edb4945431b6343d1f14ebbbe29",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-evals/SKILL.md",
-      "sha256": "a0cf82a679a060361283535e2c313229ca42af70ec8465b4e9febf9b0a3fab69",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/run-evals/contract.yml",
-      "sha256": "010424581ae5bdf0ca3d87586f9d4be02e96402eab38c6cc66ce742481b83774",
-      "mode": "0644"
-    },
-    {
       "path": "skills/scope-work/SKILL.md",
       "sha256": "3522c02494d9745d7dbd5b8842e0d6fa350009ca9ea889c5854394a8ddfd7333",
       "mode": "0644"
@@ -808,23 +666,8 @@
       "mode": "0644"
     },
     {
-      "path": "skills/stocktake-skills/REFERENCE.md",
-      "sha256": "fa157f450abb100b3f4b8933012d0beb81287e587c72f8642c1cd61b6d356526",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/stocktake-skills/SKILL.md",
-      "sha256": "7d4fc5b68af860695a5fc358b3005d4b4bd87c1967e199aecca23a50608615e8",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/stocktake-skills/contract.yml",
-      "sha256": "29ce5d69e2bf246a1752ad32c34e63f00244ee3031572fce8d074f17139048ee",
-      "mode": "0644"
-    },
-    {
       "path": "skills/survey-context/SKILL.md",
-      "sha256": "12711a18782f16f1401f9d79bebc48f5c7ac35fa9b799324cdaf4d98a14fb30a",
+      "sha256": "08c3e4d0fed1a5c56b16fd716d0d08c60fba1583a4fb2816bca120748bcc8a7c",
       "mode": "0644"
     },
     {
@@ -844,7 +687,7 @@
     },
     {
       "path": "skills/using-truenorth/SKILL.md",
-      "sha256": "253157c06e7e52e6588c9b3189f745b39c2c91fc3b13e0929830a7c1295d3f74",
+      "sha256": "6d343b35ea6d68f473282a0e6b06da3ab6a5e797f8608e79db4c23da047509f0",
       "mode": "0644"
     },
     {

@@ -30,8 +30,14 @@ function readMetadata(file) {
   };
 }
 
+// Shipped skills, then the maintainer skills that stay in the repository (ADR-0023).
+const SKILL_ROOTS = ['skills', 'tools/skills'];
 function discover(root) {
-  const skillsRoot = path.join(root, 'skills');
+  return SKILL_ROOTS.filter((relative) => fs.existsSync(path.join(root, relative))).flatMap(
+    (relative) => discoverIn(path.join(root, relative)),
+  );
+}
+function discoverIn(skillsRoot) {
   return fs
     .readdirSync(skillsRoot, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())

@@ -108,8 +108,7 @@ npx -y truenorth-mcp init --profile generic
 New workspaces install the `core` set by default, including the explicitly
 retrievable `senior-developer` skill. The same canonical baseline is also delivered
 automatically in MCP initialization instructions unless the repository opts out.
-`core` is always selected. The only other set, `maintainer`, is for work on the TrueNorth
-repository and needs its versioned wiki sources. Inspect the catalog with
+`core` is the only skill set, and it is always selected. Inspect the catalog with
 `npx -y truenorth-mcp skills list`.
 
 `init` refuses to overwrite `.agent/`, `specs/`, `skills/`, or its workflow files.

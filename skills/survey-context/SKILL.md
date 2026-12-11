@@ -57,7 +57,7 @@ Identify the current phase from what you found.
 | **Plan**      | The release plan exists, on `main` or `master`        |
 | **Initiate**  | On a feature branch, no code change yet               |
 | **Execute**   | `active_flow: execute_group`, execution in progress   |
-| **Verify**    | Implementation done, run `verify-work` or `run-evals` |
+| **Verify**    | Implementation done, run `verify-work`                |
 | **Bug**       | `active_flow: fix_bug`, or an open external bug issue |
 | **Review**    | All code written, no PR yet                           |
 | **Integrate** | PR open, tests passing                                |
@@ -73,7 +73,7 @@ Recommend the most useful next step for the phase and state.
 - In the initiate phase: suggest `develop-tdd` or `execute-group`.
 - In the execute phase: suggest `execute-group` to resume, or `develop-tdd` for
   the active task.
-- In the verify phase: suggest `verify-work` or `run-evals`.
+- In the verify phase: suggest `verify-work`.
 
 Be specific. Name the exact skill and why. When several options exist, list them in
 priority order.

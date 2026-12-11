@@ -242,7 +242,7 @@ jobs:
           # Use git ls-files so detection matches the lint step and needs no shell glob
           # option. A pathspec with `**` is a git glob, not a shell glob. Cover the shell
           # scripts under skills/ and the repo tooling under scripts/.
-          if [ -n "$(git ls-files 'skills/**/*.sh' 'scripts/**/*.sh')" ]; then
+          if [ -n "$(git ls-files 'skills/**/*.sh' 'tools/**/*.sh' 'scripts/**/*.sh')" ]; then
             echo "present=true" >> "$GITHUB_OUTPUT"
           else
             echo "present=false" >> "$GITHUB_OUTPUT"

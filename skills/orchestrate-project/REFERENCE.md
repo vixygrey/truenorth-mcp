@@ -57,7 +57,7 @@ Detailed documentation for the `orchestrate-project` meta-skill.
 
 - **Goal**: Validate success criteria and ensure production readiness.
 - **Deliverables**: Risk-scaled behavior evidence, eval results, and review findings.
-- **Skills**: `run-evals`, `verify-work`, `audit-code`, `request-review` when required by risk.
+- **Skills**: `verify-work`, `audit-code`, `request-review` when required by risk.
 - **Gate**: Every risk tier has an observable behavior smoke; no blocking finding remains unresolved; `verify-work` not on `main`/`master`.
 
 ### PHASE 6: RELEASE (Integrate)
