@@ -222,7 +222,8 @@ fn post_merge_retains_a_branch_off_the_profile_pattern() {
     let repo = init_repo();
     let p = repo.path();
 
-    // The epic-based pattern is ^(feat|fix)/e[0-9]+, so `chore/cleanup` does not match.
+    // The epic-based pattern requires an `e<number>` suffix, so `chore/cleanup` does not
+    // match even though `chore` is a commit type.
     git(p, &["checkout", "-q", "-b", "chore/cleanup"]);
     fs::write(p.join("c.txt"), "c\n").expect("write");
     git(p, &["add", "-A"]);
@@ -238,5 +239,159 @@ fn post_merge_retains_a_branch_off_the_profile_pattern() {
     assert!(
         branch_exists(p, "chore/cleanup"),
         "a merged branch off the profile pattern is retained"
+    );
+}
+
+/// Commit `name` with `body` on the current branch.
+fn commit_file(repo: &Path, name: &str, body: &str, message: &str) {
+    fs::write(repo.join(name), body).expect("write");
+    git(repo, &["add", "-A"]);
+    git(repo, &["commit", "-q", "-m", message]);
+}
+
+/// Create `branch` off `main`, commit one file on it, and return to `main`.
+fn topic_branch(repo: &Path, branch: &str, file: &str) {
+    git(repo, &["checkout", "-q", "-b", branch, "main"]);
+    commit_file(repo, file, &format!("{branch}\n"), "feat: topic work");
+    git(repo, &["checkout", "-q", "main"]);
+}
+
+/// Squash-merge `branch` into `main` as one commit, the way a squash-merge PR lands.
+fn squash_merge(repo: &Path, branch: &str) {
+    git(repo, &["merge", "-q", "--squash", branch]);
+    git(repo, &["commit", "-q", "-m", "feat: squashed topic"]);
+}
+
+/// A branch name that every profile pattern should accept for the commit `kind`.
+fn branch_for(profile: crate::engine::profile::Profile, kind: &str) -> String {
+    match profile.name {
+        "epic-based" => format!("{kind}/e1-work"),
+        "milestone-based" => format!("{kind}/m1-work"),
+        _ => format!("{kind}/work"),
+    }
+}
+
+#[test]
+fn post_merge_branch_pattern_covers_every_commit_type() {
+    // Issue #678: every type the commit-msg hook accepts names a sweepable branch.
+    for profile in crate::engine::profile::ALL_PROFILES {
+        let pattern = regex::Regex::new(profile.branch_pattern).expect("pattern");
+        for kind in COMMIT_TYPES.split('|') {
+            let branch = branch_for(profile, kind);
+            assert!(
+                pattern.is_match(&branch),
+                "{} rejects {branch}",
+                profile.name
+            );
+        }
+    }
+}
+
+#[test]
+fn commit_msg_and_post_merge_share_one_type_list() {
+    // Issue #678: the two hooks render the same Conventional Commits type list.
+    for profile in crate::engine::profile::ALL_PROFILES {
+        assert!(commit_msg_hook(profile).contains(&format!("types='{COMMIT_TYPES}'")));
+        assert!(post_merge_hook(profile).contains(COMMIT_TYPES));
+    }
+}
+
+#[test]
+fn post_merge_sweeps_a_merged_branch_for_any_commit_type() {
+    // Issue #678: `docs/` and `ci/` branches are topic branches too.
+    let repo = init_repo();
+    let p = repo.path();
+    for branch in ["docs/revise-specs-30", "ci/add-deny"] {
+        topic_branch(p, branch, &format!("{}.txt", branch.replace('/', "-")));
+        git(p, &["merge", "-q", "--no-ff", branch, "-m", "merge"]);
+    }
+    run_post_merge(p, GENERIC);
+    assert!(!branch_exists(p, "docs/revise-specs-30"));
+    assert!(!branch_exists(p, "ci/add-deny"));
+}
+
+#[test]
+fn post_merge_sweeps_squash_merged_branches_after_the_trunk_moves_on() {
+    // Issue #681: a squash merge leaves the branch a non-ancestor, and a later trunk
+    // commit makes the trunk..branch diff non-empty. The merge-tree proof still holds.
+    let repo = init_repo();
+    let p = repo.path();
+    topic_branch(p, "feat/a", "a.txt");
+    topic_branch(p, "feat/b", "b.txt");
+    topic_branch(p, "feat/unmerged", "c.txt");
+    squash_merge(p, "feat/a");
+    squash_merge(p, "feat/b");
+    commit_file(p, "later.txt", "later\n", "chore: later trunk work");
+    run_post_merge(p, GENERIC);
+    assert!(!branch_exists(p, "feat/a"), "squash-merged feat/a is swept");
+    assert!(!branch_exists(p, "feat/b"), "squash-merged feat/b is swept");
+    assert!(
+        branch_exists(p, "feat/unmerged"),
+        "the unmerged branch is retained"
+    );
+    assert!(branch_exists(p, "main"));
+}
+
+#[test]
+fn post_merge_retains_a_squash_merged_branch_whose_change_was_reverted() {
+    // Issue #681: merging the branch again would re-add its change, so it is not a no-op.
+    let repo = init_repo();
+    let p = repo.path();
+    topic_branch(p, "feat/a", "a.txt");
+    squash_merge(p, "feat/a");
+    git(p, &["rm", "-q", "a.txt"]);
+    git(p, &["commit", "-q", "-m", "revert: drop a"]);
+    run_post_merge(p, GENERIC);
+    assert!(
+        branch_exists(p, "feat/a"),
+        "a reverted squash merge is retained"
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn post_merge_falls_back_when_merge_tree_write_tree_is_unavailable() {
+    // Issue #681: Git before 2.38 has no `merge-tree --write-tree`. A wrapper rejects it
+    // the way old Git does, so the hook keeps only the ancestor and empty-diff proofs.
+    let repo = init_repo();
+    let p = repo.path();
+    topic_branch(p, "feat/a", "a.txt");
+    squash_merge(p, "feat/a");
+    commit_file(p, "later.txt", "later\n", "chore: later trunk work");
+    let shim = TempDir::new().expect("shim dir");
+    let real_git = String::from_utf8(
+        Command::new("sh")
+            .args(["-c", "command -v git"])
+            .output()
+            .expect("locate git")
+            .stdout,
+    )
+    .expect("git path");
+    write_script(
+        &shim.path().join("git"),
+        &format!(
+            "#!/bin/sh\nif [ \"$1\" = merge-tree ] && [ \"$2\" = --write-tree ]; then\n  echo 'error: unknown option' >&2\n  exit 129\nfi\nexec {} \"$@\"\n",
+            real_git.trim()
+        ),
+    );
+    let hook = p.join(".githooks/post-merge");
+    fs::create_dir_all(hook.parent().expect("hooks dir")).expect("hooks dir");
+    write_script(&hook, &post_merge_hook(GENERIC));
+    let path = format!(
+        "{}:{}",
+        shim.path().display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+    let ok = Command::new("/bin/sh")
+        .arg(&hook)
+        .current_dir(p)
+        .env("PATH", path)
+        .status()
+        .expect("run post-merge")
+        .success();
+    assert!(ok, "the hook still exits 0 without merge-tree --write-tree");
+    assert!(
+        branch_exists(p, "feat/a"),
+        "without the proof the branch is retained"
     );
 }

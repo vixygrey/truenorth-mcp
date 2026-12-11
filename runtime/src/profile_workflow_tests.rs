@@ -42,7 +42,7 @@ const ISSUE_CASE: ProfileCase = ProfileCase {
     valid_group_kind: Some("ticket"),
     rejected_group_kind: "epic",
     matching_branch: "chore/work",
-    nonmatching_branch: "docs/work",
+    nonmatching_branch: "release/work",
 };
 
 const KANBAN_CASE: ProfileCase = ProfileCase {
@@ -51,7 +51,7 @@ const KANBAN_CASE: ProfileCase = ProfileCase {
     valid_group_kind: None,
     rejected_group_kind: "ticket",
     matching_branch: "feat/work",
-    nonmatching_branch: "docs/work",
+    nonmatching_branch: "release/work",
 };
 
 const MILESTONE_CASE: ProfileCase = ProfileCase {
@@ -69,7 +69,7 @@ const GENERIC_CASE: ProfileCase = ProfileCase {
     valid_group_kind: None,
     rejected_group_kind: "ticket",
     matching_branch: "chore/work",
-    nonmatching_branch: "docs/work",
+    nonmatching_branch: "release/work",
 };
 
 async fn run_profile_fixture(case: ProfileCase) -> anyhow::Result<()> {
