@@ -18,14 +18,14 @@ Tests and code comments cite these identities, for example "Property 12". Each o
 names behavior that a property or golden test pins. The historical sources are the
 designs that first defined each property, kept in Git history. Accepted ADRs decide
 whether a property still applies. ADR-0023 retires the ontology and methodology
-profiles, so P1, P10, P12, and P16 to P21 go when those features are removed.
+profiles, so P1, P10, P12, and P16 to P21 go when those features are removed. P4,
+the tier-transform invariant, went with the skill tiers in 3.0.0 (#743).
 
 | Property | Identity and current interpretation                                                                                   | Historical source                                                                                                                                    |
 | -------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | P1       | Ontology alias rejection applies when the ontology surface is enabled.                                                | [Refactor](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/truenorth-mcp-refactor/design.md)   |
 | P2       | A verification gate passes only on the observed zero exit result.                                                     | [Refactor](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/truenorth-mcp-refactor/design.md)   |
 | P3       | Mutations leave schema-valid state and preserve unowned fields.                                                       | [Refactor](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/truenorth-mcp-refactor/design.md)   |
-| P4       | Tier transforms preserve the declared invariants.                                                                     | [Refactor](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/truenorth-mcp-refactor/design.md)   |
 | P5       | Active references do not point to absent or retired targets.                                                          | [Refactor](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/truenorth-mcp-refactor/design.md)   |
 | P6       | Guarded machine-workspace writes stay under `.agent/`. ADR-0019 separately governs enumerated repository-seed writes. | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |
 | P7       | Cockpit relocation preserves unknown fields and version.                                                              | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |

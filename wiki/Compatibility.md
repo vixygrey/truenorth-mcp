@@ -206,6 +206,14 @@ The same release adds `truenorth-mcp check-edit`, `truenorth-mcp adapters print
 install an adapter.
 `check-edit` exits `2` for a blocked edit.
 
+The same release removes skill tiers
+([#743](https://github.com/vixygrey/truenorth-mcp/issues/743)). `get_skill` returns the
+skill as written. A call that still sends `tier` is rejected with an error that names the
+removal, and `TRUENORTH_TIER` has no effect. The `skill_lean_tokens` cap is gone too: the
+runtime ignores it, and `--check-config` warns when it is set, so `--strict` rejects it.
+Delete it from `.agent/config/rules.yml`. The `--check-config` report no longer includes
+it.
+
 ### Operation receipts
 
 Successful repository mutations retain their existing result fields and add a

@@ -54,7 +54,7 @@ compute the version.
 
 Use a runtime domain as the scope:
 
-- `engine` — the analysis and transform core (gate runner, ontology, tier, git).
+- `engine` — the analysis and transform core (gate runner, ontology, git).
 - `tools` — the MCP tools (`truenorth_*` and the ported catalog tools).
 - `resources` — the `truenorth://` resource layer.
 - `server` — the server wiring, the handler, and the watcher.
