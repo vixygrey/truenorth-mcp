@@ -9,7 +9,7 @@ use super::*;
 #[test]
 fn maps_known_skills_to_their_phases() {
     assert_eq!(phase_for_skill("using-truenorth"), "Discover");
-    assert_eq!(phase_for_skill("model-domain"), "Design");
+    assert_eq!(phase_for_skill("grill-me"), "Design");
     assert_eq!(phase_for_skill("plan-work"), "Plan");
     assert_eq!(phase_for_skill("develop-tdd"), "Build");
     assert_eq!(phase_for_skill("verify-work"), "Verify");

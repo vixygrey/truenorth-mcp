@@ -203,7 +203,7 @@ Optional enhancements to offer the user after migration. Present them as checkbo
 
 ### ADR format
 
-Use `model-domain/ADR-FORMAT.md`. Create an ADR only when all three apply: it is
+Use the ADR format in `grill-me`'s reference. Create an ADR only when all three apply: it is
 hard to reverse, surprising without context, and the result of a real trade-off.
 
 ```markdown

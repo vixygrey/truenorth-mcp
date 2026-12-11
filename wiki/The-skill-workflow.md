@@ -14,7 +14,7 @@ phase hands off to the next.
 ```text
 BOOTSTRAP   using-truenorth (first time only)
 DISCOVER    using-truenorth, elaborate-spec
-DESIGN      model-domain, define-language, grill-me (context-only or docs mode)
+DESIGN      grill-me (design, docs, domain, or glossary mode)
 PLAN        slice-tasks, plan-work, plan-tests, plan-release, change-request,
             seed-conventions
 INITIATE    kickoff-branch, guard-git
@@ -32,7 +32,7 @@ INTEGRATE   release-branch
 flowchart TD
     Start([new session]) --> UT[using-truenorth]
     UT --> Discover[Discover: elaborate-spec]
-    Discover --> Design[Design: model-domain, grill-me]
+    Discover --> Design[Design: grill-me]
     Design --> Plan[Plan: slice-tasks, plan-work]
     Plan --> Kickoff[kickoff-branch]
     Kickoff --> TDD[develop-tdd]

@@ -19,7 +19,7 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
     let phase = match name {
         "using-truenorth" | "elaborate-spec" => "Discover",
 
-        "model-domain" | "define-language" | "grill-me" => "Design",
+        "grill-me" => "Design",
 
         "slice-tasks" | "plan-work" | "plan-release" | "change-request" | "seed-conventions"
         | "plan-tests" => "Plan",
