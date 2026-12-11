@@ -423,7 +423,7 @@ fn checked_in_catalog_has_complete_resolved_graph_contract() {
         "security-review",
         "develop-tdd",
         "verify-work",
-        "audit-code",
+        "review",
         "release-branch",
     ] {
         assert!(

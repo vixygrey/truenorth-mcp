@@ -102,14 +102,14 @@ Run `trace-requirement report`. Missing, stale, or incomplete required evidence
 blocks release. Route each gap to its planning, implementation, or verification
 owner.
 
-Run `audit-code --gate` on the complete diff. A blocker returns execution to
+Run `review` as a non-interactive gate on the complete diff. A blocker returns execution to
 `develop-tdd`. When project policy adopts F.I.R.S.T, check the changed tests against
 the quick audit in `develop-tdd`'s reference.
 
 ### 5. Review and release
 
-Run `request-review` when the risk policy requires independent review. Route
-blocking findings through `respond-review`, then repeat affected verification
+Run `review` for independent review when the risk policy requires it. Resolve
+blocking findings through its Respond step, then repeat affected verification
 and audit gates.
 
 Run `release-branch` to commit after all required evidence is green. Run

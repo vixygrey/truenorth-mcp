@@ -20,7 +20,7 @@ INITIATE    kickoff-branch, guard-git
 EXECUTE     execute-group, develop-tdd, delegate-task, dispatch-agents
 VERIFY      verify-work
 BUG?        fix-bug, verify-work
-REVIEW      audit-code, request-review, respond-review, security-review,
+REVIEW      review, security-review,
             trace-requirement (report and gate modes)
 INTEGRATE   release-branch
 ```
@@ -36,8 +36,7 @@ flowchart TD
     Plan --> Kickoff[kickoff-branch]
     Kickoff --> TDD[develop-tdd]
     TDD --> Verify[verify-work]
-    Verify --> Audit[audit-code]
-    Audit --> Review[request-review, respond-review]
+    Verify --> Review[review]
     Review --> Release[release-branch]
     Release --> Done([merged])
 
@@ -58,7 +57,7 @@ The `using-truenorth` bootstrap routes you from your situation to the first acti
 | A vague idea that needs shaping      | Call `elaborate-spec`                     |
 | A plan exists, ready to implement    | Call `kickoff-branch`, then `develop-tdd` |
 | A bug to fix                         | Call `fix-bug`                            |
-| Code ready for review                | Call `audit-code`                         |
+| Code ready for review                | Call `review`                             |
 | Shipping a feature                   | Call `release-branch`                     |
 | Unsure which skill fits              | Call the `search_skills` tool directly    |
 
@@ -86,12 +85,11 @@ fix-bug  ->  develop-tdd  ->  verify-work  ->  release-branch
 ## The review and integrate arc
 
 ```text
-verify-work  ->  audit-code  ->  request-review  ->  respond-review  ->  release-branch
+verify-work  ->  review  ->  release-branch
 ```
 
-`audit-code` is self-review, run first. `request-review` scales independent
-reviewer count and specialist focus from story risk; its pass rule is zero
-unresolved blockers. `security-review` and `trace-requirement gate` block an
+`review` runs a self-audit first, then scales independent reviewers and specialist focus
+by risk. It passes only with no open blocking finding. `security-review` and `trace-requirement gate` block an
 unsafe or untraceable merge in `release-branch`.
 
 ## Orchestration
@@ -106,14 +104,14 @@ chains skills into a named recipe. The Standard Recipe Library maps a command to
 | `/plan`        | using-truenorth, elaborate-spec, plan-work      |
 | `/tdd`         | develop-tdd, verify-work                        |
 | `/build-fix`   | fix-bug, develop-tdd, verify-work               |
-| `/code-review` | audit-code, request-review, respond-review      |
-| `/ship`        | audit-code, release-branch                      |
+| `/code-review` | review                                          |
+| `/ship`        | review, release-branch                          |
 
 ## security-review touches many phases
 
 `security-review` is a cross-phase skill. It integrates at nine touchpoints: `execute-group`
 threat modeling, `plan-work` (the `security:` field), conditional release prioritization,
-`audit-code`, `request-review`, `fix-bug`, `verify-work` phase 5,
+`review`, `fix-bug`, `verify-work` phase 5,
 and `release-branch` (the merge gate).
 
 ## A note on phase names

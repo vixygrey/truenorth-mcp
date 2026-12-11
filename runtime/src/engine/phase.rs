@@ -30,8 +30,7 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
         | "orchestrate-project"
         | "guard-git" => "Build",
 
-        "verify-work" | "audit-code" | "fix-bug" | "request-review" | "respond-review"
-        | "trace-requirement" | "security-review" => "Verify",
+        "verify-work" | "review" | "fix-bug" | "trace-requirement" | "security-review" => "Verify",
 
         "release-branch" => "Release",
 

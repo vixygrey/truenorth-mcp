@@ -41,7 +41,7 @@ Detailed documentation for the `orchestrate-project` meta-skill.
   with TDD and vertical slices.
 - **Deliverables**: Code and `.agent/tasks/execution-status.yml` updates per task.
 - **Skills**: `execute-group` runs `using-truenorth`, `plan-work`,
-  `kickoff-branch`, `develop-tdd`, `verify-work`, `audit-code`,
+  `kickoff-branch`, `develop-tdd`, `verify-work`, `review`,
   and `release-branch`.
 - **Estimation**: `plan-work` records BCP only when project policy selects it.
 - **next_skill**: Each critical-path skill writes `handoff.next_skill` to
@@ -54,7 +54,7 @@ Detailed documentation for the `orchestrate-project` meta-skill.
 
 - **Goal**: Validate success criteria and ensure production readiness.
 - **Deliverables**: Risk-scaled behavior evidence, eval results, and review findings.
-- **Skills**: `verify-work`, `audit-code`, `request-review` when required by risk.
+- **Skills**: `verify-work`, and `review` scaled by risk.
 - **Gate**: Every risk tier has an observable behavior smoke; no blocking finding remains unresolved; `verify-work` not on `main`/`master`.
 
 ### PHASE 6: RELEASE (Integrate)

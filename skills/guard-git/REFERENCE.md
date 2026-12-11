@@ -65,7 +65,7 @@ It blocks a staged diff that adds one of:
 - `-----BEGIN ... PRIVATE KEY-----` blocks
 
 A match exits `1` and names the pattern and the fix. Bypass a false positive with `git
-commit --no-verify`, and prefer redacting the value. The `audit-code` skill owns deeper
+commit --no-verify`, and prefer redacting the value. The `review` skill owns deeper
 supply-chain review.
 
 ## Copy layout

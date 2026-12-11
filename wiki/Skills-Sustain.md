@@ -60,7 +60,7 @@ Chain multiple skills into a custom workflow recipe.
 - **What it does**: interviews for the goal and phases, writes a YAML workflow recipe (name,
   command, description, skills, verify), registers it in the state, and maps it to a stack
   command. It defines a terminal-state taxonomy (success, no-op, blocked, exhausted) and
-  ships a Standard Recipe Library (for example `/ship` = audit-code, release-branch).
+  ships a Standard Recipe Library (for example `/ship` = review, release-branch).
 - **When to use it**: when a project repeats a non-standard skill sequence, or wants a
   documented playbook beyond the `orchestrate-project` modes.
 - **Hard gate**: a workflow is orchestration, not automation. Do not create one for a task

@@ -1,19 +1,19 @@
 # Clean Code Heuristics (Chapter 17)
 
-A summary of Robert C. Martin's catalogue of code smells and heuristics, used as the technical benchmark for `audit-code`.
+A summary of Robert C. Martin's catalogue of code smells and heuristics, used as the technical benchmark for `review`.
 
 ## Comments (C)
 
 - **C1: Inappropriate Information**: Comments should only hold technical notes. Metadata (author, change history) belongs in Git.
 - **C2: Obsolete Comment**: Update or delete comments that are no longer accurate.
-- **C3: Redundant Comment**: Don't describe code that adequately describes itself (e.g., `i++; // increment i`).
+- **C3: Redundant Comment**: Don't describe code that adequately describes itself (for example, `i++; // increment i`).
 - **C4: Poorly Written Comment**: If you write a comment, spend time making it the best it can be.
 - **C5: Commented-Out Code**: Delete it. Git remembers it.
 
 ## Environment (E)
 
-- **E1: Build Requires More Than One Step**: Building should be a single trivial operation (e.g., `bash install.sh`).
-- **E2: Tests Require More Than One Step**: Running all tests should be one simple command (e.g., `npm test`).
+- **E1: Build Requires More Than One Step**: Building should be a single trivial operation (for example, `bash install.sh`).
+- **E2: Tests Require More Than One Step**: Running all tests should be one simple command (for example, `npm test`).
 
 ## Functions (F)
 
@@ -24,7 +24,7 @@ A summary of Robert C. Martin's catalogue of code smells and heuristics, used as
 
 ## General (G)
 
-- **G1: Multiple Languages in One Source File**: Try to minimize the mixing of languages (e.g., HTML inside Java).
+- **G1: Multiple Languages in One Source File**: Try to minimize the mixing of languages (for example, HTML inside Java).
 - **G5: Duplication (DRY)**: **The root of all evil.** Every time you see duplication, it's a missed opportunity for abstraction.
 - **G6: Code at Wrong Level of Abstraction**: High-level concepts in base classes; low-level details in derivatives.
 - **G25: Replace Magic Numbers with Named Constants**: No "naked" numbers or strings.

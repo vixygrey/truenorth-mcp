@@ -41,10 +41,10 @@ Reference them in AGENTS.md so `/command` directly invokes the matching recipe.
 | Command        | Workflow    | Skill chain                                       |
 | -------------- | ----------- | ------------------------------------------------- |
 | `/check-stack` | check-stack | using-truenorth → elaborate-spec → kickoff-branch |
-| `/ship`        | ship        | audit-code → release-branch                       |
+| `/ship`        | ship        | review → release-branch                           |
 | `/tdd`         | tdd         | develop-tdd → verify-work                         |
-| `/code-review` | code-review | audit-code → request-review → respond-review      |
-| `/security`    | security    | audit-code → request-review                       |
+| `/code-review` | code-review | review                                            |
+| `/security`    | security    | security-review → review                          |
 | `/plan`        | plan        | using-truenorth → elaborate-spec → plan-work      |
 | `/build-fix`   | build-fix   | fix-bug → develop-tdd → verify-work               |
 

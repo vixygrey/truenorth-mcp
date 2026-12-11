@@ -28,57 +28,20 @@ real product surface.
 
 ## The review chain
 
-### audit-code
+### review
 
-A self-review checklist the coding agent runs on its own work before dispatching a
-reviewer.
+Reviews a verified change before it lands. It absorbs the former `audit-code`,
+`request-review`, and `respond-review`.
 
-- **What it does**: reads active project conventions, ranks changed files by
-  churn, and reports concrete defects across correctness, security, performance,
-  clarity, scope, dependencies, and test evidence. A style or size preference
-  cannot block without a convention violation or demonstrated consequence.
-- **When to use it**: before `request-review`, before committing, or on a
-  code-quality request.
-- **Modes**: default risk-scaled audit, `--quick` for eligible P2/P3 changes,
-  `--gate` for a blocker-only CI verdict, and `--parallel` for isolated checks.
-- **Hard gate**: each failure names its location, consequence or violated
-  convention, evidence, and remediation. Pass means no concrete blocker remains.
-- **Handoff**: gate READY, next `release-branch`. When it passes, suggest
-  `request-review`.
-
-### request-review
-
-Dispatch fresh reviewer agents with clean contexts. Reviewer count and focus
-follow story risk.
-
-- **What it does**: prepares a self-contained brief and dispatches two
-  independent reviewers for P0, one reviewer for P1 through P3, and an additional
-  security or domain specialist when the affected boundary requires it.
-- **When to use it**: after `audit-code` passes, before committing, or for an
-  independent audit.
-- **Inputs**: diff, feature behavior, active conventions, risk, verify command,
-  and behavior evidence.
-- **Outputs**: independent reports whose findings are blocking, non-blocking, or
-  advisory.
-- **Hard gate**: every risk-required reviewer completes, required verification
-  passes, and no blocking finding remains unresolved. No percentage score is
-  used. Five unsuccessful rounds require a human decision.
-- **Handoff**: `respond-review` for all findings.
-
-### respond-review
-
-Act on reviewer feedback systematically.
-
-- **What it does**: reads every finding, preserves or assigns its blocking,
-  non-blocking, or advisory class, resolves blockers first, records every
-  disposition, and runs the required suite.
-- **When to use it**: after `request-review` returns a report.
-- **Hard gate**: every reviewer comment must be addressed and no blocker may
-  remain open. Fix it, document evidence-backed disagreement, or ask for
-  clarification.
-- **Handoff**: `release-branch`.
-
----
+- **Self-audit**: security, scope, tests, design, and cleanliness, with each failure
+  naming its location, consequence, evidence, and fix. A quick audit covers low-risk
+  work, and a non-interactive gate mode serves automation.
+- **Independent review**: fresh-context reviewers scaled to the risk, from two plus a
+  specialist at P0 to one light review at P3.
+- **Respond**: resolves every blocking finding, records a disposition for the rest, and
+  reruns `truenorth_verify_gate`. It stops after five rounds with an open blocker.
+- **Pass rule**: no open blocking finding. Reviewer counts and scores never decide it.
+- **When to use it**: after `verify-work` and before `release-branch`.
 
 ## The bug-fix chain
 
@@ -113,7 +76,7 @@ Security analysis of code changes, tracing data flow across files.
   under `Needs investigation` and requires explicit disposition before release.
   Confidence alone never suppresses either class.
 - **Integration**: it touches `execute-group`, `plan-work`,
-  `audit-code`, `request-review`, `fix-bug`,
+  `review`, `fix-bug`,
   `verify-work`, and `release-branch`.
 
 ### trace-requirement
