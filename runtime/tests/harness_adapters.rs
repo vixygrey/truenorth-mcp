@@ -469,3 +469,68 @@ fn adapters_print_writes_the_adapter_and_names_its_target() {
         assert!(String::from_utf8_lossy(&output.stderr).contains(adapter.target));
     }
 }
+
+fn install(root: &Path, args: &[&str]) -> Output {
+    hermetic(Command::new(env!("CARGO_BIN_EXE_truenorth-mcp")))
+        .args(["adapters", "install"])
+        .args(args)
+        .current_dir(root)
+        .output()
+        .expect("run truenorth-mcp")
+}
+
+#[cfg(unix)]
+#[test]
+fn an_installed_claude_code_adapter_blocks_through_merged_settings() {
+    let fixture = Fixture::new();
+    let root = fixture.root();
+    let settings = root.join(".claude/settings.json");
+    fs::create_dir_all(settings.parent().expect("parent")).expect("dirs");
+    fs::write(&settings, r#"{"model": "opus"}"#).expect("existing settings");
+
+    let check = install(&root, &["--check", "claude-code"]);
+    assert!(check.status.success());
+    let report: Value = serde_json::from_slice(&check.stdout).expect("report");
+    assert_eq!(report["check"], true);
+    assert_eq!(report["adapters"][0]["action"], "merge");
+    assert_eq!(
+        fs::read_to_string(&settings).expect("settings"),
+        r#"{"model": "opus"}"#,
+        "--check writes nothing"
+    );
+
+    assert!(install(&root, &["claude-code"]).status.success());
+    let merged: Value =
+        serde_json::from_str(&fs::read_to_string(&settings).expect("settings")).expect("JSON");
+    assert_eq!(merged["model"], "opus");
+    let command = merged["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
+        .as_str()
+        .expect("installed command")
+        .to_string();
+    let mut hook = hermetic(Command::new("sh"));
+    hook.args(["-c", &command])
+        .env("PATH", fixture.path_var(true))
+        .env("CLAUDE_PROJECT_DIR", &root)
+        .current_dir(&root);
+    let payload = command_payload(&fixture, Harness::ClaudeCode, "src/lib.rs");
+    assert_eq!(
+        with_stdin(hook, &payload.to_string()).status.code(),
+        Some(2),
+        "the installed hook blocks"
+    );
+}
+
+#[test]
+fn an_install_with_a_conflict_writes_nothing() {
+    let fixture = Fixture::new();
+    let root = fixture.root();
+    let codex = root.join(".codex/hooks.json");
+    fs::create_dir_all(codex.parent().expect("parent")).expect("dirs");
+    fs::write(&codex, "not json").expect("broken hooks file");
+    let output = install(&root, &["pi", "codex"]);
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains(".codex/hooks.json"), "{stderr}");
+    assert!(!root.join(".pi/extensions/truenorth-check-edit.ts").exists());
+    assert_eq!(fs::read_to_string(&codex).expect("kept"), "not json");
+}

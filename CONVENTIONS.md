@@ -204,6 +204,8 @@ Fresh initialization rejects its enumerated top-level set and preserves other ge
 Its empty `specs/adr/.gitkeep` marker is the only authorized `specs/` seed.
 Managed upgrades can change ownership-planned generated and package-manifest paths.
 They preserve local edits and unowned collisions and do not manage `specs/**`.
+[ADR-0022](specs/adr/0022-harness-adapter-install-authority.md) adds the opt-in harness adapter install.
+It creates absent adapter files and adds one hook entry to an existing `.claude/settings.json` or `.codex/hooks.json`.
 These paths do not authorize mutation of existing human narrative or prove blanket runtime write confinement.
 
 The cockpit lives under `.agent/tasks/`: `state.json` carries the phase and the TDD

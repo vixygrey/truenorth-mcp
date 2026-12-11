@@ -30,7 +30,7 @@ use truenorth_mcp::tools::scaffold::{
     apply_workspace_upgrade, bootstrap_project, plan_workspace_upgrade, profile_templated_paths,
 };
 
-const USAGE: &str = "usage: truenorth-mcp [--version | --check-config [--strict] | init --bundle-dir <path> [--profile <name>] [--skill-set <name>]... | upgrade [--check] --bundle-dir <path> [--add-skill-set <name>]... [--remove-skill-set <name>]... | migrate-cockpit-json (--check | --resume | --rollback) | skills list --bundle-dir <path> | check-commit [<message-file>] | check-edit (--payload <harness> | <path>...) | adapters print <harness>]";
+const USAGE: &str = "usage: truenorth-mcp [--version | --check-config [--strict] | init --bundle-dir <path> [--profile <name>] [--skill-set <name>]... [--harness <name>]... | upgrade [--check] --bundle-dir <path> [--add-skill-set <name>]... [--remove-skill-set <name>]... | migrate-cockpit-json (--check | --resume | --rollback) | skills list --bundle-dir <path> | check-commit [<message-file>] | check-edit (--payload <harness> | <path>...) | adapters print <harness> | adapters install [--check] <harness>...]";
 
 /// The operation requested by the process arguments.
 #[derive(Debug, PartialEq, Eq)]
@@ -52,6 +52,8 @@ pub enum Mode {
         bundle_dir: PathBuf,
         /// Optional skill sets. Core is always selected.
         skill_sets: Vec<String>,
+        /// Harnesses whose edit-check adapters to install after seeding.
+        harnesses: Vec<edit_payload::Harness>,
     },
     /// Plan or apply a workspace upgrade from the installed package bundle.
     Upgrade {
@@ -89,6 +91,13 @@ pub enum Mode {
     AdaptersPrint {
         /// The harness to print the adapter for.
         harness: edit_payload::Harness,
+    },
+    /// Install harness adapters for the edit check (issue #695, ADR-0022).
+    AdaptersInstall {
+        /// Report the plan without writing.
+        check: bool,
+        /// The harnesses to install adapters for.
+        harnesses: Vec<edit_payload::Harness>,
     },
 }
 
@@ -134,6 +143,20 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Mode, String
         [command, print, harness] if command == "adapters" && print == "print" => {
             parse_harness(harness).map(|harness| Mode::AdaptersPrint { harness })
         }
+        [command, install, rest @ ..] if command == "adapters" && install == "install" => {
+            let (check, names) = match rest {
+                [flag, names @ ..] if flag == "--check" => (true, names),
+                names => (false, names),
+            };
+            if names.is_empty() {
+                return Err(USAGE.to_string());
+            }
+            let harnesses = names
+                .iter()
+                .map(|name| parse_harness(name))
+                .collect::<Result<_, _>>()?;
+            Ok(Mode::AdaptersInstall { check, harnesses })
+        }
         [command, paths @ ..]
             if command == "check-edit"
                 && !paths.is_empty()
@@ -158,7 +181,15 @@ pub fn print_version() {
 }
 
 /// Seed the current directory from a versioned package bundle without starting MCP.
-pub fn init(profile: Option<String>, skill_sets: Vec<String>, bundle_dir: PathBuf) -> ExitCode {
+///
+/// With `harnesses`, the adapters are planned before seeding, so a conflicting target fails
+/// initialization before anything is written, and installed after seeding succeeds.
+pub fn init(
+    profile: Option<String>,
+    skill_sets: Vec<String>,
+    harnesses: Vec<edit_payload::Harness>,
+    bundle_dir: PathBuf,
+) -> ExitCode {
     let repo_root = match std::env::current_dir() {
         Ok(path) => path,
         Err(error) => {
@@ -166,9 +197,21 @@ pub fn init(profile: Option<String>, skill_sets: Vec<String>, bundle_dir: PathBu
             return ExitCode::FAILURE;
         }
     };
-
+    let plans = match plan_adapters(&repo_root, &harnesses) {
+        Ok(plans) => plans,
+        Err(code) => return code,
+    };
     match bootstrap_project(&repo_root, profile.as_deref(), &bundle_dir, &skill_sets) {
-        Ok(result) => {
+        Ok(mut result) => {
+            if !plans.is_empty() {
+                if let Err(error) = adapters::apply_install(&repo_root, &plans) {
+                    eprintln!(
+                        "truenorth-mcp: the project was initialized, but the adapters were not installed: {error}. Run `truenorth-mcp adapters install` to retry."
+                    );
+                    return ExitCode::FAILURE;
+                }
+                result["adapters"] = serde_json::json!(plans);
+            }
             println!("{result}");
             ExitCode::SUCCESS
         }
@@ -184,6 +227,7 @@ fn parse_init(args: &[String]) -> Result<Mode, String> {
     let mut profile = None;
     let mut bundle_dir = None;
     let mut skill_sets = Vec::new();
+    let mut harnesses = Vec::new();
     let mut index = 0;
     while index < args.len() {
         let Some(value) = args.get(index + 1) else {
@@ -193,6 +237,7 @@ fn parse_init(args: &[String]) -> Result<Mode, String> {
             "--profile" if profile.is_none() => profile = Some(value.clone()),
             "--bundle-dir" if bundle_dir.is_none() => bundle_dir = Some(PathBuf::from(value)),
             "--skill-set" => skill_sets.push(value.clone()),
+            "--harness" => harnesses.push(parse_harness(value)?),
             _ => return Err(USAGE.to_string()),
         }
         index += 2;
@@ -204,6 +249,7 @@ fn parse_init(args: &[String]) -> Result<Mode, String> {
         profile,
         bundle_dir,
         skill_sets,
+        harnesses,
     })
 }
 
@@ -494,6 +540,65 @@ pub fn print_adapter(harness: edit_payload::Harness) -> ExitCode {
     );
     print!("{}", adapter.contents);
     ExitCode::SUCCESS
+}
+
+/// Install harness adapters in the current directory (ADR-0022).
+///
+/// Prints the plan as JSON. With `check`, nothing is written. A conflicting target fails the
+/// install before any write, so the adapters are installed together or not at all.
+pub fn install_adapters(check: bool, harnesses: Vec<edit_payload::Harness>) -> ExitCode {
+    let repo_root = match std::env::current_dir() {
+        Ok(path) => path,
+        Err(error) => {
+            eprintln!("truenorth-mcp: could not resolve the current directory: {error}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let plans = match plan_adapters(&repo_root, &harnesses) {
+        Ok(plans) => plans,
+        Err(code) => return code,
+    };
+    if !check {
+        if let Err(error) = adapters::apply_install(&repo_root, &plans) {
+            eprintln!("truenorth-mcp: {error}");
+            return ExitCode::FAILURE;
+        }
+    }
+    println!(
+        "{}",
+        serde_json::json!({ "check": check, "adapters": plans })
+    );
+    ExitCode::SUCCESS
+}
+
+/// Plan the adapters, or report each conflict on stderr and return the failure code.
+fn plan_adapters(
+    repo_root: &std::path::Path,
+    harnesses: &[edit_payload::Harness],
+) -> Result<Vec<adapters::InstallPlan>, ExitCode> {
+    let plans = adapters::plan_install(repo_root, harnesses).map_err(|error| {
+        eprintln!("truenorth-mcp: {error}");
+        ExitCode::FAILURE
+    })?;
+    let conflicts: Vec<&adapters::InstallPlan> = plans
+        .iter()
+        .filter(|plan| plan.action == adapters::InstallAction::Conflict)
+        .collect();
+    if conflicts.is_empty() {
+        return Ok(plans);
+    }
+    for plan in conflicts {
+        eprintln!(
+            "truenorth-mcp: {} adapter not installed: {} {}",
+            plan.harness,
+            plan.target,
+            plan.reason.as_deref().unwrap_or("conflicts")
+        );
+    }
+    eprintln!(
+        "truenorth-mcp: no adapter was installed. Resolve the conflicts, then run the install again."
+    );
+    Err(ExitCode::FAILURE)
 }
 
 /// The Git top level of `dir`, or `None` outside a work tree.

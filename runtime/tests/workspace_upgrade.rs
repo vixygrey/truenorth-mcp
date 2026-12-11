@@ -1091,3 +1091,69 @@ fn init_reports_whether_the_verify_command_is_configured() {
         assert_eq!(result["verify_gate"]["next_step"].is_null(), configured);
     }
 }
+
+#[test]
+fn init_installs_requested_harness_adapters() {
+    // Issue #695, ADR-0022: `init --harness` installs the edit-check adapters after seeding.
+    let package = tempdir().expect("package");
+    write_package(package.path(), b"skill\n", &["0.9.0"]);
+    let repo = tempdir().expect("repo");
+    let output = run(
+        repo.path(),
+        &[
+            "init",
+            "--bundle-dir",
+            package.path().to_str().expect("package path"),
+            "--harness",
+            "claude-code",
+            "--harness",
+            "copilot",
+        ],
+    );
+    let stdout = output.stdout.clone();
+    assert_success(output);
+    let report: serde_json::Value = serde_json::from_slice(&stdout).expect("init report");
+    let actions: Vec<(&str, &str)> = report["adapters"]
+        .as_array()
+        .expect("adapters")
+        .iter()
+        .map(|plan| {
+            (
+                plan["harness"].as_str().expect("harness"),
+                plan["action"].as_str().expect("action"),
+            )
+        })
+        .collect();
+    assert_eq!(actions, [("claude-code", "create"), ("copilot", "create")]);
+    assert!(repo.path().join(".claude/settings.json").is_file());
+    assert!(
+        repo.path()
+            .join(".github/hooks/truenorth-check-edit.json")
+            .is_file()
+    );
+    assert!(repo.path().join(".agent").is_dir());
+}
+
+#[test]
+fn init_with_a_conflicting_adapter_seeds_nothing() {
+    let package = tempdir().expect("package");
+    write_package(package.path(), b"skill\n", &["0.9.0"]);
+    let repo = tempdir().expect("repo");
+    let target = repo.path().join(".pi/extensions/truenorth-check-edit.ts");
+    fs::create_dir_all(target.parent().expect("parent")).expect("dirs");
+    fs::write(&target, "// mine\n").expect("existing adapter");
+    let output = run(
+        repo.path(),
+        &[
+            "init",
+            "--bundle-dir",
+            package.path().to_str().expect("package path"),
+            "--harness",
+            "pi",
+        ],
+    );
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("adapters print pi"));
+    assert!(!repo.path().join(".agent").exists(), "nothing is seeded");
+    assert_eq!(fs::read_to_string(&target).expect("kept"), "// mine\n");
+}
