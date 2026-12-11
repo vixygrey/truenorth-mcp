@@ -1,0 +1,4 @@
+# Coverage thresholds that scripts/coverage-report.js enforces in CI. The script rejects
+# any other value, so lowering a threshold needs a reviewed change to the script as well.
+overall_minimum_percent: 80
+business_logic_minimum_percent: 95

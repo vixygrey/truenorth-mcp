@@ -29,10 +29,7 @@ function fixture(t, businessCovered = 95, wrapperCovered = 65) {
     'npm/package.json',
   ])
     write(file, 'fixture\n');
-  write(
-    '.agent/config/rules.yml',
-    'advisory:\n  quality_gates:\n    coverage:\n      overall_minimum_percent: 80\n      business_logic_minimum_percent: 95\n',
-  );
+  write('coverage-policy.yml', 'overall_minimum_percent: 80\nbusiness_logic_minimum_percent: 95\n');
   write('runtime/src/config.rs', 'fn production() {}\n'.repeat(100));
   write('npm/lib/runner.js', 'production();\n'.repeat(99));
   write('npm/bin/truenorth.js', 'production();\n');
@@ -198,23 +195,31 @@ test('out-of-range mapped lines and an empty business source set are rejected', 
 test('coverage policy cannot silently lower an approved threshold', (t) => {
   const f = fixture(t);
   f.write(
-    '.agent/config/rules.yml',
-    'advisory:\n  quality_gates:\n    coverage:\n      overall_minimum_percent: 79\n      business_logic_minimum_percent: 95\n',
+    'coverage-policy.yml',
+    'overall_minimum_percent: 79\nbusiness_logic_minimum_percent: 95\n',
   );
   f.metadata.source_sha256 = sourceSnapshot(f.root).source_sha256;
   f.save();
   rejected(check(f), /overall_minimum_percent.*80/);
 });
 
-test('coverage thresholds must belong to the advisory quality-gate mapping', (t) => {
-  const f = fixture(t);
-  f.write(
-    '.agent/config/rules.yml',
-    'advisory:\n  quality_gates: {}\nunrelated:\n    coverage:\n      overall_minimum_percent: 80\n      business_logic_minimum_percent: 95\n',
+test('coverage thresholds must be single top-level rows', (t) => {
+  const nested = fixture(t);
+  nested.write(
+    'coverage-policy.yml',
+    'coverage:\n  overall_minimum_percent: 80\n  business_logic_minimum_percent: 95\n',
   );
-  f.metadata.source_sha256 = sourceSnapshot(f.root).source_sha256;
-  f.save();
-  rejected(check(f), /coverage policy.*quality_gates/);
+  nested.metadata.source_sha256 = sourceSnapshot(nested.root).source_sha256;
+  nested.save();
+  rejected(check(nested), /coverage policy overall_minimum_percent.*top-level/);
+  const repeated = fixture(t);
+  repeated.write(
+    'coverage-policy.yml',
+    'overall_minimum_percent: 80\noverall_minimum_percent: 80\nbusiness_logic_minimum_percent: 95\n',
+  );
+  repeated.metadata.source_sha256 = sourceSnapshot(repeated.root).source_sha256;
+  repeated.save();
+  rejected(check(repeated), /coverage policy overall_minimum_percent.*top-level/);
 });
 
 test('LLVM summary differences cannot replace the declared unique DA line counts', (t) => {
