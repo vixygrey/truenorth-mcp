@@ -23,7 +23,6 @@ fn accepted_v2_configuration_classifies_current_public_blocks() {
 version: 2
 runtime:
   token_caps:
-    skill_lean_tokens: 256
     tool_payload_tokens: 1024
 features:
   ontology: true
@@ -249,13 +248,12 @@ token_caps:
 }
 
 #[test]
-fn token_caps_enforce_positive_integers_and_diagnose_nearby_names() {
+fn token_caps_enforce_positive_integers_and_diagnose_removed_and_nearby_names() {
     let inspected = RulesConfigInspection::inspect_yaml(
         r#"
 token_caps:
-  skill_lean_tokens: 0
+  skill_lean_tokens: 1500
   tool_payload_tokens: many
-  lean_limit: 3
   payload_limit: 4
   other_limit: 5
 runtime:
@@ -268,14 +266,13 @@ runtime:
         inspected.errors,
         [
             "`runtime.token_caps` must be a mapping",
-            "`token_caps.skill_lean_tokens` must be greater than zero",
             "`token_caps.tool_payload_tokens` must be a positive integer",
         ]
     );
     assert_eq!(
         inspected.warnings,
         [
-            "unknown key `token_caps.lean_limit`; did you mean `token_caps.skill_lean_tokens`?",
+            "`token_caps.skill_lean_tokens` has no effect since 3.0.0 removed skill tiers; delete it",
             "unknown key `token_caps.payload_limit`; did you mean `token_caps.tool_payload_tokens`?",
             "unknown key `token_caps.other_limit`",
         ]
@@ -285,7 +282,7 @@ runtime:
 #[test]
 fn v2_top_level_token_caps_remain_accepted_with_migration_warning() {
     let inspected = RulesConfigInspection::inspect_yaml(
-        "version: 2\ntoken_caps:\n  skill_lean_tokens: 1",
+        "version: 2\ntoken_caps:\n  tool_payload_tokens: 1",
         true,
     );
 

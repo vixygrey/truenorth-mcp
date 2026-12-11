@@ -1086,7 +1086,6 @@ fn features_report(root: &std::path::Path) -> FeaturesReport {
 #[derive(Debug, Serialize)]
 struct TokenCapsReport {
     status: Status,
-    skill_lean_tokens: Option<usize>,
     tool_payload_tokens: Option<usize>,
     estimation: Option<&'static str>,
     error: Option<ErrorReport>,
@@ -1097,7 +1096,6 @@ impl TokenCapsReport {
     fn skipped(reason: &'static str) -> Self {
         Self {
             status: Status::Skipped,
-            skill_lean_tokens: None,
             tool_payload_tokens: None,
             estimation: None,
             error: None,
@@ -1110,7 +1108,6 @@ fn token_caps_report(root: &std::path::Path) -> TokenCapsReport {
     match features::resolve_token_caps(root) {
         Ok(caps) => TokenCapsReport {
             status: Status::Ok,
-            skill_lean_tokens: Some(caps.skill_lean_tokens),
             tool_payload_tokens: Some(caps.tool_payload_tokens),
             estimation: Some("ceil(characters / 4)"),
             error: None,
@@ -1118,7 +1115,6 @@ fn token_caps_report(root: &std::path::Path) -> TokenCapsReport {
         },
         Err(error) => TokenCapsReport {
             status: Status::Error,
-            skill_lean_tokens: None,
             tool_payload_tokens: None,
             estimation: None,
             error: Some(ErrorReport::new(

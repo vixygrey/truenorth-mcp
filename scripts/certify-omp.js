@@ -65,7 +65,7 @@ async function main() {
 
     const readFrames = await runAgentTurn(
       rpc,
-      `Call ${readTool} with name using-truenorth and tier lean. Do not call any other tool. Stop after the tool result returns.`,
+      `Call ${readTool} with name using-truenorth. Do not call any other tool. Stop after the tool result returns.`,
       options.timeoutMs,
     );
     console.error('OMP certification: read operation turn completed');

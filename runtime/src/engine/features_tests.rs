@@ -252,25 +252,35 @@ fn token_caps_resolve_defaults_and_overrides() {
         TokenCaps::default()
     );
 
-    let repo = seed_rules("token_caps:\n  skill_lean_tokens: 1200\n  tool_payload_tokens: 4000\n");
+    let repo = seed_rules("token_caps:\n  tool_payload_tokens: 3000\n");
     assert_eq!(
         resolve_token_caps(repo.path()).expect("token caps resolve"),
         TokenCaps {
-            skill_lean_tokens: 1200,
-            tool_payload_tokens: 4000,
+            tool_payload_tokens: 3000,
         }
+    );
+}
+
+#[test]
+fn token_caps_ignore_the_removed_skill_lean_tokens_key() {
+    let repo = seed_rules(
+        "runtime:\n  token_caps:\n    skill_lean_tokens: 1500\n    tool_payload_tokens: 4000\n",
+    );
+    assert_eq!(
+        resolve_token_caps(repo.path()).expect("an old scaffolded rules file still resolves"),
+        TokenCaps::default()
     );
 }
 
 #[test]
 fn token_caps_reject_zero_and_preserve_unrelated_keys() {
     let repo = seed_rules(
-        "features:\n  ontology: false\ntoken_caps:\n  skill_lean_tokens: 0\n  tool_payload_tokens: 4000\nother: retained\n",
+        "features:\n  ontology: false\ntoken_caps:\n  tool_payload_tokens: 0\nother: retained\n",
     );
     assert!(matches!(
         resolve_token_caps(repo.path()),
         Err(FeaturesError::InvalidTokenCap {
-            key: "token_caps.skill_lean_tokens"
+            key: "token_caps.tool_payload_tokens"
         })
     ));
     assert_eq!(
@@ -285,9 +295,9 @@ fn token_caps_reject_zero_and_preserve_unrelated_keys() {
 #[test]
 fn token_caps_reject_invalid_type_and_negative_values() {
     for body in [
-        "token_caps:\n  skill_lean_tokens: text\n",
+        "token_caps:\n  tool_payload_tokens: text\n",
         "token_caps:\n  tool_payload_tokens: -5\n",
-        "token_caps:\n  skill_lean_tokens: 1.5\n",
+        "token_caps:\n  tool_payload_tokens: 1.5\n",
     ] {
         let repo = seed_rules(body);
         assert!(matches!(
@@ -302,7 +312,6 @@ fn token_caps_default_independently_and_preserve_unrelated_rules() {
     let body = "features:\n  ontology: false\ntoken_caps:\n  tool_payload_tokens: 2500\nmethodology:\n  model: generic\n";
     let repo = seed_rules(body);
     let caps = resolve_token_caps(repo.path()).expect("resolve partial caps");
-    assert_eq!(caps.skill_lean_tokens, 1500);
     assert_eq!(caps.tool_payload_tokens, 2500);
     assert_eq!(
         fs::read_to_string(rules_path(&repo)).expect("read rules"),

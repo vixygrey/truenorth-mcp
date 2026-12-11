@@ -157,7 +157,6 @@ async fn oversized_scaffold_receipt_writes_nothing() {
         repo.path().to_path_buf(),
         crate::engine::features::Features::default(),
         crate::engine::features::TokenCaps {
-            skill_lean_tokens: 100,
             tool_payload_tokens: 1,
         },
     ));

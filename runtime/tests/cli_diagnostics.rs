@@ -137,7 +137,7 @@ fn complete_configuration_reports_ready_without_mutation() {
     assert_eq!(report["features"]["senior_developer"], true);
     assert!(report["features"].get("jev").is_none());
     assert_eq!(report["token_caps"]["status"], "ok");
-    assert_eq!(report["token_caps"]["skill_lean_tokens"], 1500);
+    assert!(report["token_caps"].get("skill_lean_tokens").is_none());
     assert_eq!(report["token_caps"]["tool_payload_tokens"], 4000);
     assert_eq!(report["token_caps"]["estimation"], "ceil(characters / 4)");
     assert_eq!(report["verify_gate"]["status"], "ok");
@@ -314,7 +314,7 @@ fn token_cap_overrides_are_reported_and_invalid_values_fail() {
     let rules = repo.path().join(".agent/config/rules.yml");
     fs::write(
         &rules,
-        "version: 2\nfeatures:\n  ontology: false\nruntime:\n  token_caps:\n    skill_lean_tokens: 1200\n    tool_payload_tokens: 3000\nadvisory:\n  custom: true\n",
+        "version: 2\nfeatures:\n  ontology: false\nruntime:\n  token_caps:\n    tool_payload_tokens: 3000\nadvisory:\n  custom: true\n",
     )
     .expect("override rules");
     let output = run(repo.path(), &["--check-config"], Some("true"));
@@ -322,7 +322,6 @@ fn token_cap_overrides_are_reported_and_invalid_values_fail() {
     let report = parse_report(&output);
     assert_eq!(report["features"]["ontology"], false);
     assert_eq!(report["features"]["senior_developer"], true);
-    assert_eq!(report["token_caps"]["skill_lean_tokens"], 1200);
     assert_eq!(report["token_caps"]["tool_payload_tokens"], 3000);
     assert_eq!(report["rules_config"]["version"], 2);
     assert_eq!(report["rules_config"]["blocks"]["runtime"], "enforced");
@@ -380,7 +379,7 @@ fn strict_mode_rejects_unknown_keys_and_legacy_unnamespaced_blocks() {
     // Strict check passes on clean v2 rules
     fs::write(
         &rules,
-        "version: 2\nfeatures:\n  ontology: true\nruntime:\n  token_caps:\n    skill_lean_tokens: 1500\n    tool_payload_tokens: 4000\nadvisory:\n  quality_gates:\n    coverage: 80\n",
+        "version: 2\nfeatures:\n  ontology: true\nruntime:\n  token_caps:\n    tool_payload_tokens: 4000\nadvisory:\n  quality_gates:\n    coverage: 80\n",
     )
     .expect("write clean v2 rules");
     let output = run(repo.path(), &["--check-config", "--strict"], Some("true"));

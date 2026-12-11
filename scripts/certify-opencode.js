@@ -132,7 +132,7 @@ async function main() {
         '--auto',
         '--model',
         `llama.cpp/${options.modelId}`,
-        `Use the execute tool exactly once with this exact code: const read = await tools.truenorth.get_skill({ name: "using-truenorth", tier: "lean" }); const mutation = await tools.truenorth.truenorth_record_task({ task_name: ${JSON.stringify(TASK_NAME)}, verify_command: "true" }); return { read, mutation }; Do not change or split the code. Stop after the result.`,
+        `Use the execute tool exactly once with this exact code: const read = await tools.truenorth.get_skill({ name: "using-truenorth" }); const mutation = await tools.truenorth.truenorth_record_task({ task_name: ${JSON.stringify(TASK_NAME)}, verify_command: "true" }); return { read, mutation }; Do not change or split the code. Stop after the result.`,
       ],
       'read and task mutation',
     );

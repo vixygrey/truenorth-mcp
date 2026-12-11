@@ -45,7 +45,7 @@ pub struct ServerContext {
     /// Read by the ontology tool gate in [`TrueNorthServer::from_context`] and, from issue
     /// #142, the ontology resource gate.
     pub features: Features,
-    /// The resolved token budgets for Lean skill rendering and tool responses.
+    /// The resolved token budget for tool responses.
     pub token_caps: TokenCaps,
     /// The last-good `.agent/` layout contract (Requirement 1.12).
     ///
