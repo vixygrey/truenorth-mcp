@@ -111,3 +111,9 @@ test('accepts specs/adr/ paths, including a per-context specs/adr/', () => {
   const result = run(root);
   assert.strictEqual(result.status, 0, result.stderr);
 });
+
+test('accepts the workspace manifest root file (ADR-0016)', () => {
+  const root = fixture('wiki/Troubleshooting.md', 'Read `.agent/workspace-manifest.yml`.\n');
+  const result = run(root);
+  assert.strictEqual(result.status, 0, result.stderr);
+});

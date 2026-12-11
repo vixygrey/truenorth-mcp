@@ -366,3 +366,25 @@ async fn scaffold_tool_emits_executable_git_hooks() {
         "AGENTS.md stays non-executable"
     );
 }
+
+#[test]
+fn profile_templated_paths_lists_the_files_a_profile_change_rewrites() {
+    // Issue #680: the files that differ between two profiles, excluding profile.yml.
+    assert!(profile_templated_paths(profile::GENERIC, profile::GENERIC).is_empty());
+    assert_eq!(
+        profile_templated_paths(profile::GENERIC, profile::MILESTONE_BASED),
+        [
+            ".agent/tasks/backlog.yml",
+            ".agent/tasks/release-plan.json",
+            ".githooks/commit-msg",
+            ".githooks/post-merge",
+            ".github/ISSUE_TEMPLATE/bug.md",
+            ".github/ISSUE_TEMPLATE/feature.md",
+            "AGENTS.md",
+            "CONVENTIONS.md",
+        ]
+    );
+    let issue_per_task = profile_templated_paths(profile::GENERIC, profile::ISSUE_PER_TASK);
+    assert!(issue_per_task.contains(&".githooks/commit-msg".to_string()));
+    assert!(!issue_per_task.contains(&".agent/profile.yml".to_string()));
+}
