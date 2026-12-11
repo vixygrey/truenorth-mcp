@@ -43,47 +43,22 @@ Test-driven development with a red-green-refactor loop over vertical slices.
   commit or push a deliberately failing tree. Never refactor while RED.
 - **Handoff**: gate READY, next `verify-work`.
 
-### execute-group
+### orchestrate
 
-The profile-aware execution conductor for an active task or group.
+Runs a planned scope from branch to release, coordinates subagents, and diagnoses a stalled
+run. It absorbs the former `orchestrate`, `orchestrate`, `orchestrate`,
+`orchestrate`, `orchestrate`, and `orchestrate`.
 
-- **What it does**: owns the selected execution scope from threat modeling and branch
-  kickoff through TDD, task verification, behavioral verification, traceability, audit,
-  review, commit, and release. It may delegate disjoint waves but retains ordering, state,
-  and verification ownership.
-- **When to use it**: when approved work is ready to build, directly or from
-  `orchestrate-project` during Execute.
-- **Inputs**: the profile, state, execution status, release plan, and selected work-item
-  ledger. Group artifacts are required only when the profile groups work.
-- **Outputs**: verified code, updated execution status and handoff, and a release-ready
-  branch when every gate passes.
-- **Hard gates**: set `active_flow: execute_group`; do not implement on `main` or
-  `master`; require a runnable verify command per task; block on failed security,
-  verification, traceability, audit, review, or release gates.
-- **Modes**: `checkpoint` confirms scope and pauses after each verified work item.
-  `autonomous` continues without routine prompts. Both modes stop at failures,
-  unresolved blockers, scope changes, external decisions, and release safety gates.
-- **Profile behavior**: grouped profiles use their active epic, milestone, or optional
-  ticket group. Ungrouped profiles use `active_task` and omit group fields.
-
-### orchestrate-project
-
-The meta-skill that coordinates a multi-phase project through the six-phase core loop with
-hard gates.
-
-- **What it does**: maintains the phase state, routes to the phase skill, applies
-  methodology lenses, enforces the gates, and calls `execute-group` as the sole
-  conductor during Execute. It pauses for confirmation between phases.
-- **When to use it**: to coordinate complex, multi-stage work. A single-skill task uses the
-  dedicated skill instead.
-- **Inputs**: the state (`project_cycle`), the cockpit files.
-- **Outputs**: an advanced project cycle with per-phase artifacts.
-- **Modes**: standard (all gates), fast-track (skip negotiable gates), ad-hoc (warnings
-  only).
-- **Note**: this skill is the reference for the phase loop, though its phase names lag the
-  runtime's canonical set (see the terminology note on [The skill workflow](The-skill-workflow)).
-
----
+- **Run a scope**: `security-review`, `kickoff-branch`, `develop-tdd` for each task in
+  dependency order, `verify-work`, `trace-requirement`, `review`, then `release-branch`.
+  Progress goes to `.agent/tasks/execution-status.yml`.
+- **Modes**: checkpoint, the default, pauses after each verified task. Autonomous continues
+  without routine prompts and never approves a merge.
+- **Parallel work**: only for pieces with no shared files, state, or order. Each subagent
+  that changes files gets its own worktree, because each worktree has one writer lease.
+- **Stalled run**: checks for a lease conflict, inspects background processes, classifies
+  the stall, and recommends one recovery.
+- **When to use it**: a scope with more than one task, or work that needs parallel agents.
 
 ## Git safety
 

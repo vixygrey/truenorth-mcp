@@ -10,28 +10,22 @@
   "planning_artifacts": {
     "release-index": {
       "readers": [
-        "execute-group",
         "grill-me",
         "trace-requirement",
         "using-truenorth",
-        "elaborate-spec"
+        "elaborate-spec",
+        "orchestrate"
       ],
       "path": ".agent/tasks/release-plan.json",
       "writer": "plan-work"
     },
     "group-manifest": {
-      "readers": [
-        "execute-group",
-        "orchestrate-project",
-        "trace-requirement",
-        "using-truenorth",
-        "elaborate-spec"
-      ],
+      "readers": ["trace-requirement", "using-truenorth", "elaborate-spec", "orchestrate"],
       "path": ".agent/tasks/<capsule>/group.yml",
       "writer": "plan-work"
     },
     "group-test-plan": {
-      "readers": ["orchestrate-project", "verify-work"],
+      "readers": ["verify-work", "orchestrate"],
       "path": ".agent/tasks/<capsule>/test-plan.md",
       "writer": "plan-work"
     },
@@ -41,35 +35,29 @@
       "writer": "plan-work"
     },
     "work-item-task-ledger": {
-      "readers": ["develop-tdd", "execute-group", "trace-requirement", "verify-work"],
+      "readers": ["develop-tdd", "trace-requirement", "verify-work", "orchestrate"],
       "path": ".agent/tasks/<capsule>/<task-id>-tasks.yml",
       "writer": "plan-work"
     },
     "traceability-report": {
-      "readers": ["execute-group", "release-branch", "verify-work"],
+      "readers": ["release-branch", "verify-work", "orchestrate"],
       "path": ".agent/tasks/traceability.yml",
       "writer": "trace-requirement"
     }
   },
   "skills": {
-    "compose-workflow": "core",
-    "delegate-task": "core",
     "develop-tdd": "core",
-    "diagnose-stall": "core",
-    "dispatch-agents": "core",
     "elaborate-spec": "core",
-    "execute-group": "core",
     "fix-bug": "core",
     "grill-me": "core",
     "guard-git": "core",
     "kickoff-branch": "core",
     "migrate-spec": "core",
-    "orchestrate-project": "core",
+    "orchestrate": "core",
     "plan-work": "core",
     "release-branch": "core",
     "review": "core",
     "security-review": "core",
-    "seed-conventions": "core",
     "senior-developer": "core",
     "trace-requirement": "core",
     "using-truenorth": "core",

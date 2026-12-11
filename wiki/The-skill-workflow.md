@@ -15,9 +15,9 @@ phase hands off to the next.
 BOOTSTRAP   using-truenorth (first time only)
 DISCOVER    using-truenorth, elaborate-spec
 DESIGN      grill-me (design, docs, domain, or glossary mode)
-PLAN        plan-work, seed-conventions
+PLAN        plan-work
 INITIATE    kickoff-branch, guard-git
-EXECUTE     execute-group, develop-tdd, delegate-task, dispatch-agents
+EXECUTE     orchestrate, develop-tdd
 VERIFY      verify-work
 BUG?        fix-bug, verify-work
 REVIEW      review, security-review,
@@ -50,16 +50,15 @@ flowchart TD
 
 The `using-truenorth` bootstrap routes you from your situation to the first action.
 
-| Your situation                       | First action                              |
-| ------------------------------------ | ----------------------------------------- |
-| A greenfield project, nothing set up | Call `seed-conventions`                   |
-| An existing project, a new task      | Call `using-truenorth`                    |
-| A vague idea that needs shaping      | Call `elaborate-spec`                     |
-| A plan exists, ready to implement    | Call `kickoff-branch`, then `develop-tdd` |
-| A bug to fix                         | Call `fix-bug`                            |
-| Code ready for review                | Call `review`                             |
-| Shipping a feature                   | Call `release-branch`                     |
-| Unsure which skill fits              | Call the `search_skills` tool directly    |
+| Your situation                    | First action                              |
+| --------------------------------- | ----------------------------------------- |
+| An existing project, a new task   | Call `using-truenorth`                    |
+| A vague idea that needs shaping   | Call `elaborate-spec`                     |
+| A plan exists, ready to implement | Call `kickoff-branch`, then `develop-tdd` |
+| A bug to fix                      | Call `fix-bug`                            |
+| Code ready for review             | Call `review`                             |
+| Shipping a feature                | Call `release-branch`                     |
+| Unsure which skill fits           | Call the `search_skills` tool directly    |
 
 ## The planning spine
 
@@ -94,9 +93,8 @@ unsafe or untraceable merge in `release-branch`.
 
 ## Orchestration
 
-`orchestrate-project` coordinates a multi-phase project through the core loop with hard
-gates, calling `execute-group` as the sole conductor during Execute. `compose-workflow`
-chains skills into a named recipe. The Standard Recipe Library maps a command to a skill chain:
+`orchestrate` carries a planned scope from branch to release and coordinates any
+subagents. Its reference lists the common skill chains:
 
 | Command        | Skill chain                                     |
 | -------------- | ----------------------------------------------- |
@@ -109,7 +107,7 @@ chains skills into a named recipe. The Standard Recipe Library maps a command to
 
 ## security-review touches many phases
 
-`security-review` is a cross-phase skill. It integrates at nine touchpoints: `execute-group`
+`security-review` is a cross-phase skill. It integrates at nine touchpoints: `orchestrate`
 threat modeling, `plan-work` (the `security:` field), conditional release prioritization,
 `review`, `fix-bug`, `verify-work` phase 5,
 and `release-branch` (the merge gate).
@@ -118,7 +116,7 @@ and `release-branch` (the merge gate).
 
 The lifecycle uses one vocabulary: discover, design, plan, execute, review, and integrate.
 This is the runtime's phase enum, the typed contract the tools enforce. The six-phase lists
-in `orchestrate-project` and `using-truenorth` use these names. This manual uses the same
+in `orchestrate` and `using-truenorth` use these names. This manual uses the same
 vocabulary throughout.
 
 A few skills name a finer-grained activity within a phase, for example `kickoff-branch` as
