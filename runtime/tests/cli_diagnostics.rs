@@ -470,3 +470,97 @@ fn upgrade_rejects_specs_package_path() {
     );
     assert!(String::from_utf8_lossy(&output.stderr).contains("specs"));
 }
+
+/// Initialize `root` as a git repository and add both scaffolded hooks at `mode`.
+fn seed_git_hooks(root: &Path, mode: u32) {
+    let ok = Command::new("git")
+        .args(["init", "-q", "-b", "main"])
+        .current_dir(root)
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .status()
+        .expect("git init")
+        .success();
+    assert!(ok, "git init");
+    let hooks = root.join(".githooks");
+    fs::create_dir_all(&hooks).expect("hooks dir");
+    for name in ["commit-msg", "post-merge"] {
+        let path = hooks.join(name);
+        fs::write(&path, "#!/bin/sh\nexit 0\n").expect("hook");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&path, fs::Permissions::from_mode(mode)).expect("hook mode");
+        }
+        #[cfg(not(unix))]
+        let _ = mode;
+    }
+}
+
+#[test]
+fn inactive_hooks_are_reported_without_failing_strict_diagnostics() {
+    // Issue #657: hooks are optional, so their state is advisory under --strict too.
+    let repo = seed_complete_repo();
+    seed_git_hooks(repo.path(), 0o755);
+    let before = snapshot(repo.path());
+    for args in [vec!["--check-config"], vec!["--check-config", "--strict"]] {
+        let output = run(repo.path(), &args, Some("cargo test"));
+        let report = parse_report(&output);
+        assert!(output.status.success(), "{args:?}: {report}");
+        let hooks = &report["git_hooks"];
+        assert_eq!(hooks["installed"], true);
+        assert_eq!(hooks["active"], false);
+        assert_eq!(hooks["hooks_path"], Value::Null);
+        let message = hooks["warnings"][0]["message"].as_str().expect("warning");
+        assert!(message.contains("core.hooksPath is not set"), "{message}");
+    }
+    assert_eq!(snapshot(repo.path()), before, "diagnostics change nothing");
+}
+
+#[cfg(unix)]
+#[test]
+fn active_hooks_report_a_non_executable_file() {
+    let repo = seed_complete_repo();
+    seed_git_hooks(repo.path(), 0o755);
+    let ok = Command::new("git")
+        .args(["config", "core.hooksPath", ".githooks"])
+        .current_dir(repo.path())
+        .status()
+        .expect("git config")
+        .success();
+    assert!(ok, "git config");
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(
+            repo.path().join(".githooks/post-merge"),
+            fs::Permissions::from_mode(0o644),
+        )
+        .expect("hook mode");
+    }
+    let output = run(repo.path(), &["--check-config"], Some("cargo test"));
+    let report = parse_report(&output);
+    assert!(output.status.success(), "{report}");
+    let hooks = &report["git_hooks"];
+    assert_eq!(hooks["active"], true);
+    assert_eq!(hooks["hooks_path"], ".githooks");
+    assert_eq!(hooks["hooks"][1]["name"], "post-merge");
+    assert_eq!(hooks["hooks"][1]["executable"], false);
+    assert_eq!(hooks["warnings"].as_array().expect("warnings").len(), 1);
+    let warning = &hooks["warnings"][0];
+    assert!(
+        warning["remediation"]
+            .as_str()
+            .expect("remediation")
+            .contains("chmod +x .githooks/post-merge")
+    );
+}
+
+#[test]
+fn a_workspace_without_githooks_reports_no_hook_warnings() {
+    let repo = seed_complete_repo();
+    let output = run(repo.path(), &["--check-config"], Some("cargo test"));
+    let report = parse_report(&output);
+    assert!(output.status.success(), "{report}");
+    assert_eq!(report["git_hooks"]["installed"], false);
+    assert_eq!(report["git_hooks"]["warnings"], serde_json::json!([]));
+}

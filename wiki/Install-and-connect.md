@@ -140,9 +140,9 @@ npx -y truenorth-mcp --check-config
 ```
 
 The configuration check returns a JSON report with the repository root, workspace layout,
-enabled features, verify-gate readiness, allowed gate environment names, package version,
-and platform. It does not start the MCP server or run the verify command. The report does
-not include configured command or environment values.
+enabled features, verify-gate readiness, allowed gate environment names, git hook state,
+package version, and platform. It does not start the MCP server or run the verify command.
+The report does not include configured command or environment values.
 
 ## The repository root
 
@@ -231,3 +231,42 @@ For an existing governed repository, call the `truenorth_scaffold_project` tool 
 client. It seeds missing `.agent/` files, root workflow docs, git hooks, and `.github/`
 templates for a methodology profile without overwriting existing paths. For a fresh project,
 use `npx -y truenorth-mcp init [--profile <name>]` before connecting an MCP client.
+
+## Activate the git hooks
+
+The scaffold writes two hooks to `.githooks/`. The `commit-msg` hook checks the
+Conventional Commits subject and, when the profile requires one, an issue id. The
+`post-merge` hook deletes local topic branches that are already on `main`. Git runs
+them only after `core.hooksPath` points at `.githooks`.
+
+The hooks are optional. The verify gate, CI, and the MCP tools do not depend on them,
+and the scaffold never changes your Git configuration. To check their state, run
+`truenorth-mcp --check-config` and read the `git_hooks` section:
+
+- `installed` is `true` when `.githooks/` exists.
+- `active` is `true` when the effective `core.hooksPath` resolves to `.githooks/`.
+- `hooks` lists each hook and whether it is executable.
+- `warnings` names each problem and its fix.
+
+The warnings are advisory. They never make `--check-config` exit nonzero, including
+with `--strict`.
+
+To activate the hooks, first check for an existing hook path:
+
+```bash
+git config --get core.hooksPath
+```
+
+If the command prints nothing, activate the hooks:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+If it prints a path, another tool such as Husky already manages your hooks. Keep that
+path, and call `.githooks/commit-msg` and `.githooks/post-merge` from those hooks.
+Setting `core.hooksPath` to `.githooks` replaces the other path.
+
+Git ignores a hook that is not executable. If a warning names one, run
+`chmod +x .githooks/<name>`. For a managed hook, `truenorth-mcp upgrade` also restores
+the mode.
