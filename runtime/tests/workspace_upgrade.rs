@@ -1060,3 +1060,33 @@ fn copy_tree(source: &Path, target: &Path) {
         }
     }
 }
+
+#[test]
+fn init_reports_whether_the_verify_command_is_configured() {
+    // Issue #652: fresh initialization points to the verify setting.
+    let package_root = tempdir().expect("package");
+    let package = source_package(package_root.path());
+    for (verify, configured) in [(None, false), (Some("true"), true)] {
+        let repo = tempdir().expect("repo");
+        let mut command = Command::new(env!("CARGO_BIN_EXE_truenorth-mcp"));
+        command
+            .current_dir(repo.path())
+            .args([
+                "init",
+                "--profile",
+                "generic",
+                "--bundle-dir",
+                package.to_str().expect("package path"),
+            ])
+            .env_remove("TRUENORTH_VERIFY_CMD");
+        if let Some(value) = verify {
+            command.env("TRUENORTH_VERIFY_CMD", value);
+        }
+        let output = command.output().expect("run init");
+        assert_success(output.clone());
+        let result: serde_json::Value = serde_json::from_slice(&output.stdout).expect("init JSON");
+        assert_eq!(result["verify_gate"]["configured"], configured);
+        assert_eq!(result["verify_gate"]["setting"], "TRUENORTH_VERIFY_CMD");
+        assert_eq!(result["verify_gate"]["next_step"].is_null(), configured);
+    }
+}

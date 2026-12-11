@@ -306,6 +306,7 @@ fn result_json_separates_written_and_skipped_paths() {
             Emission::Wrote(".agent/layout.yml".to_string()),
             Emission::Skipped("AGENTS.md".to_string()),
         ],
+        true,
     );
     assert_eq!(value["profile"], "generic");
     assert_eq!(value["wrote"], serde_json::json!([".agent/layout.yml"]));
@@ -387,4 +388,27 @@ fn profile_templated_paths_lists_the_files_a_profile_change_rewrites() {
     let issue_per_task = profile_templated_paths(profile::GENERIC, profile::ISSUE_PER_TASK);
     assert!(issue_per_task.contains(&".githooks/commit-msg".to_string()));
     assert!(!issue_per_task.contains(&".agent/profile.yml".to_string()));
+}
+
+#[test]
+fn result_json_points_to_the_verify_setting_until_it_is_configured() {
+    // Issue #652: a fresh workspace names the verify setting without inventing a command.
+    let missing = result_json(profile::GENERIC, &[], false);
+    assert_eq!(missing["verify_gate"]["configured"], false);
+    assert_eq!(missing["verify_gate"]["setting"], "TRUENORTH_VERIFY_CMD");
+    let step = missing["verify_gate"]["next_step"]
+        .as_str()
+        .expect("next step");
+    assert!(step.contains("TRUENORTH_VERIFY_CMD"), "{step}");
+    assert!(step.contains("CI"), "{step}");
+    for invented in ["cargo", "npm", "pytest", "make"] {
+        assert!(!step.contains(invented), "{step}");
+    }
+    let configured = result_json(profile::GENERIC, &[], true);
+    assert_eq!(configured["verify_gate"]["configured"], true);
+    assert_eq!(
+        configured["verify_gate"]["next_step"],
+        serde_json::Value::Null
+    );
+    assert_eq!(configured["next_step"], HOOKS_PATH_COMMAND);
 }

@@ -205,6 +205,27 @@ fn credential_gate_environment_name_fails_without_echoing_its_value() {
     );
     assert!(text.contains("GITHUB_TOKEN"));
     assert!(!text.contains(marker));
+    let stderr = String::from_utf8(output.stderr).expect("stderr is UTF-8");
+    assert!(stderr.contains("verify_gate"), "{stderr}");
+    assert!(!stderr.contains(marker), "stderr must not echo the value");
+}
+
+#[test]
+fn failure_stderr_never_echoes_the_configured_verify_command() {
+    // Issue #652: the stderr summary repeats section errors, never configured values.
+    let repo = seed_complete_repo();
+    fs::remove_file(repo.path().join(".agent/layout.yml")).expect("remove layout");
+    let marker = "verify-command-value-must-stay-private";
+    let output = run(repo.path(), &["--check-config"], Some(marker));
+    assert!(!output.status.success());
+    let stderr = String::from_utf8(output.stderr).expect("stderr is UTF-8");
+    assert!(stderr.contains("layout"), "{stderr}");
+    assert!(!stderr.contains(marker), "{stderr}");
+    assert!(
+        !String::from_utf8(output.stdout)
+            .expect("stdout is UTF-8")
+            .contains(marker)
+    );
 }
 
 #[test]
@@ -677,5 +698,42 @@ fn an_unknown_profile_name_fails_the_check() {
             .as_str()
             .expect("error")
             .contains("sprint")
+    );
+}
+
+#[test]
+fn a_failed_check_is_named_in_failed_checks_and_on_stderr() {
+    // Issue #652: in CI, a missing verify command must not look like a layout failure.
+    let repo = seed_complete_repo();
+    let output = run(repo.path(), &["--check-config", "--strict"], None);
+    let report = parse_report(&output);
+    assert!(!output.status.success());
+    assert_eq!(report["failed_checks"], serde_json::json!(["verify_gate"]));
+    let message = report["verify_gate"]["error"]["message"]
+        .as_str()
+        .expect("gate message");
+    assert!(
+        message.contains("TRUENORTH_VERIFY_CMD is not set"),
+        "{message}"
+    );
+    let remediation = report["verify_gate"]["error"]["remediation"]
+        .as_str()
+        .expect("gate remediation");
+    assert!(remediation.contains("CI"), "{remediation}");
+    let stderr = String::from_utf8(output.stderr).expect("stderr is UTF-8");
+    assert!(stderr.contains("verify_gate"), "{stderr}");
+    assert!(stderr.contains("TRUENORTH_VERIFY_CMD"), "{stderr}");
+}
+
+#[test]
+fn a_ready_report_has_no_failed_checks_and_no_stderr() {
+    let repo = seed_complete_repo();
+    let output = run(repo.path(), &["--check-config"], Some("cargo test"));
+    let report = parse_report(&output);
+    assert!(output.status.success(), "{report}");
+    assert_eq!(report["failed_checks"], serde_json::json!([]));
+    assert!(
+        output.stderr.is_empty(),
+        "a ready report prints nothing on stderr"
     );
 }
