@@ -18,7 +18,7 @@ DESIGN      model-domain, define-language, grill-me (context-only or docs mode)
 PLAN        scope-work, slice-tasks, plan-work, plan-tests, plan-release,
             assess-impact, change-request, seed-conventions
 INITIATE    kickoff-branch, guard-git, setup-environment
-EXECUTE     execute-group, develop-tdd + enforce-first, delegate-task, dispatch-agents
+EXECUTE     execute-group, develop-tdd, delegate-task, dispatch-agents
 VERIFY      verify-work
 BUG?        fix-bug, verify-work
 REVIEW      audit-code, request-review, respond-review, security-review,
@@ -108,7 +108,7 @@ chains skills into a named recipe. The Standard Recipe Library maps a command to
 | -------------- | ------------------------------------------------ |
 | `/check-stack` | survey-context, assess-impact, setup-environment |
 | `/plan`        | survey-context, research-first, plan-work        |
-| `/tdd`         | develop-tdd, enforce-first                       |
+| `/tdd`         | develop-tdd, verify-work                         |
 | `/build-fix`   | fix-bug, develop-tdd, verify-work                |
 | `/code-review` | audit-code, request-review, respond-review       |
 | `/ship`        | audit-code, commit-message, release-branch       |

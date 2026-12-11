@@ -35,6 +35,8 @@ Test-driven development with a red-green-refactor loop over vertical slices.
   stays local. Each verified test and implementation pair becomes one atomic green commit.
   Each `truenorth_tdd_cycle` step runs the project's committed test or verify command and
   passes only on the result the server observed (see [The lifecycle](The-lifecycle#execute)).
+- **Test quality**: it carries the F.I.R.S.T rubric that the former `enforce-first` skill
+  applied, as a reference loaded on demand.
 - **When to use it**: for a feature from a group task or a bug planned in an external issue.
 - **Inputs**: the active group story tasks or the external issue's TDD plan.
 - **Outputs**: tested code, one atomic green commit per behavior, a passing verify.

@@ -1,71 +1,44 @@
-# Develop TDD — Reference
+# Develop TDD Reference
 
-## Anti-Pattern: Horizontal Slices
+## Vertical slices
 
-**DO NOT write all tests first, then all implementation.** This is "horizontal slicing" — treating RED as "write all tests" and GREEN as "write all code."
+Write one test, then the code that passes it, then the next test. Writing every test
+first and then all the code tests imagined behavior instead of real behavior, and the
+tests stop noticing real changes.
 
-This produces **crap tests**:
+```text
+Wrong (horizontal):
+  RED:   test1, test2, test3
+  GREEN: impl1, impl2, impl3
 
-- Tests written in bulk test _imagined_ behavior, not _actual_ behavior
-- You end up testing the _shape_ of things rather than user-facing behavior
-- Tests become insensitive to real changes
-
-**Correct approach**: Vertical slices via tracer bullets. One test → one implementation → repeat.
-
-```
-WRONG (horizontal):
-  RED:   test1, test2, test3, test4, test5
-  GREEN: impl1, impl2, impl3, impl4, impl5
-
-RIGHT (vertical):
-  RED→GREEN: test1→impl1
-  RED→GREEN: test2→impl2
-  RED→GREEN: test3→impl3
-  ...
+Right (vertical):
+  test1 -> impl1
+  test2 -> impl2
+  test3 -> impl3
 ```
 
-> The Red Flags table lives in [SKILL.md](SKILL.md#red-flags) — it is core behavioral guidance, not reference detail.
+## FIRST
 
-## TDD Phases (Detail)
+Check each test, or each test file in an audit, against all five criteria. Fix a
+failure, then run `truenorth_verify_gate` again to confirm the suite still passes.
 
-### Red Phase
+| Criterion       | The test                                                                   |
+| --------------- | -------------------------------------------------------------------------- |
+| Fast            | Runs in milliseconds, with no real network, disk, or sleep it doesn't need |
+| Independent     | Passes alone and in any order, and shares no mutable state                 |
+| Repeatable      | Gives the same result on every machine, with clocks and randomness fixed   |
+| Self-validating | Asserts its own outcome, so nobody reads output to judge it                |
+| Timely          | Was written before the code it covers, at red                              |
 
-Write a failing test first:
+A quick audit checks Fast, Independent, and Self-validating, which need no context.
 
-- Test describes the desired observable behavior through the public interface
-- Call `truenorth_tdd_cycle` with step `red` and the `test_file`. The server runs the
-  selected test and confirms it fails
-- Retain the tool result as local evidence
-- Do not commit or push the failing working tree
+## Visual slices
 
-### Green Phase
+For a UI component where unit tests are brittle:
 
-Write the minimum code to make the test pass:
-
-- No extra logic, no anticipated future cases, no premature optimization
-- Focus only on making the current test pass
-- Call `truenorth_tdd_cycle` with step `green`. The server reruns the test red recorded
-  and needs exit 0 before REFACTOR or COMMIT
-
-### Refactor Phase
-
-Improve structure without changing behavior:
-
-- Extract duplication, apply SOLID principles where natural, deepen modules
-- Call `truenorth_tdd_cycle` with step `refactor`. The server runs the full verify suite
-  and needs exit 0
-- Apply the Boy Scout Rule: leave the code cleaner than you found it
-- Commit the behavior test and implementation together after scoped verification passes:
-  `git commit -m "feat(<scope>): <description>"` or
-  `git commit -m "fix(<scope>): <description>"`
-
-## Visual Slices (UI Alternate Workflow)
-
-For UI components (SwiftUI, React, Flutter) where behavioral unit testing is brittle or low-signal:
-
-1. **Test-First Logic**: Extract logic (state transitions, formatting, validation) into a Controller, ViewModel, or Hook. This logic MUST follow pure TDD.
-2. **Visual Verification**: For the View/Component itself:
-   - **RED**: Write the component signature and a basic preview/snapshot that fails (or displays placeholder).
-   - **GREEN**: Implement the UI and verify visually via manual run, preview, or snapshot test.
-   - **REFINE**: Adjust styling and layout until it matches the design.
-3. **COMMIT**: `git commit -m "feat(ui): <component name> visual slice verified"`
+1. Move the logic, such as state transitions, formatting, and validation, into a
+   controller, view model, or hook. Build that test-first through the normal cycle.
+2. For the view itself, write the component signature and a preview or snapshot that
+   fails, then implement it and verify it by running it, previewing it, or with a
+   snapshot test.
+3. Refine the styling until it matches the design, then commit the slice.

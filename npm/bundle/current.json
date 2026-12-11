@@ -22,7 +22,6 @@
         "diagnose-stall",
         "dispatch-agents",
         "elaborate-spec",
-        "enforce-first",
         "execute-group",
         "fix-bug",
         "grill-me",
@@ -73,7 +72,7 @@
     },
     {
       "path": "skills/audit-code/SKILL.md",
-      "sha256": "9bcc16f3582da503855dd41d9c36a04329a6916046bfbf020a4392e08e950ff6",
+      "sha256": "976cb65f5e637f19247192c4c30dc627be4daa59e551880423d417b8b104050b",
       "mode": "0644"
     },
     {
@@ -128,7 +127,7 @@
     },
     {
       "path": "skills/compose-workflow/SKILL.md",
-      "sha256": "b576c13ff6a534b4911691880957add70105e1ec7819327c9a187d2f2f5894b0",
+      "sha256": "4b62a190759b33b0610236e537fcd8f0cf4d4f2b16f4f9b59b751d11c7b42dc6",
       "mode": "0644"
     },
     {
@@ -158,17 +157,17 @@
     },
     {
       "path": "skills/develop-tdd/REFERENCE.md",
-      "sha256": "7c5b0d863a03312918b9437fb6c23c4e1611726755aa0f45041036dea94af611",
+      "sha256": "48f33b716895285992203022a3b80f58b65294ac516bed181f8203464b26e4dc",
       "mode": "0644"
     },
     {
       "path": "skills/develop-tdd/SKILL.md",
-      "sha256": "b551a0c66397c8b90f7227b333a1339dbc708a62fdb39d70ce0d0ca52eefbada",
+      "sha256": "05531f1f4b7c50a039e0e88aa8d903d83c54162b1d18e292451717687c3ae600",
       "mode": "0644"
     },
     {
       "path": "skills/develop-tdd/contract.yml",
-      "sha256": "883795c69aa28d4c6a9f3169207bbfb1d1cae146533d5a878d7358197c8e1a7a",
+      "sha256": "e86b4d61ff01c0515b44e2505da0ac0beeecd48ee4e4ee83a38009419ab842dd",
       "mode": "0644"
     },
     {
@@ -227,18 +226,8 @@
       "mode": "0644"
     },
     {
-      "path": "skills/enforce-first/SKILL.md",
-      "sha256": "d66504eaae9a2de85e46528a64ba9eb59a74e4600293dff2b87fc98c923f70ac",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/enforce-first/contract.yml",
-      "sha256": "5f7743cc1f529a8ce72751f198ba8cb34119f8bed81c9d4b34d5504a0f3c24b2",
-      "mode": "0644"
-    },
-    {
       "path": "skills/execute-group/SKILL.md",
-      "sha256": "ec6fb27f2cb04052b538c03fc5f16b49e22074389b38d9fd1ec915ff4c091c1b",
+      "sha256": "85516a7a7420a59f8a5ba21ba957720ff0b4231eff2874c4a5c71aed1e539e97",
       "mode": "0644"
     },
     {
@@ -653,7 +642,7 @@
     },
     {
       "path": "skills/using-truenorth/SKILL.md",
-      "sha256": "9f8b3c871f47bbaf0e05314f23954f337b1b2117f02473347236cca671c8c9e7",
+      "sha256": "b95caed86a61583d23a9f898ee8a335b9faea847516d21d397d9d7bfcfa776ed",
       "mode": "0644"
     },
     {

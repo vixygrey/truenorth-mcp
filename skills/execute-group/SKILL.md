@@ -103,8 +103,8 @@ blocks release. Route each gap to its planning, implementation, or verification
 owner.
 
 Run `audit-code --gate` on the complete diff. A blocker returns execution to
-`develop-tdd`. When project policy adopts F.I.R.S.T, run `enforce-first` on
-changed tests.
+`develop-tdd`. When project policy adopts F.I.R.S.T, check the changed tests against
+the quick audit in `develop-tdd`'s reference.
 
 ### 5. Review and release
 

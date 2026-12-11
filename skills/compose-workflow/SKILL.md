@@ -42,7 +42,7 @@ Reference them in AGENTS.md so `/command` directly invokes the matching recipe.
 | -------------- | ----------- | -------------------------------------------------- |
 | `/check-stack` | check-stack | survey-context → assess-impact → setup-environment |
 | `/ship`        | ship        | audit-code → commit-message → release-branch       |
-| `/tdd`         | tdd         | develop-tdd → enforce-first                        |
+| `/tdd`         | tdd         | develop-tdd → verify-work                          |
 | `/code-review` | code-review | audit-code → request-review → respond-review       |
 | `/security`    | security    | audit-code → request-review                        |
 | `/plan`        | plan        | survey-context → research-first → plan-work        |

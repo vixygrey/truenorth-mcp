@@ -26,20 +26,6 @@ real product surface.
   the codebase for the same defect class, and posts the resolution to the tracker issue.
 - **When to use it**: a task or a bug fix is implemented and you need to show it is done.
 
-### enforce-first
-
-Apply the F.I.R.S.T test-quality rubric to a test suite.
-
-- **What it does**: applies the canonical F.I.R.S.T rubric from CONVENTIONS.md (Fast,
-  Independent, Repeatable, Self-Validating, Timely), identifies violating tests, and fixes
-  them.
-- **When to use it**: when `develop-tdd` is writing tests, or when test quality needs a
-  check. It is typically invoked internally by `develop-tdd`, and can run standalone.
-- **Modes**: default (all five criteria), or `--quick` (Fast, Independent, Self-Validating
-  only, used by `execute-group` after the audit gate).
-- **Hard gate**: all enforcement checks (lint, typecheck, tests, coverage) must pass. Do
-  not disable a check to reach green.
-
 ## The review chain
 
 ### audit-code
