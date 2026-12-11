@@ -10,28 +10,28 @@
   "planning_artifacts": {
     "release-index": {
       "readers": [
-        "assess-impact",
         "execute-group",
         "change-request",
         "grill-me",
         "plan-work",
         "slice-tasks",
         "trace-requirement",
-        "using-truenorth"
+        "using-truenorth",
+        "elaborate-spec"
       ],
       "path": ".agent/tasks/release-plan.json",
       "writer": "plan-release"
     },
     "group-manifest": {
       "readers": [
-        "assess-impact",
         "execute-group",
         "change-request",
         "orchestrate-project",
         "plan-tests",
         "plan-work",
         "trace-requirement",
-        "using-truenorth"
+        "using-truenorth",
+        "elaborate-spec"
       ],
       "path": ".agent/tasks/<capsule>/group.yml",
       "writer": "slice-tasks"
@@ -58,9 +58,7 @@
     }
   },
   "skills": {
-    "assess-impact": "core",
     "audit-code": "core",
-    "audit-plan": "core",
     "change-request": "core",
     "compose-workflow": "core",
     "define-language": "core",
@@ -82,9 +80,7 @@
     "plan-work": "core",
     "release-branch": "core",
     "request-review": "core",
-    "research-first": "core",
     "respond-review": "core",
-    "scope-work": "core",
     "security-review": "core",
     "seed-conventions": "core",
     "senior-developer": "core",

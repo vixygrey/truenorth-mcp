@@ -17,12 +17,12 @@ pub fn phase_for_skill(name: &str) -> String {
 /// The raw phase lookup, mirroring the legacy `PHASE_MAP` (`phase-map.ts`).
 fn phase_lookup(name: &str) -> Option<&'static str> {
     let phase = match name {
-        "research-first" | "using-truenorth" | "elaborate-spec" => "Discover",
+        "using-truenorth" | "elaborate-spec" => "Discover",
 
         "model-domain" | "define-language" | "grill-me" => "Design",
 
-        "scope-work" | "slice-tasks" | "plan-work" | "plan-release" | "assess-impact"
-        | "change-request" | "seed-conventions" | "plan-tests" => "Plan",
+        "slice-tasks" | "plan-work" | "plan-release" | "change-request" | "seed-conventions"
+        | "plan-tests" => "Plan",
 
         "develop-tdd"
         | "kickoff-branch"

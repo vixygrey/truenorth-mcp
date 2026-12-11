@@ -6,7 +6,7 @@ kind: prose
 
 # Plan Work
 
-> **Spine position**: step 3. `scope-work`, then `slice-tasks`, optional
+> **Spine position**: step 3. `elaborate-spec`, then `slice-tasks`, optional
 > `plan-tests`, then `plan-work`.
 
 Produce the detailed specification and runnable task ledger for one work item
@@ -41,7 +41,7 @@ them from a title or use the group id as the task id.
 > Do not proceed until the success criteria are clear. Every task must include a
 > runnable verify command.
 
-When the plan touches an existing module, run `assess-impact` first. For an
+When the plan touches an existing module, run `elaborate-spec` first. For an
 external API integration, verify the API signature from primary documentation.
 When two or more valid interpretations remain, obtain a user decision before
 writing steps. Every new abstraction needs a concrete reason for its depth.

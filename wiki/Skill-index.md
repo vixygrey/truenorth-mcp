@@ -8,9 +8,7 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 
 | Skill                 | Purpose                                                             | Phase page                  |
 | --------------------- | ------------------------------------------------------------------- | --------------------------- |
-| `assess-impact`       | Analyze the blast radius of a change before code                    | [Plan](Skills-Plan)         |
 | `audit-code`          | Self-review checklist before dispatching a reviewer                 | [Verify](Skills-Verify)     |
-| `audit-plan`          | Evaluate an incoming plan, produce a READY verdict                  | [Utility](Skills-Utility)   |
 | `change-request`      | Add a requirement or reorder work by selected project policy        | [Plan](Skills-Plan)         |
 | `compose-workflow`    | Chain multiple skills into a custom workflow recipe                 | [Sustain](Skills-Sustain)   |
 | `define-language`     | Extract a ubiquitous-language glossary from the conversation        | [Design](Skills-Design)     |
@@ -32,9 +30,7 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `plan-work`           | Write detailed, verifiable implementation tasks                     | [Plan](Skills-Plan)         |
 | `release-branch`      | Verify the gates and land a finished branch                         | [Release](Skills-Release)   |
 | `request-review`      | Dispatch risk-scaled independent reviewers                          | [Verify](Skills-Verify)     |
-| `research-first`      | Search for prior art before implementing                            | [Discover](Skills-Discover) |
 | `respond-review`      | Act on reviewer feedback systematically                             | [Verify](Skills-Verify)     |
-| `scope-work`          | Define what is in and out of scope (spine step 1)                   | [Plan](Skills-Plan)         |
 | `security-review`     | Security analysis of code changes across files                      | [Verify](Skills-Verify)     |
 | `seed-conventions`    | Generate the agent guide and conventions for a new project          | [Plan](Skills-Plan)         |
 | `senior-developer`    | Apply the default engineering judgment and working baseline         | [Build](Skills-Build)       |

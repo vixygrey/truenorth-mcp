@@ -12,21 +12,6 @@ alphabetical list, see [Skill index](Skill-index).
 
 ## Intake and orientation
 
-### audit-plan
-
-Evaluate an incoming project plan against the principles and conventions, and produce a
-READY or NOT READY verdict.
-
-- **What it does**: scores the plan through three lenses (principles alignment, conventions
-  completeness, and a pre-flight of the build commands), closes gaps conversationally, and
-  writes a plan audit report with a verdict.
-- **When to use it**: when a new project arrives, when adapting a foreign plan, or before
-  `seed-conventions` on an unfamiliar codebase.
-- **Hard gate**: do not start build skills until the verdict is READY. A plan missing test
-  commands, scope boundaries, or success criteria produces drift.
-- **Handoff**: `using-truenorth` (READY), `seed-conventions` (needs bootstrapping),
-  `elaborate-spec` (needs elaboration), `migrate-spec` (foreign format), or `grill-me`.
-
 ### diagnose-stall
 
 Diagnose why agent orchestration stopped producing progress.

@@ -8,7 +8,7 @@ effect_categories: [filesystem_write]
 risk_categories: []
 preconditions: [greenfield_project]
 handoffs:
-  - skill: scope-work
+  - skill: elaborate-spec
     when: conventions-established
     required: false
 outputs: [agent_guide, project_conventions]

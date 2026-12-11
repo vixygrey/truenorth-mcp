@@ -1,17 +1,20 @@
 schema_version: 1
 name: elaborate-spec
-description: Refine a rough idea into a confirmed specification through focused dialogue.
+description: Shape an idea or an incoming plan into a bounded scope with prior art, impact, and a readiness verdict.
 scale: workflow
 side_effects: true
 risks: false
-effect_categories: [filesystem_write]
+effect_categories: [filesystem_read, filesystem_write, git_read, network]
 risk_categories: []
 preconditions: [user_problem_statement]
 handoffs:
-  - skill: model-domain
-    when: domain-decisions-needed
+  - skill: grill-me
+    when: high-risk-or-open-design
+    required: false
+  - skill: migrate-spec
+    when: foreign-plan-format
     required: false
   - skill: plan-work
-    when: specification-confirmed
+    when: scope-ready
     required: false
-outputs: [planning_context, confirmed_problem_statement]
+outputs: [product_scope, prior_art_evidence, impact_report, readiness_verdict]

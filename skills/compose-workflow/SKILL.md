@@ -38,15 +38,15 @@ Record terminal state in `.agent/tasks/state.json` `handoff.last_terminal_state`
 Pre-built workflow recipes map agentic stack commands to skill chains.
 Reference them in AGENTS.md so `/command` directly invokes the matching recipe.
 
-| Command        | Workflow    | Skill chain                                      |
-| -------------- | ----------- | ------------------------------------------------ |
-| `/check-stack` | check-stack | using-truenorth → assess-impact → kickoff-branch |
-| `/ship`        | ship        | audit-code → release-branch                      |
-| `/tdd`         | tdd         | develop-tdd → verify-work                        |
-| `/code-review` | code-review | audit-code → request-review → respond-review     |
-| `/security`    | security    | audit-code → request-review                      |
-| `/plan`        | plan        | using-truenorth → research-first → plan-work     |
-| `/build-fix`   | build-fix   | fix-bug → develop-tdd → verify-work              |
+| Command        | Workflow    | Skill chain                                       |
+| -------------- | ----------- | ------------------------------------------------- |
+| `/check-stack` | check-stack | using-truenorth → elaborate-spec → kickoff-branch |
+| `/ship`        | ship        | audit-code → release-branch                       |
+| `/tdd`         | tdd         | develop-tdd → verify-work                         |
+| `/code-review` | code-review | audit-code → request-review → respond-review      |
+| `/security`    | security    | audit-code → request-review                       |
+| `/plan`        | plan        | using-truenorth → elaborate-spec → plan-work      |
+| `/build-fix`   | build-fix   | fix-bug → develop-tdd → verify-work               |
 
 Add to `AGENTS.md`:
 

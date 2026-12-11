@@ -31,8 +31,8 @@ test('current bundle manifest is deterministic and matches tracked skills', () =
     ['core'],
   );
   const coreSkills = manifest.skill_sets.find((set) => set.name === 'core').skills;
-  assert.strictEqual(coreSkills.length, 35);
-  assert.strictEqual(manifest.skill_sets.flatMap((set) => set.skills).length, 35);
+  assert.strictEqual(coreSkills.length, 31);
+  assert.strictEqual(manifest.skill_sets.flatMap((set) => set.skills).length, 31);
   assert.ok(coreSkills.includes('senior-developer'));
   assert.ok(coreSkills.includes('execute-group'));
   assert.ok(!coreSkills.includes('build-group'));

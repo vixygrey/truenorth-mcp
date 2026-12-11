@@ -13,10 +13,10 @@ phase hands off to the next.
 
 ```text
 BOOTSTRAP   using-truenorth (first time only)
-DISCOVER    using-truenorth, research-first, elaborate-spec
+DISCOVER    using-truenorth, elaborate-spec
 DESIGN      model-domain, define-language, grill-me (context-only or docs mode)
-PLAN        scope-work, slice-tasks, plan-work, plan-tests, plan-release,
-            assess-impact, change-request, seed-conventions
+PLAN        slice-tasks, plan-work, plan-tests, plan-release, change-request,
+            seed-conventions
 INITIATE    kickoff-branch, guard-git
 EXECUTE     execute-group, develop-tdd, delegate-task, dispatch-agents
 VERIFY      verify-work
@@ -31,9 +31,9 @@ INTEGRATE   release-branch
 ```mermaid
 flowchart TD
     Start([new session]) --> UT[using-truenorth]
-    UT --> Discover[Discover: research-first, elaborate-spec]
+    UT --> Discover[Discover: elaborate-spec]
     Discover --> Design[Design: model-domain, grill-me]
-    Design --> Plan[Plan: scope-work, slice-tasks, plan-work]
+    Design --> Plan[Plan: slice-tasks, plan-work]
     Plan --> Kickoff[kickoff-branch]
     Kickoff --> TDD[develop-tdd]
     TDD --> Verify[verify-work]
@@ -68,12 +68,12 @@ The `using-truenorth` bootstrap routes you from your situation to the first acti
 Three skills run in strict order, and each states it is not a substitute for the others.
 
 ```text
-scope-work  ->  slice-tasks  ->  plan-work
+elaborate-spec  ->  slice-tasks  ->  plan-work
 (what/why)      (vertical slices)  (verifiable tasks)
 ```
 
 `plan-tests` slots between `slice-tasks` and `plan-work` for a P0 or P1 group.
-`assess-impact` runs before `plan-work` when a change touches a shared module.
+`elaborate-spec` measures the impact before `plan-work` when a change touches a shared module.
 
 ## The bug-fix chain
 
@@ -101,14 +101,14 @@ unsafe or untraceable merge in `release-branch`.
 gates, calling `execute-group` as the sole conductor during Execute. `compose-workflow`
 chains skills into a named recipe. The Standard Recipe Library maps a command to a skill chain:
 
-| Command        | Skill chain                                    |
-| -------------- | ---------------------------------------------- |
-| `/check-stack` | using-truenorth, assess-impact, kickoff-branch |
-| `/plan`        | using-truenorth, research-first, plan-work     |
-| `/tdd`         | develop-tdd, verify-work                       |
-| `/build-fix`   | fix-bug, develop-tdd, verify-work              |
-| `/code-review` | audit-code, request-review, respond-review     |
-| `/ship`        | audit-code, release-branch                     |
+| Command        | Skill chain                                     |
+| -------------- | ----------------------------------------------- |
+| `/check-stack` | using-truenorth, elaborate-spec, kickoff-branch |
+| `/plan`        | using-truenorth, elaborate-spec, plan-work      |
+| `/tdd`         | develop-tdd, verify-work                        |
+| `/build-fix`   | fix-bug, develop-tdd, verify-work               |
+| `/code-review` | audit-code, request-review, respond-review      |
+| `/ship`        | audit-code, release-branch                      |
 
 ## security-review touches many phases
 

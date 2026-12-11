@@ -1,111 +1,79 @@
 ---
 name: elaborate-spec
-description: 'Refine a rough idea into a clear, detailed specification through dialogue. Does not produce code. Use it when the user has a vague idea, wants to think through a feature before planning, or needs to turn "I want X" into a concrete spec.'
+description: "Turn a rough idea into a bounded scope: clarify it with the user, check for prior art, measure the impact on existing code, and confirm the plan is ready to build. Use it before planning a feature, or to check an incoming plan or PRD."
 kind: prose
 ---
 
 # Elaborate Spec
 
-Turn a rough idea into a clear specification through focused dialogue. No code is written during this skill — the output is shared understanding and a refined problem statement.
+Use this skill before planning: to shape a rough idea, or to check a plan someone hands
+you. Write no code here. The output is `.agent/product/scope.yml` and a readiness verdict.
 
-> **HARD GATE** — Do NOT proceed with planning or implementation until the problem space is clearly understood. Success criteria, actors, and scope must be explicit before drafting a plan.
+## Clarify
 
-## Process
+1. Let the user describe the idea in their own words. Note the problem, who it affects,
+   what success looks like, and any constraints they name.
+2. Ask one question at a time: the current behavior that prompted this, what's in and out
+   of scope, the happy path and key failures, and constraints on performance,
+   compatibility, or decisions already made.
+3. When the request has two or more valid readings, list them with your recommendation
+   and ask the user to choose. Don't guess.
+4. Probe hidden assumptions, such as what happens when a dependency fails.
+5. Summarize in three to five bullets: the problem, the main flow, the constraints, the
+   success criteria, and what's out of scope. Ask the user to confirm.
 
-### 1. Listen first
+## Scope
 
-Let the user describe their idea in their own words. Do not interrupt or redirect. Take notes on:
+Write `.agent/product/scope.yml`. If it exists, refine it with the user's approval.
 
-- The core problem they're trying to solve
-- Who is affected (actors)
-- What success looks like to them
-- Any constraints they've already identified
+- `core_value`: one sentence.
+- `in_scope`: each item maps to a future task or group.
+- `out_of_scope`: each exclusion with its reason (deferred, low value, too risky, or
+  blocked).
+- `constraints`, `success_criteria`, and `key_decisions` with their rationale.
 
-### 2. Ask clarifying questions
+Scope says what and why, never how. "Store user profiles" is scope. "Use PostgreSQL" is
+an implementation detail for the plan.
 
-Ask one question at a time. Work through these areas:
+## Prior art
 
-**Problem clarity**
+Before committing to new code or a new dependency, search this repository, the skills
+(`search_skills`), the package registries, and the official docs. For a library you'll
+integrate, read its source or docs for the real API shape. Record each candidate in a
+`prior_art` list in the scope, with its source and a verdict: adopt, extend, compose, or
+build. A build verdict says why the others don't fit. See [REFERENCE.md](REFERENCE.md).
 
-- What is the current behavior (or lack of behavior) that prompted this?
-- Who experiences this problem? How often?
-- What's the cost of not solving it?
+## Impact
 
-**Solution boundaries**
+When the change touches existing code that has callers, measure its reach first.
 
-- What is explicitly IN scope?
-- What is explicitly OUT of scope?
-- Are there existing solutions (internal or external) this replaces or integrates with?
+1. Name the symbol, module, or file you'll change.
+2. Find every reference, with your editor's symbol references when available and
+   `git grep` otherwise. Search the whole tree, not a guessed source folder.
+3. Map each caller to its task in `.agent/tasks/release-plan.json`, and find the tests
+   that exercise the target.
+4. Rate the risk: low for at most two callers, all tested. Medium for three to ten
+   callers or partial coverage. High for more than ten callers, a shared interface, or no
+   tests.
+5. For a high risk, settle the design with `grill-me` before planning.
 
-**Success criteria**
+## Ready check
 
-- How will you know this is done?
-- What does the happy path look like end-to-end?
-- What are the key failure modes to handle?
+Before planning starts, confirm:
 
-**Constraints**
+- The scope has in-scope items, exclusions, and observable success criteria.
+- The work splits into vertical slices, not layers.
+- `.agent/config/gates.yml` has a `verify` command and a `test` template, committed.
+  Without them no TDD step or gate can run. See the install docs.
+- The project's `AGENTS.md` names the integration mode, `solo-git` or `team-pr`.
+- A plan in a foreign format goes through `migrate-spec` first.
 
-- Any performance requirements?
-- Any compatibility constraints (existing APIs, data formats)?
-- Any non-negotiable implementation decisions already made?
+Report each gap with the question that closes it, and ask them one at a time. The verdict
+is `READY` when every item holds and `NOT READY` with the open gaps otherwise.
 
-### 2.5. Multiple Interpretations (HARD GATE)
+## Verify
 
-> **HARD GATE** — If the request admits ≥2 valid interpretations, do NOT guess. You must list them and ask the user to choose before proceeding. Proceeding with unresolved ambiguity is a failure of integrity.
+`.agent/product/scope.yml` exists with `out_of_scope` and `success_criteria`, and the
+verdict is `READY`.
 
-Present the options clearly:
-
-> "I see two ways to read this:
->
-> 1. [Interpretation A] — my recommendation because [reason]
-> 2. [Interpretation B]
->    Which is closer to what you mean?"
-
-### 3. Surface hidden assumptions
-
-Once the user has answered the main questions, probe for assumptions:
-
-- "You mentioned X — does that mean Y is also true?"
-- "What happens when Z fails?"
-- "Is this for internal users, external users, or both?"
-
-### 4. Synthesize and confirm
-
-Summarize your understanding in 3 to 5 bullet points aligned with the countable-story-format:
-
-- The problem (feeds into §1 Business narrative)
-- The solution and main flow (feeds into §5)
-- The key constraints and alternative flows (feeds into §6)
-- The success criteria (feeds into §17 Gherkin)
-- What's out of scope (feeds into §18)
-
-Ask: "Is this an accurate summary? Anything missing or wrong?"
-
-### 5. Write .agent/tasks/planning-context.yml
-
-After the user confirms the summary in step 4, persist the key decisions:
-
-```yaml
-# .agent/tasks/planning-context.yml — written by elaborate-spec; consumed by scope-work and slice-tasks
-feature_name: "<from step 1>"
-problem_statement: "<one paragraph>"
-constraints:
-  - "<constraint 1>"
-out_of_scope:
-  - "<excluded item 1>"
-key_decisions:
-  - decision: "<what was decided>"
-    rationale: "<why>"
-```
-
-If `.agent/tasks/planning-context.yml` already exists, ask: `"Planning context from a prior session exists. Update it? [Y/n]"`. Overwrite on Y; leave unchanged on N.
-
-### 6. Suggest next skill
-
-Once the spec is clear, recommend the next step:
-
-- If domain model needs work → `model-domain`
-- If ready to plan → `plan-release` for the group index, `slice-tasks` for group
-  manifests and story boundaries, optional `plan-tests`, then `plan-work` per story
-- If architecture decisions are needed → `grill-me`
-- If the plan depends on a specific library or API → `grill-me` in docs mode
+Next: plan-work
