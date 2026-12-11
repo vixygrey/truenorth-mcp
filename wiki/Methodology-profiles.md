@@ -77,7 +77,7 @@ A branch is provably on `main` when one of these is true:
 - The branch tip is an ancestor of `main`.
 - `git diff main..<branch>` is empty.
 - Merging the branch into `main` would produce the current `main` tree. This check finds
-  a squash-merged branch after `main` has moved on. It needs Git 2.38 or later. With an
+  a squash-merged or rebase-merged branch after `main` has moved on. It needs Git 2.38 or later. With an
   older Git, the hook uses only the first two checks.
 
 The hook keeps every other branch, including a squash-merged branch whose change was

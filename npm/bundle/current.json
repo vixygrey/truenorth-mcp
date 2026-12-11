@@ -218,12 +218,12 @@
     },
     {
       "path": "skills/release-branch/REFERENCE.md",
-      "sha256": "62d2579276022546792cc471ac1bc9cba92d1635e1b228428eb65e33b0e9a4ef",
+      "sha256": "0e69f010fe881194372aee75fd031e025bef0564f890457346f257652c692bef",
       "mode": "0644"
     },
     {
       "path": "skills/release-branch/SKILL.md",
-      "sha256": "9611b4f7eaf57bc85609b0e5557e12f7b6dc51facf69245671dcb1580eb2ecea",
+      "sha256": "25d84e92da566c726ac901f53800ff8f1fea7372e1eaa0cb6eb5b4192635fb14",
       "mode": "0644"
     },
     {
