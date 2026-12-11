@@ -1,6 +1,6 @@
 # ADR-0006: Model Routing — Skill-Specific Model Assignment
 
-**Status:** Accepted (shipped in v2.x — evolved from the original v2.4.0 estimate)
+**Status:** Superseded by ADR-0023, which removed skill tiers in 3.0.0 (#743)
 **Date:** 2026-05-20
 **Amended:** 2026-07-03 (update status and clarify enforcement model)
 
@@ -63,3 +63,7 @@ Model selection itself stays harness-dependent, as the original amendment alread
 
 **Status today:** partially superseded. The `model:` frontmatter and `model-profiles.md`
 are retired. The effort-matching premise lives on through the runtime tiered `get_skill`.
+
+**Superseded (2026-12-11):** ADR-0023 removed the payload tiers as well. On the 17 kept
+skills they saved almost nothing, so `get_skill` now returns each skill as written. No
+mechanism from this ADR remains.
