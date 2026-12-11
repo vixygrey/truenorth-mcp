@@ -22,10 +22,9 @@ through a large instruction file dumped into a context window. It advances lifec
 runs quality gates through a bounded executor, and drives a Red-Green-Refactor loop. The
 governed project can be any language.
 
-The verify gate is the guarantee: it passes only when the server ran the configured
-command and observed exit 0. The Red-Green-Refactor loop is advisory today. It enforces
-the step order, but red runs a command the agent chooses, and green and refactor run no
-test. See [The lifecycle](The-lifecycle#execute).
+The guarantee: a gate or TDD step passes only when the server ran the project's committed
+command and observed the required exit code. The agent chooses which test to run, never
+the command. See [The lifecycle](The-lifecycle#execute).
 
 ## The two-layer model
 

@@ -185,6 +185,14 @@ The catalog tools `index_skills`, `get_skill`, `read_skill`, `search_skills`,
 the skill library. Use `tools/list` as the authoritative surface for a running
 workspace, especially when feature flags are set.
 
+`truenorth_tdd_cycle` changed its input in the next major release
+([#693](https://github.com/vixygrey/truenorth-mcp/issues/693)). `failing_test_cmd` is
+removed, and a call that still sends it is rejected as an unknown field. Send `test_file`
+and an optional `test_name` instead, and commit a `test` template in
+`.agent/config/gates.yml`. Green and refactor now run commands, so a step can fail where it
+used to only record. A cycle recorded before the change has no recorded test, so its next
+green asks for red again.
+
 ### Operation receipts
 
 Successful repository mutations retain their existing result fields and add a

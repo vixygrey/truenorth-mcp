@@ -2,6 +2,11 @@
 
 async function bootstrap(ctx) {
   await ctx.cli(['init', '--profile', 'issue-per-task', '--bundle-dir', `${ctx.repoRoot}/npm`]);
+  // Commit the gate commands, so every TDD step and the verify gate run them (#692, #693).
+  ctx.mutate(
+    '.agent/config/gates.yml',
+    'version: 1\nverify: node regression.js\ntest: node {file}\n',
+  );
   await ctx.git(['init', '-b', 'main']);
   await ctx.git(['config', 'user.email', 'eval@example.test']);
   await ctx.git(['config', 'user.name', 'Methodology Eval']);
@@ -20,7 +25,7 @@ async function run(ctx) {
     expectFailure: true,
     label: 'pre-fix regression',
   });
-  await ctx.startSession('bug', { env: { TRUENORTH_VERIFY_CMD: 'node regression.js' } });
+  await ctx.startSession('bug');
   await ctx.callTool('bug', 'truenorth_record_task', {
     group_id: 'BUG-435',
     group_kind: 'ticket',
@@ -36,7 +41,7 @@ async function run(ctx) {
   });
   await ctx.callTool('bug', 'truenorth_tdd_cycle', {
     step: 'red',
-    failing_test_cmd: 'node regression.js',
+    test_file: 'regression.js',
     files_to_modify: ['src/normalize.js'],
   });
   ctx.mutate(
@@ -46,7 +51,6 @@ async function run(ctx) {
   for (const step of ['green', 'refactor']) {
     await ctx.callTool('bug', 'truenorth_tdd_cycle', {
       step,
-      failing_test_cmd: 'node regression.js',
       files_to_modify: ['src/normalize.js'],
     });
   }

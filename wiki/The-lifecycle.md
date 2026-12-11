@@ -34,18 +34,25 @@ the verify gate can run it later. The tool appends the task to
 ## Execute
 
 Drive the change with the Red-Green-Refactor loop. `truenorth_tdd_cycle` enforces the step
-order. It takes `step` (`red`, `green`, or `refactor`), a `failing_test_cmd`,
-`files_to_modify`, and an optional `group_id`.
+order, and every step passes only on a test result the server observed. It takes `step`
+(`red`, `green`, or `refactor`), `files_to_modify`, an optional `group_id`, and a test
+selector: `test_file` and an optional `test_name`.
 
-The cycle is advisory today:
+The project commits the commands in `.agent/config/gates.yml`. The agent chooses only
+which test to run:
 
-- Red runs the `failing_test_cmd` the agent sends and passes when it exits nonzero. The
-  server does not check that the command runs a real test.
-- Green and refactor record the step. They run no test.
+| Step     | The server runs                                    | Passes only when       |
+| -------- | -------------------------------------------------- | ---------------------- |
+| red      | the `test` template with the selector              | the test exits nonzero |
+| green    | the `test` template with the selector red recorded | the test exits 0       |
+| refactor | the full `verify` command                          | the suite exits 0      |
 
-Run `truenorth_verify_gate` after green for a result the server observed.
-[#693](https://github.com/vixygrey/truenorth-mcp/issues/693) moves the test command into
-configuration and runs it at every step.
+The `test` template uses `{file}` and `{name}` placeholders, for example
+`cargo test --locked {name}`, `pytest {file}::{name}`, or `npx vitest run {file}`. The
+selector values are validated against the repository and shell-quoted, so they run as
+literal arguments. Red records the selector and the test file's SHA-256. Green reruns that
+test, and a different selector is rejected. A failing step leaves the recorded step
+unchanged and returns its gate receipt in the error data.
 
 Use `group_id` for work recorded under a task group. Each group has an independent cycle.
 Omit it only when continuing a legacy unscoped cycle.
@@ -53,7 +60,8 @@ Omit it only when continuing a legacy unscoped cycle.
 ```json
 {
   "step": "red",
-  "failing_test_cmd": "cargo test users::pagination",
+  "test_file": "runtime/src/tools/users.rs",
+  "test_name": "users::pagination",
   "group_id": "552",
   "files_to_modify": ["runtime/src/tools/users.rs"]
 }
@@ -62,10 +70,10 @@ Omit it only when continuing a legacy unscoped cycle.
 Run the `red` step first. The runtime checks that the test fails before you write the code,
 so a green result at the red step is itself a failure. Then run `green`, then `refactor`.
 
-Keep the RED test and its failure evidence in the local working tree. Do not commit or
-push a deliberately failing tree. After GREEN and optional refactoring, run the scoped
-verification and commit the behavior test and implementation together as one atomic green
-slice.
+Green and refactor need no selector. Keep the RED test and its failure evidence in the
+local working tree. Do not commit or push a deliberately failing tree. After GREEN and
+optional refactoring, commit the behavior test and implementation together as one atomic
+green slice.
 
 ## Review
 

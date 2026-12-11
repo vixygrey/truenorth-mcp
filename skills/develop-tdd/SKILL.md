@@ -50,14 +50,15 @@ Self-Validating, Timely.
 ### 2. Tracer bullet
 
 Write ONE test that confirms ONE thing about the system. Drive the cycle through
-the `truenorth_tdd_cycle` tool, which enforces the red-green-refactor order and the
-red-stage exit-code semantics. For grouped work, send the selected `group_id` on every
-cycle call. Each group has its own recorded step.
+the `truenorth_tdd_cycle` tool. The tool runs the project's commands from the committed
+`.agent/config/gates.yml`, and each step passes only on a result the server observed.
+For grouped work, send the selected `group_id` on every cycle call. Each group has its
+own recorded step.
 
 ```text
-RED:      write one behavior test, run it through truenorth_tdd_cycle, and keep the failure local
-GREEN:    write the minimum code, run the scoped verification, and advance the cycle
-REFACTOR: (optional) clean up while the scoped verification remains green
+RED:      write one behavior test, then call the tool with step red and test_file (and test_name)
+GREEN:    write the minimum code, then call step green; the server reruns the same test
+REFACTOR: (optional) clean up, then call step refactor; the server runs the full verify suite
 COMMIT:   commit the test and implementation together as one verified behavior slice
 ```
 
@@ -66,10 +67,12 @@ COMMIT:   commit the test and implementation together as one verified behavior s
 > and any REFACTOR work, run the scoped verification and commit the behavior test
 > and implementation together. The shared commit must pass that verification.
 
-Run the RED stage through `truenorth_tdd_cycle`. It reports RED passed only when
-the failing test command exits non-zero. Retain the tool result as local evidence
-before writing the implementation. If the command exits zero, the RED gate is
-violated. Stop and fix the test before GREEN.
+Run the RED stage through `truenorth_tdd_cycle` with `test_file`, plus `test_name`
+when the project's `test` template uses `{name}`. The server runs the template and
+reports RED passed only when the selected test exits nonzero. Retain the tool result
+as local evidence before writing the implementation. If the test exits zero, RED is
+rejected. Stop and fix the test before GREEN. GREEN needs no selector: the server
+reruns the test RED recorded and needs exit 0.
 
 > **tasks ledger**: after each task's `verify:` exits 0, set that task's `status: passing`. The story-level status is `passing` only when every task passes.
 

@@ -12,7 +12,8 @@ Prove the fix works. "I think it works" is not evidence. Run the suite, show the
 output, then harden against recurrence.
 
 > **Atomic green slice policy**: record the failing regression test through
-> `truenorth_tdd_cycle` before implementation, but keep that RED state local. After
+> `truenorth_tdd_cycle` with step `red` and its `test_file` before implementation, but
+> keep that RED state local. After
 > the fix and scoped verification pass, commit the regression test and implementation
 > together as one `fix(<scope>): ...` behavior slice. Never commit or push a
 > deliberately failing tree.
