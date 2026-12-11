@@ -45,7 +45,8 @@ fn main() -> ExitCode {
             profile,
             bundle_dir,
             skill_sets,
-        }) => cli::init(profile, skill_sets, bundle_dir),
+            harnesses,
+        }) => cli::init(profile, skill_sets, harnesses, bundle_dir),
         Ok(cli::Mode::Upgrade {
             check,
             bundle_dir,
@@ -59,6 +60,9 @@ fn main() -> ExitCode {
         Ok(cli::Mode::CheckCommit { message_file }) => cli::check_commit(message_file),
         Ok(cli::Mode::CheckEdit { input }) => cli::check_edit(input),
         Ok(cli::Mode::AdaptersPrint { harness }) => cli::print_adapter(harness),
+        Ok(cli::Mode::AdaptersInstall { check, harnesses }) => {
+            cli::install_adapters(check, harnesses)
+        }
         Err(usage) => {
             eprintln!("truenorth-mcp: {usage}");
             ExitCode::FAILURE

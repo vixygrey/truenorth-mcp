@@ -43,6 +43,7 @@ fn init_requires_a_package_bundle_and_accepts_profile_in_any_option_order() {
             profile: Some("generic".to_string()),
             bundle_dir: PathBuf::from("/tmp/package"),
             skill_sets: Vec::new(),
+            harnesses: Vec::new(),
         }
     );
     assert_eq!(
@@ -56,6 +57,7 @@ fn init_requires_a_package_bundle_and_accepts_profile_in_any_option_order() {
             profile: None,
             bundle_dir: PathBuf::from("/tmp/package"),
             skill_sets: Vec::new(),
+            harnesses: Vec::new(),
         }
     );
 }
@@ -136,6 +138,7 @@ fn skill_set_options_are_repeatable_and_catalog_is_read_only() {
             profile: None,
             bundle_dir: PathBuf::from("/tmp/package"),
             skill_sets: vec!["visual".to_string(), "integrations".to_string()],
+            harnesses: Vec::new(),
         }
     );
     assert_eq!(
@@ -241,5 +244,48 @@ fn adapters_print_names_one_harness() {
     );
     assert!(args(&["adapters", "print", "cursor"]).is_err());
     assert!(args(&["adapters", "print"]).is_err());
-    assert!(args(&["adapters", "install", "pi"]).is_err());
+}
+#[test]
+fn adapters_install_takes_check_and_harnesses() {
+    let args = |list: &[&str]| parse_args(list.iter().map(|arg| (*arg).to_string()));
+    assert_eq!(
+        args(&["adapters", "install", "--check", "pi", "codex"]).expect("install"),
+        Mode::AdaptersInstall {
+            check: true,
+            harnesses: vec![edit_payload::Harness::Pi, edit_payload::Harness::Codex],
+        }
+    );
+    assert_eq!(
+        args(&["adapters", "install", "opencode"]).expect("install"),
+        Mode::AdaptersInstall {
+            check: false,
+            harnesses: vec![edit_payload::Harness::OpenCode],
+        }
+    );
+    assert!(args(&["adapters", "install"]).is_err());
+    assert!(args(&["adapters", "install", "--check"]).is_err());
+    assert!(args(&["adapters", "install", "cursor"]).is_err());
+}
+#[test]
+fn init_accepts_repeated_harnesses() {
+    let args = |list: &[&str]| parse_args(list.iter().map(|arg| (*arg).to_string()));
+    assert_eq!(
+        args(&[
+            "init",
+            "--bundle-dir",
+            "/tmp/p",
+            "--harness",
+            "claude-code",
+            "--harness",
+            "pi"
+        ])
+        .expect("init"),
+        Mode::Init {
+            profile: None,
+            bundle_dir: PathBuf::from("/tmp/p"),
+            skill_sets: Vec::new(),
+            harnesses: vec![edit_payload::Harness::ClaudeCode, edit_payload::Harness::Pi],
+        }
+    );
+    assert!(args(&["init", "--bundle-dir", "/tmp/p", "--harness", "cursor"]).is_err());
 }

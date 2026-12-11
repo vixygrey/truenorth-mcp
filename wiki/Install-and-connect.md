@@ -360,9 +360,26 @@ written to pass a test the server saw fail. Test, build, and other files, and pa
 the repository, are always allowed. File classes are the same as for
 [the commit evidence check](#the-commit-evidence-check).
 
-The adapters are opt-in. Print one, then save it at its target path in the repository
-root. `adapters print` writes the file to stdout and its target path to stderr, and it never
-writes to the repository:
+The adapters are opt-in. Install them from the repository root, naming each harness you
+use. `--check` reports the plan without writing:
+
+```bash
+truenorth-mcp adapters install --check claude-code pi
+truenorth-mcp adapters install claude-code pi
+```
+
+For a fresh project, pass `--harness <name>` to `init` once per harness. The install
+creates each absent target. An existing `.claude/settings.json` or `.codex/hooks.json`
+gains the TrueNorth `hooks.PreToolUse` entry and keeps everything else, reformatted as
+two-space JSON. Running the install again leaves a current adapter unchanged. A target the install cannot
+create or merge is a conflict, and then nothing is installed. Examples are an adapter file
+with other content, or a settings file that is not valid JSON. The install never manages
+these files afterward, so upgrading `truenorth-mcp` does not update an installed adapter.
+[ADR-0022](https://github.com/vixygrey/truenorth-mcp/blob/main/specs/adr/0022-harness-adapter-install-authority.md)
+records this write authority.
+
+To install by hand, print an adapter. `adapters print` writes the file to stdout and its
+target path to stderr, and it never writes to the repository:
 
 ```bash
 truenorth-mcp adapters print pi > .pi/extensions/truenorth-check-edit.ts
@@ -377,8 +394,9 @@ truenorth-mcp adapters print pi > .pi/extensions/truenorth-check-edit.ts
 | Oh My Pi    | `oh-my-pi`            | `.omp/hooks/pre/truenorth-check-edit.ts`    |
 | OpenCode    | `opencode`            | `.opencode/plugins/truenorth-check-edit.ts` |
 
-When `.claude/settings.json` or `.codex/hooks.json` already exists, add the printed
-`hooks.PreToolUse` entry to its existing list instead of replacing the file. Codex runs
+When you install by hand and `.claude/settings.json` or `.codex/hooks.json` already exists,
+add the printed `hooks.PreToolUse` entry to its existing list instead of replacing the
+file. Codex runs
 project hooks only after you trust them in `/hooks`. Pi loads project extensions only in a
 trusted project.
 

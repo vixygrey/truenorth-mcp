@@ -14,7 +14,8 @@ The runtime can read human narrative under `specs/`, but it does not mutate it.
 ADR-0019 authorizes narrow repository-seed paths for scaffolding, fresh
 initialization, and ownership-planned managed upgrades. The only `specs/` seed is
 an empty `specs/adr/.gitkeep` marker after fresh initialization rejects an
-existing `specs/` target.
+existing `specs/` target. ADR-0022 adds the opt-in harness adapter install, which
+writes only the named harnesses' hook files.
 
 ## The `.agent/` layout
 
