@@ -2,7 +2,7 @@
 
 These documents describe the prepared 1.0.5 contract.
 The user approved the 1.0.4 content and provenance for work item #517.
-[The human review record](../.agent/tasks/compliance-515/517-human-review.json) identifies that historical review scope and its explicit exclusions.
+[The human review record](https://github.com/vixygrey/truenorth-mcp/blob/870dbe3cf54126b64621c9bd8af983566d0c0dce/.agent/tasks/compliance-515/517-human-review.json) identifies that historical review scope and its explicit exclusions.
 
 - [Requirements](./requirements.md) define the current observable contract.
 - [Design](./design.md) describes ownership, execution boundaries, and property identities.
@@ -16,7 +16,7 @@ The following files are authentic Git originals, not reconstructed historical te
 They come from revision `ad34e41974a58952da2ce4a6bf17042fc14b7920`.
 Commit `d6ebac734c3624efec775ce1ba27dc72b6ff2e62` removed their former `.kiro/specs/` paths from tracking.
 Recovery verified every destination against its original Git blob before the write.
-[The provenance record](../.agent/tasks/compliance-515/517-recovery-provenance.json) retains source paths, hashes, and review status.
+[The provenance record](https://github.com/vixygrey/truenorth-mcp/blob/870dbe3cf54126b64621c9bd8af983566d0c0dce/.agent/tasks/compliance-515/517-recovery-provenance.json) retains source paths, hashes, and review status.
 
 | Historical feature | Requirements                                                 | Design                                                 | Tasks                                                 |
 | ------------------ | ------------------------------------------------------------ | ------------------------------------------------------ | ----------------------------------------------------- |
@@ -37,7 +37,7 @@ ADR-0019 narrows ADR-0008's blanket write-confinement clause to match the audite
 The version 2 rules and the current bounded executor replace older enforcement and containment claims.
 The current documents state those differences explicitly.
 
-[The #520 authority record](../.agent/tasks/compliance-515/520-authority-evidence.json) retains the approval and scoped interpretation for ADR-0019.
+[The #520 authority record](https://github.com/vixygrey/truenorth-mcp/blob/870dbe3cf54126b64621c9bd8af983566d0c0dce/.agent/tasks/compliance-515/520-authority-evidence.json) retains the approval and scoped interpretation for ADR-0019.
 It does not certify runtime behavior, release compliance, or a whole-repository invariant.
 The retained 1.0.4 observations remain historical release evidence, not verification of the prepared 1.0.5 contract.
 

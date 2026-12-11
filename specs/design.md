@@ -128,7 +128,7 @@ Current requirements and accepted ADRs determine applicability. Executable evide
 
 [CONVENTIONS.md](../CONVENTIONS.md#document-precedence) defines precedence and the single writing policy.
 [ADR-0019](adr/0019-scoped-repository-seed-write-authority.md) defines the scoped repository-seed authority.
-The [#520 authority record](../.agent/tasks/compliance-515/520-authority-evidence.json) retains its approval and interpretation.
+The [#520 authority record](https://github.com/vixygrey/truenorth-mcp/blob/870dbe3cf54126b64621c9bd8af983566d0c0dce/.agent/tasks/compliance-515/520-authority-evidence.json) retains its approval and interpretation.
 The archive retains exact historical text, including superseded paths and decisions.
 It does not override the current contract, later accepted ADRs, or live execution status.
 The #517 review applies to its recorded 1.0.4 scope and does not certify this prepared 1.0.5 change.

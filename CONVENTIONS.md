@@ -194,7 +194,10 @@ exception. Formatting and automated lint are not content approval.
 
 ## Output files
 
-The repository has two layers. `.agent/` is the machine workspace.
+This section describes what the runtime writes in a project that uses TrueNorth. This
+repository does not run TrueNorth on itself, so it has no `.agent/` workspace (ADR-0023).
+
+The product has two layers. `.agent/` is the machine workspace.
 Its guarded mutation paths stay under `.agent/`.
 Human-authored narrative lives under `specs/` and remains separate from machine state.
 
@@ -241,8 +244,8 @@ The [specification index](specs/README.md) records provenance and review status.
 A draft awaiting human review is not an accepted override.
 Recovered originals under `specs/archive/` are historical evidence, not current
 authority or present verification.
-Live execution status belongs to `.agent/tasks/execution-status.yml`, not a
-narrative or an archived checkbox.
+Live execution status for this repository belongs to GitHub Issues and pull requests,
+not a narrative or an archived checkbox.
 
 Contributor guides and client adapters point here. They do not define competing
 writing rules or another precedence order. Kiro inclusion is an adapter, not a
