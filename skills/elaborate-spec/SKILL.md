@@ -107,6 +107,5 @@ Once the spec is clear, recommend the next step:
 - If domain model needs work → `model-domain`
 - If ready to plan → `plan-release` for the group index, `slice-tasks` for group
   manifests and story boundaries, optional `plan-tests`, then `plan-work` per story
-- If a spike is needed first → `spike-prototype`
-- If architecture decisions are needed → `deepen-architecture` or `grill-me`
+- If architecture decisions are needed → `grill-me`
 - If the plan depends on a specific library or API → `grill-me` in docs mode

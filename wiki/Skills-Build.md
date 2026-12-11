@@ -103,24 +103,6 @@ Block a dangerous git command before an agent runs it, and enforce opt-in policy
   exit 2, or gemini JSON decision). Opt-in flags: `GIT_GUARDRAILS_PROTECT_BRANCH`,
   `GIT_GUARDRAILS_LAND`, `GIT_GUARDRAILS_CONVENTIONAL`.
 
-### hook-commits
-
-Set up pre-commit hooks for Node.js projects with Husky, lint-staged (Prettier), type checking, and tests.
-
-- **What it does**: detects the package manager, installs Husky, lint-staged, and Prettier,
-  writes `.husky/pre-commit`, `.lintstagedrc`, and a Prettier config if missing, then
-  verifies the hook runs.
-- **When to use it**: when the user wants a pre-commit hook, Husky, lint-staged, or
-  commit-time formatting, type checking, or testing in a Node.js / JavaScript / TypeScript project.
-- **Inputs**: the repo and its package manager.
-- **Outputs**: an installed and verified pre-commit hook.
-- **Hard gate**: the pre-commit and commit-msg hooks must run before a commit lands.
-  Skipping a hook is forbidden unless explicitly authorized and documented.
-- **Note**: this is a Node/Husky setup, distinct from `guard-git` (a harness pre-command
-  hook) and the repo's own `.githooks`. Non-Node projects use native `.githooks` or language-native tooling without installing Node dependencies.
-
----
-
 ## Project setup and production readiness
 
 ### senior-developer
@@ -157,90 +139,10 @@ Set up a GitHub Actions CI workflow with local validation.
 - **When to use it**: before the first merge to main on GitHub.
 - **Hard gate**: do not ship without CI on supported forges (GitHub). On an unsupported forge
   (GitLab, Bitbucket, Codeberg, Gitea), it writes nothing and reports honestly rather than claiming a gate it cannot run.
-- **Related**: the CI counterpart of `wire-observability`.
-
-### wire-observability
-
-Add structured JSON logging, observability commands, and setup scripts scaled to system risk.
-
-- **What it does**: assesses current logging, adds structured JSON logs at network
-  boundaries for services/APIs, documents health-check and metrics commands in the agent guide, and writes
-  idempotent setup scripts.
-- **When to use it**: when a project needs production-readiness instrumentation, or as a
-  readiness gate before deploying services.
-- **Hard gate**: observability requirements scale to deployment profile. Network services and APIs
-  require structured JSON logging and health checks; CLI tools and libraries require human-readable streams and proper exit codes. Never log secrets or PII.
-
-### validate-contracts
-
-Assert data-shape consistency across system boundaries.
-
-- **What it does**: validates a contract file in `specs/contracts/` in one of three modes:
-  schema (an API response against a JSON schema), key-set (a missing or unexpected key
-  across two sources), or shape (a column type or format). It names the divergence and exits
-  non-zero on failure.
-- **When to use it**: before a deploy or migration, after an API change, or on translation
-  and config files.
-- **Hard gates**: do not deploy or migrate without running it. A contract file must be
-  version-controlled; flag a contract as stale when schemas or producer interfaces change without a review.
-- **Verify arc**: part of the verify sequence, after `verify-work` and before `smoke-test`.
-
----
 
 ## Deploy and publish
 
-### deploy
-
-Build, verify the artifact, deploy, wait, then smoke the deployment.
-
-- **What it does**: runs a five-stage pipeline (build, verify artifact, deploy, wait/retry,
-  smoke), detecting the build command from the manifest and using explicit `DEPLOY_TARGET` configuration
-  (vercel, netlify, mcp, rsync, custom). It verifies three independent facts before declaring success.
-- **When to use it**: from a CI/CD pipeline or post-merge on `main`, as the deploy half of
-  CI/CD.
-- **Hard gates**: run tests first. Never deploy from a feature branch. Explicit approval is required
-  before production deployment. Never pass tokens on the command line; redact secrets from logs. Chain
-  `deploy` then `smoke-test`.
-
-### smoke-test
-
-Post-deploy health check against a live URL.
-
-- **What it does**: reads `smoke-checks.yaml`, runs each HTTP check (status, an optional
-  body signal, an optional response-time threshold), asserts the results, and captures a
-  report as release evidence.
-- **When to use it**: standalone, or as the final step of `deploy`.
-- **Hard gates**: do not run against a URL that is not deployed yet. A failed smoke check
-  means the deploy is broken; do not mark it successful.
-
-### publish-package
-
-Package-registry publishing for npm, crates.io, PyPI, and Homebrew.
-
-- **What it does**: detects the package type from the manifest, verifies prerequisites, runs
-  the dry-run check, prompts for explicit approval, runs the registry publish command, confirms the version appears, and surfaces actionable error
-  hints. It prefers tag-driven publishing from CI.
-- **When to use it**: to publish a package to a language registry.
-- **Hard gates**: verify prerequisites first. Always run `--dry-run` first, and require explicit human
-  confirmation before the live publish, because registries are append-only. Never expose raw tokens on the CLI.
-
----
-
 ## Specialized builders
-
-### spike-prototype
-
-A throw-away prototype for an unknown problem space. The output is learning, not shipping
-code.
-
-- **What it does**: states the specific question, sets a timebox, writes the simplest code
-  that answers it (ignoring error handling, tests, and quality), writes a spike note with
-  the findings and implications, then deletes the spike code.
-- **When to use it**: when the technology or approach is unexplored, an estimate is
-  impossible without experimentation, or the user says "spike" or "proof of concept".
-- **Hard gate**: spikes are time-boxed experiments, not shipping code. Do not merge a spike
-  without a plan to replace it.
-- **Handoff**: the spike note feeds `plan-work`.
 
 ### quick-fix
 

@@ -20,31 +20,20 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
         "survey-context" | "research-first" | "using-truenorth" | "map-codebase"
         | "elaborate-spec" => "Discover",
 
-        "model-domain"
-        | "define-language"
-        | "grill-me"
-        | "deepen-architecture"
-        | "design-interface" => "Design",
+        "model-domain" | "define-language" | "grill-me" => "Design",
 
-        "scope-work" | "slice-tasks" | "plan-work" | "plan-release" | "plan-refactor"
-        | "assess-impact" | "change-request" | "seed-conventions" | "plan-tests" => "Plan",
+        "scope-work" | "slice-tasks" | "plan-work" | "plan-release" | "assess-impact"
+        | "change-request" | "seed-conventions" | "plan-tests" => "Plan",
 
         "develop-tdd"
         | "kickoff-branch"
         | "execute-group"
-        | "spike-prototype"
         | "craft-skill"
         | "quick-fix"
         | "setup-environment"
-        | "wire-observability"
         | "wire-ci"
-        | "publish-package"
         | "orchestrate-project"
-        | "guard-git"
-        | "hook-commits"
-        | "deploy"
-        | "smoke-test"
-        | "validate-contracts" => "Build",
+        | "guard-git" => "Build",
 
         "verify-work" | "validate-fix" | "audit-code" | "enforce-first" | "run-evals"
         | "investigate-bug" | "fix-bug" | "inspect-quality" | "request-review"
@@ -53,8 +42,7 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
         "release-branch" | "commit-message" => "Release",
 
         "session-state" | "compose-workflow" | "delegate-task" | "dispatch-agents"
-        | "evolve-skill" | "migrate-spec" | "organize-workspace" | "reset-baseline"
-        | "stocktake-skills" | "write-document" => "Sustain",
+        | "evolve-skill" | "migrate-spec" | "reset-baseline" | "stocktake-skills" => "Sustain",
 
         _ => return None,
     };

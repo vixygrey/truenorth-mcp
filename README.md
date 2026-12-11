@@ -108,15 +108,9 @@ npx -y truenorth-mcp init --profile generic
 New workspaces install the `core` set by default, including the explicitly
 retrievable `senior-developer` skill. The same canonical baseline is also delivered
 automatically in MCP initialization instructions unless the repository opts out.
-Inspect the catalog or add optional sets:
-
-```bash
-npx -y truenorth-mcp skills list
-npx -y truenorth-mcp init --profile generic --skill-set integrations
-```
-
-The `integrations` set needs configured external MCP or issue tracker services. The `maintainer` set is for work on the
-TrueNorth repository and needs its versioned wiki sources. `core` is always selected.
+`core` is always selected. The only other set, `maintainer`, is for work on the TrueNorth
+repository and needs its versioned wiki sources. Inspect the catalog with
+`npx -y truenorth-mcp skills list`.
 
 `init` refuses to overwrite `.agent/`, `specs/`, `skills/`, or its workflow files.
 It creates the exclusive empty `specs/adr/.gitkeep` seed only when `specs/` is absent.
@@ -127,13 +121,6 @@ Upgrade an initialized workspace with the same npm package:
 ```bash
 npx -y truenorth-mcp upgrade --check
 npx -y truenorth-mcp upgrade
-```
-
-Change the selection through the same transactional upgrade path:
-
-```bash
-npx -y truenorth-mcp upgrade --add-skill-set integrations
-npx -y truenorth-mcp upgrade --remove-skill-set integrations
 ```
 
 The check command prints a deterministic JSON plan and does not write. Apply acquires the writer

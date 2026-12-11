@@ -63,7 +63,7 @@ confirms the resulting decision. Corrections can include:
 - Rate-limit, timeout, retry, or documented error handling
 - An alternative approach supported by the official API
 
-Route a fact that official sources cannot settle to `spike-prototype`.
+Record a fact that official sources cannot settle as an open question.
 
 ## Step 6: Report and confirm
 

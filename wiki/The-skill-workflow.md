@@ -14,20 +14,18 @@ phase hands off to the next.
 ```text
 BOOTSTRAP   using-truenorth (first time only)
 DISCOVER    survey-context, research-first, elaborate-spec, map-codebase
-DESIGN      model-domain, define-language, grill-me (context-only or docs mode),
-            deepen-architecture, design-interface
-PLAN        scope-work, slice-tasks, plan-work, plan-tests, plan-release, plan-refactor,
+DESIGN      model-domain, define-language, grill-me (context-only or docs mode)
+PLAN        scope-work, slice-tasks, plan-work, plan-tests, plan-release,
             assess-impact, change-request, seed-conventions
-INITIATE    kickoff-branch, guard-git, hook-commits, setup-environment
-SPIKE?      spike-prototype (feeds back to plan-work)
+INITIATE    kickoff-branch, guard-git, setup-environment
 EXECUTE     execute-group, develop-tdd + enforce-first, delegate-task, dispatch-agents
-VERIFY      verify-work, run-evals, validate-contracts, smoke-test
+VERIFY      verify-work, run-evals
 BUG?        investigate-bug, fix-bug, validate-fix
 REVIEW      audit-code, request-review, respond-review, security-review,
             trace-requirement (report and gate modes)
-INTEGRATE   commit-message, release-branch, deploy, publish-package
-SUSTAIN     session-state, organize-workspace, stocktake-skills (ongoing)
-UTILITY     craft-skill, write-document (any phase)
+INTEGRATE   commit-message, release-branch
+SUSTAIN     session-state, stocktake-skills (ongoing)
+UTILITY     craft-skill (any phase)
 ```
 
 ## The core loop
@@ -37,7 +35,7 @@ flowchart TD
     Start([new session]) --> UT[using-truenorth]
     UT --> SC[survey-context]
     SC --> Discover[Discover: research-first, elaborate-spec]
-    Discover --> Design[Design: model-domain, grill-me, deepen-architecture]
+    Discover --> Design[Design: model-domain, grill-me]
     Design --> Plan[Plan: scope-work, slice-tasks, plan-work]
     Plan --> Kickoff[kickoff-branch]
     Kickoff --> TDD[develop-tdd]
@@ -114,7 +112,6 @@ chains skills into a named recipe. The Standard Recipe Library maps a command to
 | `/tdd`         | develop-tdd, enforce-first                       |
 | `/build-fix`   | investigate-bug, develop-tdd, validate-fix       |
 | `/code-review` | audit-code, request-review, respond-review       |
-| `/e2e`         | smoke-test, verify-work                          |
 | `/ship`        | audit-code, commit-message, release-branch       |
 
 ## security-review touches many phases

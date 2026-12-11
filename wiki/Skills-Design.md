@@ -12,7 +12,6 @@ Three of these skills are easy to confuse, so the distinction is stated up front
 - `define-language` produces a canonical glossary of terms.
 - `model-domain` stress-tests a plan through a domain-model interview and captures
   invariants.
-- `deepen-architecture` finds module-level refactoring opportunities in the code.
 
 ---
 
@@ -81,39 +80,3 @@ questioning until every decision is resolved. It owns two explicit modes.
 - **Hard gates**: do not accept a design until every hard decision is stress-tested.
   Docs mode rejects uncited or unquoted external claims. Do not enact the plan until the
   user explicitly confirms shared understanding.
-
-## deepen-architecture
-
-Surface architectural friction and propose deepening opportunities: refactors that turn a
-shallow module into a deep one. It is informed by "A Philosophy of Software Design".
-
-- **What it does**: reads the tech-architecture notes and ADRs, ranks candidate modules by
-  churn, walks the codebase for friction, scores each candidate for module depth (1 to 5),
-  presents numbered deepening opportunities, then drops into a grilling loop on the chosen
-  candidate. It keeps the import-boundary allowlist current.
-- **When to use it**: to improve architecture, find refactoring opportunities, consolidate
-  tightly-coupled modules, or make a codebase more testable.
-- **Inputs**: the tech-architecture notes, the ADRs, and the codebase.
-- **Outputs**: scored deepening candidates and a chosen deepening plan.
-- **Hard gate**: a deep module must solve a forcing function, not just be a nice
-  abstraction. When you cannot articulate why the abstraction exists, it is premature.
-- **Key tools**: the deletion test (delete the module; if complexity reappears across
-  callers, it earns its keep) and the two-adapters rule (one adapter is hypothetical, two
-  is a real seam).
-
-## design-interface
-
-Generate multiple radically different interface designs for a module, then compare the
-trade-offs. Based on "Design It Twice".
-
-- **What it does**: gathers requirements, spawns three or more parallel sub-agents each
-  under a different constraint (minimize methods, maximize flexibility, optimize the common
-  case, borrow a paradigm), presents each design with its signature, usage, and hidden
-  complexity, then compares them on simplicity, generality, efficiency, and depth, and
-  synthesizes.
-- **When to use it**: to design an API, explore interface options, or compare module
-  shapes.
-- **Inputs**: the module requirements and its callers.
-- **Outputs**: several contrasting interface designs and a synthesized recommendation.
-- **Hard gate**: multiple options must be explored. Do not settle on the first idea, and
-  do not implement here. This is purely interface shape.

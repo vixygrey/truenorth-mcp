@@ -101,5 +101,4 @@ Refine a rough idea into a clear specification through dialogue. No code is writ
   When the request admits two or more valid interpretations, list them and ask the user to
   choose rather than guess.
 - **Handoff**: to `model-domain` when the domain needs work, `plan-release` then
-  `plan-work` when ready to plan, `spike-prototype` when a spike is needed first, or
-  `deepen-architecture` / `grill-me` for architecture decisions.
+  `plan-work` when ready to plan, or `grill-me` for architecture decisions.

@@ -49,7 +49,7 @@ changelog, or migration guide.
 
 For each assumption, record the plan claim, source URL, quoted detail, and a verdict:
 confirmed, corrected, or unresolved. Correct the plan when official documentation
-contradicts it. Route unresolved empirical uncertainty to `spike-prototype`; do not ask
+contradicts it. Record unresolved empirical uncertainty as an open question; do not ask
 the user to decide a fact.
 
 See [REFERENCE.md](REFERENCE.md) for the full docs-mode process and result format.
