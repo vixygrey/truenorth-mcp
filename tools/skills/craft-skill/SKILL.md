@@ -43,17 +43,17 @@ the `description`.
 
 ## Body discipline
 
-The instructional prose in a skill body MUST follow the house writing rules: short
-imperative sentences, active voice, approved modals (`can`, `will`, `must`), and no
-vendor model names.
+Write the body in the agent register of the house writing policy
+([CONVENTIONS.md](../../../CONVENTIONS.md#agent-register)): the least text that changes the
+agent's behavior, imperative steps with the condition first, and no vendor model names.
 
-| Rule            | Limit                                                          |
-| --------------- | -------------------------------------------------------------- |
-| Sentence length | 20 words or fewer per instruction sentence                     |
-| Voice           | Imperative, active                                             |
-| Directive terms | MUST, MUST NOT, NEVER, ALWAYS, DO, DO NOT                      |
-| Banned modals   | should, might, could, may, consider, try, generally, typically |
-| Scope           | The SKILL.md body only, not the `description`                  |
+| Rule        | Requirement                                                                  |
+| ----------- | ---------------------------------------------------------------------------- |
+| Opening     | One sentence that says when to use the skill                                 |
+| Steps       | Imperative, condition before action, gating tool call named                  |
+| `HARD GATE` | Only for a condition a tool, hook, or CI check enforces, with that mechanism |
+| Leave out   | Warmth, unneeded rationale, ticket IDs, time estimates, sequence labels      |
+| Length      | A rewrite or merge never grows the text                                      |
 
 ## Process
 

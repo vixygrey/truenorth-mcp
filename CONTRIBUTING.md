@@ -84,7 +84,8 @@ core skill (ADR-0023). The scripted-skill verifier and the skill lints cover
 ## Writing
 
 The single house writing policy is [Writing in CONVENTIONS.md](CONVENTIONS.md#writing).
-It defines strict and loose prose, terminology, safety text, and Markdown tables.
+It defines the agent, reader, and strict registers, terminology, safety text, and
+Markdown tables.
 Apply its [document precedence](CONVENTIONS.md#document-precedence).
 This guide does not define another policy.
 
