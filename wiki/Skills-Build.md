@@ -85,7 +85,7 @@ Block a dangerous git command before an agent runs it, and enforce opt-in policy
 
 The default engineering judgment and working baseline for repository work.
 
-- **What it does**: supplies the canonical principles, safeguards, and working process.
+- **What it does**: supplies the engineering rules for all work, the rules for new logic and bug fixes, and how to verify and report.
   MCP initialization delivers the complete baseline automatically unless the user opts out.
 - **When to use it**: throughout repository work, or explicitly through `get_skill` when
   automatic delivery is disabled.
