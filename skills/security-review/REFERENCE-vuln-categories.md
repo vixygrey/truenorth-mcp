@@ -4,14 +4,29 @@ Each category: vulnerable pattern → safe pattern → code example.
 
 ## SQL Injection
 
-| Aspect                   | Detail                                                                                                                     |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| **Vulnerable**           | String interpolation in SQL queries: `f"SELECT * FROM users WHERE id = {uid}"`                                             |
-| **CWE**                  | CWE-89 (SQL Injection)                                                                                                     |
-| **Fixtures**             | `fixtures/CWE-89-sqli-positive.py` (flag) · `fixtures/CWE-89-sqli-negative.py` (pass)                                      |
-| **Safe**                 | Parameterized queries / ORM: `cursor.execute("SELECT * FROM users WHERE id = %s", (uid,))`                                 |
-| **Look for**             | f-strings, `+` concatenation, `format()` in query builders; raw SQL in ORM `.raw()` / `.execute()`                         |
-| **False-positive guard** | Not a FP if the input is user-controlled (HTTP param, file, env var, CLI arg). Env vars are trusted (see exclusion rules). |
+| Aspect                   | Detail                                                                                                                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Vulnerable**           | String interpolation in SQL queries: `f"SELECT * FROM users WHERE id = {uid}"`                                                                                                |
+| **CWE**                  | CWE-89 (SQL Injection)                                                                                                                                                        |
+| **Fixtures**             | `fixtures/CWE-89-sqli-positive.py` (flag) · `fixtures/CWE-89-sqli-negative.py` (pass)                                                                                         |
+| **Safe**                 | Parameterized queries / ORM: `cursor.execute("SELECT * FROM users WHERE id = %s", (uid,))`                                                                                    |
+| **Look for**             | f-strings, `+` concatenation, `format()` in query builders; raw SQL in ORM `.raw()` / `.execute()`                                                                            |
+| **False-positive guard** | A finding when the input is attacker-controlled, such as an HTTP parameter or an uploaded file. Environment variables and CLI flags are trusted (false-positive precedent 3). |
+
+### Verdict by SQL source
+
+| SQL source                                          | Verdict                         |
+| --------------------------------------------------- | ------------------------------- |
+| Hardcoded or compile-time constant string           | Safe: proven authorship         |
+| Developer-written query with bound parameters only  | Safe                            |
+| Concatenation or template with attacker input       | Unsafe: report as SQL injection |
+| ORM query builder with attacker input in WHERE/JOIN | Unsafe unless parameterized     |
+| Stored procedure call with arguments from constants | Safe                            |
+| Stored procedure that builds dynamic SQL from input | Unsafe                          |
+
+If you can't prove the developer wrote the whole query string, treat it as vulnerable.
+Hardcoded SQL in migrations, seeds, and admin scripts is safe. SQL that HTTP or other
+attacker-controlled input can reach is not.
 
 ## Cross-Site Scripting (XSS)
 
@@ -105,3 +120,20 @@ Each category: vulnerable pattern → safe pattern → code example.
 | **Vulnerable** | User input in MongoDB queries: `db.users.find({username: user_input})` where input is `{"$gt": ""}` |
 | **Safe**       | Schema validation; type checking on query params; ORM sanitization                                  |
 | **Look for**   | MongoDB `$where`, `$gt`, `$regex` from user input; raw mongo queries without type coercion          |
+
+## Fail-open verify directive
+
+| Aspect         | Detail                                                                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Vulnerable** | A verify command that exits 0 when its check fails: `grep -q x file \|\| echo "FAIL"`                          |
+| **CWE**        | CWE-754 (Improper Check for Unusual or Exceptional Conditions)                                                 |
+| **Fixtures**   | `fixtures/CWE-fail-open-verify-positive.sh` (flag) · `fixtures/CWE-fail-open-verify-negative.sh` (pass)        |
+| **Safe**       | `set -euo pipefail`, or a check whose own exit code is the command's result                                    |
+| **Look for**   | `\|\| echo`, `\|\| true`, `; exit 0`, and a missing `pipefail` in `verify:` lines, gate commands, and CI steps |
+
+## Add a detection rule
+
+A new rule maps to a [CWE](https://cwe.mitre.org/) ID in its category above and ships two
+fixtures under `fixtures/`: a positive one with the vulnerable pattern, which the rule
+must flag, and a structurally similar negative one, which it must not. Run both through
+the guidance before merging the rule.

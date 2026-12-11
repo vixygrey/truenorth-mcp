@@ -6,98 +6,55 @@ kind: prose
 
 # Security Review
 
-> **HARD GATE**: requires git context (a branch with a merge-base or a diff). Writes only the security review report. Proven false positives may be excluded; an uncertain path with potentially HIGH or CRITICAL impact MUST be reported under `Needs investigation`.
+Use this skill to scan a change for vulnerabilities and write an evidence-backed report.
+It needs git context: a branch with a merge-base, or a diff. It writes only the report.
 
-## Parallel mode
+When it runs alongside `review-change`, give each scan its own detached git worktree so
+they don't race on the same index.
 
-When running alongside `review-change`, use isolated git worktrees so the scans do
-not race on the same index. Each check gets a detached worktree, and the reports
-still write only to the security review report.
+## Scan
 
-## Five-phase scan
+1. **Scope:** get the diff from `get_git_context` and record the commit range. Find the
+   languages and frameworks from the dependency files.
+2. **Context:** find the project's existing security patterns, sanitization, trust
+   boundaries, and auth model.
+3. **Assess:** trace attacker-controlled input to each sink. Check auth boundaries,
+   crypto, deserialization, and path operations. The categories are SQL injection, XSS,
+   SSRF, command injection, auth bypass, unsafe deserialization, path traversal, IDOR,
+   weak crypto, secrets exposure, template injection, NoSQL injection, and fail-open
+   verify commands. See
+   [REFERENCE-vuln-categories.md](REFERENCE-vuln-categories.md) for each pattern.
+4. **Classify:** score each candidate with
+   [REFERENCE-confidence-rubric.md](REFERENCE-confidence-rubric.md). Exclude a candidate
+   only when a hard rule in [REFERENCE-false-positives.md](REFERENCE-false-positives.md)
+   proves it safe. A path that could be `HIGH` or `CRITICAL` and isn't proven either way
+   goes under `Needs investigation`, never into silence.
+5. **Report:** write the three sections below.
 
-| #   | Phase                        | What                                                                                                                                           |
-| --- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Scope resolution**         | Detect the diff through the git-context tool. Resolve languages and frameworks from dependency files.                                          |
-| 2   | **Context research**         | Identify existing security patterns, sanitization, trust boundaries, and the auth model.                                                       |
-| 3   | **Vulnerability assessment** | Trace user input to sinks. Check auth boundaries, crypto, deserialization, and path operations.                                                |
-| 4   | **Evidence classification**  | Apply proven exclusions. Classify supported vulnerabilities as confirmed and uncertain potentially high-impact paths as needing investigation. |
-| 5   | **Report generation**        | Report confirmed findings, needs-investigation items, and exclusions separately.                                                               |
+For SQL, treat a query as vulnerable unless you can prove the developer wrote all of it,
+with no attacker-reachable interpolation. The SQL section of the categories reference has
+the verdict for each kind of query source.
 
-## Categories
+## Report
 
-Covered: SQLi, XSS, SSRF, command injection, auth bypass, unsafe deserialization, path traversal, IDOR, crypto flaws, secrets exposure, template injection, NoSQLi
+Start with the commit range the report covers, so later gates can tell whether it matches
+the current diff.
 
-## CWE mapping mandate (e45s26)
+1. **Confirmed findings:** `File:Line - Severity - Category - Confidence`, then the exploit
+   scenario, the evidence, and the fix.
+2. **Needs investigation:** file and line, potential impact, category, and confidence,
+   then the suspected path, what's uncertain, and the evidence that would confirm or
+   exclude it.
+3. **Excluded:** each candidate and the hard rule that proves it isn't a finding.
 
-Every **new detection rule** added to this skill MUST:
+Severity is the impact if the path is real. Confidence is how strong the evidence is.
+Don't lower severity because confidence is low.
 
-1. Map to a [CWE](https://cwe.mitre.org/) ID in `REFERENCE-vuln-categories.md` (e.g. SQLi → CWE-89, XSS → CWE-79).
-2. Ship **two fixture pairs** under `skills/security-review/fixtures/`:
-   - **Positive** — minimal code the rule MUST flag (vulnerable pattern present).
-   - **Negative** — structurally similar code the rule MUST NOT flag (safe pattern / false-positive guard).
-
-| Rule                          | CWE     | Positive fixture                            | Negative fixture                            |
-| ----------------------------- | ------- | ------------------------------------------- | ------------------------------------------- |
-| SQL injection                 | CWE-89  | `fixtures/CWE-89-sqli-positive.py`          | `fixtures/CWE-89-sqli-negative.py`          |
-| XSS (DOM)                     | CWE-79  | `fixtures/CWE-79-xss-positive.js`           | `fixtures/CWE-79-xss-negative.js`           |
-| Missing tenant scoping (IDOR) | CWE-639 | `fixtures/CWE-639-idor-positive.go`         | `fixtures/CWE-639-idor-negative.go`         |
-| Fail-open verify directive    | CWE-754 | `fixtures/CWE-fail-open-verify-positive.sh` | `fixtures/CWE-fail-open-verify-negative.sh` |
-
-Before merging a new category, run both fixtures through the detection guidance and confirm positive flags / negative passes.
-
-## SQL-safety doctrine (e45s41 — proven authorship)
-
-Formal rule for SQL injection classification:
-
-| SQL source                                                  | Attacker-reachable input?            | Verdict                         |
-| ----------------------------------------------------------- | ------------------------------------ | ------------------------------- |
-| Hardcoded / compile-time constant string                    | N/A                                  | **Safe** — proven authorship    |
-| Developer-authored query with bound parameters only         | No dynamic fragments from user input | **Safe**                        |
-| String concatenation / template with user-controlled values | Yes                                  | **Unsafe** — report as SQLi     |
-| ORM query builder with user input in WHERE/JOIN             | Yes                                  | **Unsafe** unless parameterized |
-| Stored procedure call with bound args                       | Args from trusted constants only     | **Safe**                        |
-| Stored procedure with dynamic SQL inside                    | User input reaches EXEC              | **Unsafe**                      |
-
-**Provenance test:** If the agent cannot prove the query string was authored entirely by the developer (no attacker-reachable interpolation), treat as vulnerable. Hardcoded SQL in migrations, seeds, and admin scripts is safe; anything reachable from HTTP/CLI/user input is not.
-
-## Integration points
-
-| Skill              | Touchpoint                                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `orchestrate-work` | Threat-model the selected scope → the security review report                                                        |
-| `plan-work`        | `security:` field (none/low/medium/high) on tasks; feed risk into the selected prioritization policy when supported |
-| `review-change`    | Checklist: "diff scanned — no unaddressed HIGH findings"                                                            |
-| `review-change`    | Inject threat model categories + false-positive rules into reviewer prompt                                          |
-| `fix-bug`          | Security-impact assessment in RCA (NONE→CRITICAL)                                                                   |
-| `verify-work`      | Recurrence hardening check for security bugs                                                                        |
-| `verify-work`      | Phase 5 — blocks on unresolved confirmed HIGH/CRITICAL findings or undispositioned high-impact investigation items  |
-| `release-branch`   | Hard gate — applies the same unresolved-finding rule                                                                |
-
-## Report format
-
-Use three explicit sections:
-
-1. **Confirmed findings**: `File:Line — Severity — Category — Confidence`,
-   followed by the exploit scenario, evidence, and recommended fix.
-2. **Needs investigation**: file and line, potential impact, category, and
-   confidence, followed by the suspected path, uncertainty, and exact evidence
-   needed to confirm or exclude it.
-3. **Excluded**: the candidate and the documented hard exclusion that proves it
-   is not a finding.
-
-Do not lower potential impact merely because confidence is low. Confidence
-describes evidence strength; severity describes impact if the path is real.
-
-## Reference files
-
-- [Vuln categories](REFERENCE-vuln-categories.md) — detection guidance per vuln type
-- [False positives](REFERENCE-false-positives.md) — hard exclusions + precedent
-- [Confidence rubric](REFERENCE-confidence-rubric.md) — scoring methodology (0–10)
+`verify-work` and `release-branch` block on an unresolved confirmed `HIGH` or `CRITICAL`
+finding, or on a `Needs investigation` item at that impact with no disposition.
 
 ## Verify
 
-Confirm the security review report exists, every potentially HIGH or CRITICAL
-path appears under `Confirmed findings`, `Needs investigation`, or `Excluded`,
-each exclusion cites a hard rule, each detection rule has its positive and
-negative fixture pair, and the git context resolves.
+The report exists and names its commit range. Every potential `HIGH` or `CRITICAL` path is
+under exactly one section, and each exclusion cites a hard rule. A new detection rule maps
+to a CWE and has a positive and a negative fixture, as the categories reference describes.

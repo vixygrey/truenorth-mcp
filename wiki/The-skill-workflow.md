@@ -107,10 +107,10 @@ subagents. Its reference lists the common skill chains:
 
 ## security-review touches many phases
 
-`security-review` is a cross-phase skill. It integrates at nine touchpoints: `orchestrate-work`
-threat modeling, `plan-work` (the `security:` field), conditional release prioritization,
-`review-change`, `fix-bug`, `verify-work` phase 5,
-and `release-branch` (the merge gate).
+`security-review` is a cross-phase skill. `orchestrate-work` runs it to threat-model a
+scope, `review-change` runs it when a change touches user data, authentication, or an
+external API, and `fix-bug` rates each bug's security impact. `plan-work` tasks carry a
+`security:` level. Its report gates `verify-work` and `release-branch`.
 
 ## A note on phase names
 
