@@ -70,7 +70,7 @@ rehearsal and cross-platform publication remain CI release responsibilities.
 
 - Every new function gets a test. Every bug fix gets a regression test.
 - A property or golden test is required for anything covered by the
-  [current design's correctness properties](specs/design.md#correctness-properties)
+  [current design's correctness properties](ARCHITECTURE.md#correctness-properties)
   (P1 to P21).
 
 ## Writing
