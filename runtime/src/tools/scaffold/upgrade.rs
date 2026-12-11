@@ -128,7 +128,7 @@ pub fn desired_files(
             DesiredFile {
                 path,
                 bytes: source.body.into_bytes(),
-                mode: "0644".to_string(),
+                mode: source.mode.to_string(),
             },
         )
     }));
@@ -200,6 +200,9 @@ fn adopt_legacy(
         }
     }
     for source in scaffold_sources(profile) {
+        // Releases before the #679 fix emitted every generated file as 0644, hooks
+        // included. Adoption records what those releases wrote, so the plan then updates
+        // an adopted hook to the 0755 that `desired_files` requests.
         let record = ManagedFile {
             source_sha256: sha256(source.body.as_bytes()),
             mode: "0644".to_string(),

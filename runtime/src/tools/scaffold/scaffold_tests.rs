@@ -326,3 +326,43 @@ fn template_fallback_and_sprint_vocabulary_are_rendered_deterministically() {
     };
     assert!(conventions_md(sprint_profile).contains("is `sprint`"));
 }
+
+#[test]
+fn scaffold_sources_mark_only_the_git_hooks_executable() {
+    // Issue #679: Git ignores a hook without the executable bit.
+    for profile in profile::ALL_PROFILES {
+        for source in scaffold_sources(profile) {
+            let expected = if source.path.starts_with(".githooks/") {
+                "0755"
+            } else {
+                "0644"
+            };
+            assert_eq!(
+                source.mode, expected,
+                "{} for profile {}",
+                source.path, profile.name
+            );
+        }
+    }
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn scaffold_tool_emits_executable_git_hooks() {
+    use std::os::unix::fs::PermissionsExt;
+    let repo = TempDir::new().expect("temp repo");
+    scaffold(&server(&repo), None).await.expect("scaffold");
+    for hook in [".githooks/commit-msg", ".githooks/post-merge"] {
+        let mode = fs::metadata(repo.path().join(hook))
+            .expect("hook metadata")
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o777, 0o755, "{hook} must be executable");
+    }
+    let agents = fs::metadata(repo.path().join("AGENTS.md")).expect("agents metadata");
+    assert_eq!(
+        agents.permissions().mode() & 0o111,
+        0,
+        "AGENTS.md stays non-executable"
+    );
+}
