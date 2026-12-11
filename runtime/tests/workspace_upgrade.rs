@@ -333,10 +333,8 @@ fn checked_in_historical_manifest_migrates_an_exact_legacy_workspace() {
 
 #[test]
 fn previous_bundle_version_upgrades_without_rewriting_skills() {
-    let package = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("repository root")
-        .join("npm");
+    let package_root = tempdir().expect("package");
+    let package = source_package(package_root.path());
     let repo = tempdir().expect("repo");
     let package_path = package.to_str().expect("package path");
     assert_success(run(
