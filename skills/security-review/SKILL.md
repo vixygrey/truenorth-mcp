@@ -10,7 +10,7 @@ kind: prose
 
 ## Parallel mode
 
-When running alongside `audit-code`, use isolated git worktrees so the scans do
+When running alongside `review`, use isolated git worktrees so the scans do
 not race on the same index. Each check gets a detached worktree, and the reports
 still write only to the security review report.
 
@@ -67,8 +67,8 @@ Formal rule for SQL injection classification:
 | ---------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `execute-group`  | Threat-model the selected scope → the security review report                                                        |
 | `plan-work`      | `security:` field (none/low/medium/high) on tasks; feed risk into the selected prioritization policy when supported |
-| `audit-code`     | Checklist: "diff scanned — no unaddressed HIGH findings"                                                            |
-| `request-review` | Inject threat model categories + false-positive rules into reviewer prompt                                          |
+| `review`         | Checklist: "diff scanned — no unaddressed HIGH findings"                                                            |
+| `review`         | Inject threat model categories + false-positive rules into reviewer prompt                                          |
 | `fix-bug`        | Security-impact assessment in RCA (NONE→CRITICAL)                                                                   |
 | `verify-work`    | Recurrence hardening check for security bugs                                                                        |
 | `verify-work`    | Phase 5 — blocks on unresolved confirmed HIGH/CRITICAL findings or undispositioned high-impact investigation items  |

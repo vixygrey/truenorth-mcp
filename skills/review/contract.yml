@@ -1,0 +1,28 @@
+schema_version: 1
+name: review
+description: Self-audit a verified change, send it to risk-scaled independent reviewers, and resolve every finding.
+scale: workflow
+side_effects: true
+risks: false
+effect_categories:
+  [
+    filesystem_read,
+    filesystem_write,
+    git_read,
+    git_write,
+    process_execution,
+    external_service_write,
+  ]
+risk_categories: []
+preconditions: [verification_evidence_available, project_conventions_available]
+handoffs:
+  - skill: security-review
+    when: security-sensitive-change
+    required: false
+  - skill: fix-bug
+    when: unrelated-gate-failure
+    required: false
+  - skill: release-branch
+    when: blockers-resolved
+    required: false
+outputs: [code_audit_report, review_reports, review_dispositions, review_verdict]

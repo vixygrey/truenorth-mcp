@@ -52,7 +52,6 @@
     }
   },
   "skills": {
-    "audit-code": "core",
     "compose-workflow": "core",
     "delegate-task": "core",
     "develop-tdd": "core",
@@ -68,8 +67,7 @@
     "orchestrate-project": "core",
     "plan-work": "core",
     "release-branch": "core",
-    "request-review": "core",
-    "respond-review": "core",
+    "review": "core",
     "security-review": "core",
     "seed-conventions": "core",
     "senior-developer": "core",

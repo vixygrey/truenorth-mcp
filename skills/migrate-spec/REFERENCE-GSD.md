@@ -108,7 +108,7 @@ updating, STRIDE, cost of delay).
 Transform:
 
 - Copy each lens as a section in `.agent/spec/methodology.md`.
-- Note: "These lenses inform `plan-work` and `audit-code` sessions."
+- Note: "These lenses inform `plan-work` and `review` sessions."
 
 ---
 

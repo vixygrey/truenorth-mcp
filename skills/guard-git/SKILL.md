@@ -44,7 +44,7 @@ Any command the three checks do not block is allowed.
 
 The pre-command hook sees the command string only, not the staged diff, so secret
 scanning lives in a separate `pre-commit` hook, `scripts/pre-commit-secret-scan.sh`. It
-scans `git diff --cached` for a common secret and blocks the commit. The `audit-code`
+scans `git diff --cached` for a common secret and blocks the commit. The `review`
 skill owns deeper supply-chain review. See [REFERENCE.md](REFERENCE.md) for install and
 verify steps.
 
