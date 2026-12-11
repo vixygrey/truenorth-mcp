@@ -4,48 +4,44 @@ Informational, non-gating measurements for TrueNorth-MCP. Fresh-process startup 
 
 ## Environment
 
-- Commit: `b1ce728dd6090a35efa61733402b92e3b0aef54e`
-- Runtime: `1.0.1`
+- Commit: `9cc740863bf4e3f99b431262a5c486de59489327`
+- Runtime: `2.0.1`
 - Platform: `darwin arm64 25.6.0`
 - CPU: Apple M4
 - Logical CPUs: 10
 - Memory: 25769803776 bytes
-- Node: `v24.18.1`
-- Rust: `rustc 1.97.1 (8bab26f4f 2026-07-14)`
+- Node: `v26.15.0`
+- Rust: `rustc 1.88.0 (6b00bc388 2025-06-23)`
 - Build profile: release
 
 ## Timing summary
 
-| Operation                | Median |    Mean |     p95 |     Min |     Max | Unit |
-| ------------------------ | -----: | ------: | ------: | ------: | ------: | ---- |
-| Fresh-process initialize | 10.471 |  10.309 |  12.664 |   5.946 |  12.763 | ms   |
-| Idle resident memory     |  10592 | 10599.2 |   10640 |   10528 |   10640 | KiB  |
-| tools/list               |  0.119 |   0.123 |   0.164 |   0.105 |   0.173 | ms   |
-| index_skills             |  0.412 |   0.418 |   0.472 |   0.366 |   0.475 | ms   |
-| get_skill full           |  0.072 |   0.074 |   0.095 |   0.069 |   0.099 | ms   |
-| get_skill reasoning      |  0.079 |   0.079 |   0.094 |   0.073 |   0.099 | ms   |
-| get_skill lean           |  0.117 |    0.12 |   0.137 |   0.111 |   0.163 | ms   |
-| build_skill_graph        |  2.898 |   2.936 |   3.234 |   2.677 |   3.412 | ms   |
-| verify gate round trip   |  2.849 |   2.885 |   3.334 |   2.734 |    3.34 | ms   |
-| Watcher response         | 221.47 | 220.983 | 222.453 | 217.947 | 222.492 | ms   |
+| Operation | Median | Mean | p95 | Min | Max | Unit |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Fresh-process initialize | 14.604 | 15.007 | 18.827 | 9.508 | 19.161 | ms |
+| Idle resident memory | 12992 | 12998.4 | 13056 | 12912 | 13088 | KiB |
+| tools/list | 0.111 | 0.123 | 0.208 | 0.089 | 0.255 | ms |
+| index_skills | 1.643 | 1.699 | 2.108 | 1.458 | 2.264 | ms |
+| get_skill | 0.095 | 0.098 | 0.109 | 0.09 | 0.113 | ms |
+| build_skill_graph | 12.11 | 12.43 | 13.079 | 11.789 | 13.115 | ms |
+| verify gate round trip | 10.296 | 10.308 | 10.721 | 9.832 | 10.85 | ms |
+| Watcher response | 221.342 | 220.75 | 222.284 | 217.891 | 222.489 | ms |
 
-Estimated verify-gate runtime overhead, excluding the calibrated `/bin/sh -c true` command: **0.028 ms**.
+Estimated verify-gate runtime overhead, excluding the calibrated `/bin/sh -c true` command: **8.18 ms**.
 
-## Skill payloads
+## Skill payload
 
 Canonical skill: `using-truenorth`. Token estimates use `ceil(Unicode characters / 4)`.
 
-| Tier      | Content bytes | MCP result bytes | Estimated tokens | Ratio to full |
-| --------- | ------------: | ---------------: | ---------------: | ------------: |
-| full      |          4225 |             4518 |             1057 |             1 |
-| reasoning |          4224 |             4516 |             1056 |             1 |
-| lean      |          3851 |             4140 |              963 |         0.911 |
+| Content bytes | MCP result bytes | Estimated tokens |
+| ---: | ---: | ---: |
+| 3726 | 4000 | 932 |
 
 ## Catalog input
 
-- Skills: 80
-- Skill files: 80
-- Input bytes: 304381
+- Skills: 17
+- Skill files: 17
+- Input bytes: 77187
 
 ## Reproduce
 
