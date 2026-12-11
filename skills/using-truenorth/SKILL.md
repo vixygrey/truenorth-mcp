@@ -74,18 +74,16 @@ See orchestrate-project for the canonical six-phase lifecycle.
 ```text
 BOOTSTRAP   using-truenorth (this skill, first time only)
 DISCOVER    survey-context, research-first, elaborate-spec
-DESIGN      model-domain, define-language, grill-me, deepen-architecture, design-interface
-PLAN        scope-work, slice-tasks, plan-work, plan-refactor
-INITIATE    kickoff-branch, guard-git, hook-commits, seed-conventions
-SPIKE?      spike-prototype (feeds back to plan-work)
+DESIGN      model-domain, define-language, grill-me
+PLAN        scope-work, slice-tasks, plan-work
+INITIATE    kickoff-branch, guard-git, seed-conventions
 EXECUTE     execute-group, develop-tdd + enforce-first, delegate-task, dispatch-agents
 VERIFY      run-evals, verify-work
-HARDEN      wire-observability (any phase)
 BUG?        investigate-bug, validate-fix
 REVIEW      audit-code, request-review, respond-review
 INTEGRATE   commit-message, release-branch
-SUSTAIN     inspect-quality, organize-workspace (ongoing)
-UTILITY     craft-skill, write-document (any phase)
+SUSTAIN     inspect-quality (ongoing)
+UTILITY     craft-skill (any phase)
 ```
 
 ## Where to start

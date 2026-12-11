@@ -17,11 +17,8 @@
         "commit-message",
         "compose-workflow",
         "craft-skill",
-        "deepen-architecture",
         "define-language",
         "delegate-task",
-        "deploy",
-        "design-interface",
         "develop-tdd",
         "diagnose-stall",
         "dispatch-agents",
@@ -32,7 +29,6 @@
         "fix-bug",
         "grill-me",
         "guard-git",
-        "hook-commits",
         "inspect-quality",
         "investigate-bug",
         "kickoff-branch",
@@ -40,12 +36,9 @@
         "migrate-spec",
         "model-domain",
         "orchestrate-project",
-        "organize-workspace",
-        "plan-refactor",
         "plan-release",
         "plan-tests",
         "plan-work",
-        "publish-package",
         "quick-fix",
         "release-branch",
         "request-review",
@@ -60,28 +53,15 @@
         "senior-developer",
         "session-state",
         "setup-environment",
-        "simple-english",
         "slice-tasks",
-        "smoke-test",
-        "spike-prototype",
         "stocktake-skills",
         "survey-context",
         "trace-requirement",
         "using-truenorth",
-        "validate-contracts",
         "validate-fix",
         "verify-work",
-        "wire-ci",
-        "wire-observability",
-        "write-document"
+        "wire-ci"
       ]
-    },
-    {
-      "name": "integrations",
-      "support": "conditional",
-      "description": "Workflows that depend on externally configured documentation or issue-tracker services.",
-      "prerequisites": "External MCP or issue-tracker tools must be available to the agent.",
-      "skills": ["context7-mcp", "find-way"]
     },
     {
       "name": "maintainer",
@@ -164,22 +144,12 @@
     },
     {
       "path": "skills/compose-workflow/SKILL.md",
-      "sha256": "085ac2ff11c11300cd3a52953bafa8599f95e465b50c83ccc16656d0439928c8",
+      "sha256": "0c298c2f62e64b6d7147b563f20485240058c968b0a35242dae43d34c44dd062",
       "mode": "0644"
     },
     {
       "path": "skills/compose-workflow/contract.yml",
       "sha256": "e00c200f746ff3de483b2927f810d35f8c8d67b8482900c350612451cf0be11e",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/context7-mcp/SKILL.md",
-      "sha256": "e22b8ffa5482ea577559216ac5c6ec9661af597d164e3aa9b3b9effe2dbede4c",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/context7-mcp/contract.yml",
-      "sha256": "4054fbaca44ff2b44fc762d4a93471d8fada6645daa6575e53e4d78377bb3829",
       "mode": "0644"
     },
     {
@@ -198,33 +168,8 @@
       "mode": "0644"
     },
     {
-      "path": "skills/deepen-architecture/DEEPENING.md",
-      "sha256": "f99a5a0790682d67b547b050c6638aee40e0f069f33345fc3ec7c33c288b5d31",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/deepen-architecture/INTERFACE-DESIGN.md",
-      "sha256": "678c3e34f1339015053212b3316bf0b676c70aa251050a0613667d4e755fb35e",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/deepen-architecture/LANGUAGE.md",
-      "sha256": "052ab772cbe2d390ec087fb469cd9db91692fa166cbe7e3c44b1018916af6614",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/deepen-architecture/SKILL.md",
-      "sha256": "66825ac935b197f64cc96169c0dca6319bb7e8a1585b5c6eaa8409d324a7867b",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/deepen-architecture/contract.yml",
-      "sha256": "c62370309f87c79f435cd52e9f50581910d96d144c5270291eb053479b58553b",
-      "mode": "0644"
-    },
-    {
       "path": "skills/define-language/SKILL.md",
-      "sha256": "329bc5147e72329cf014253289a9b25c4a464d177e3b90e173a23c2401c2f63d",
+      "sha256": "2e4a8e18b1a620920a86a159afa942a7b75e3b0a4b32ee17a3157723d887ffa7",
       "mode": "0644"
     },
     {
@@ -240,31 +185,6 @@
     {
       "path": "skills/delegate-task/contract.yml",
       "sha256": "2a1edab6fe6efc47762fd3a715f9122dfa5e6379cc2926eee884e1d0ed974cfb",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/deploy/REFERENCE.md",
-      "sha256": "c80951dbd2f812ec30382d9cae8b8e9cf4f40734c6d76cda6bfb739ea0c4ac19",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/deploy/SKILL.md",
-      "sha256": "14268bba7af2af59e1f8d26bec077f28962f6294abfe1127c5f02e32af47a194",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/deploy/contract.yml",
-      "sha256": "1510b30488207c219b8d1361424515e3775e401dbab093e856bf14c8cc543f93",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/design-interface/SKILL.md",
-      "sha256": "66f0f06c8246174660629d43579b9a6c42a9791b8732cbf5f1d2ffa22b001bb2",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/design-interface/contract.yml",
-      "sha256": "19b3d6e58487318d0e88eafedcf4e53e77aefd70b5c333b7b921d51b83211037",
       "mode": "0644"
     },
     {
@@ -329,7 +249,7 @@
     },
     {
       "path": "skills/elaborate-spec/SKILL.md",
-      "sha256": "5c7562374082ebeb952f632528740775c2ab227f4dc059e0a66463f724955429",
+      "sha256": "533fa731c2422145c089f16ab0a732810a091b758508d393fb1ee39c638fe282",
       "mode": "0644"
     },
     {
@@ -373,21 +293,6 @@
       "mode": "0644"
     },
     {
-      "path": "skills/find-way/REFERENCE.md",
-      "sha256": "e395af1676d3b36ec9e741ad51e8deb21877beecbc07b5552b6fe4ba01193847",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/find-way/SKILL.md",
-      "sha256": "24b4a6be2c72d3732af9e2f8827ed24934cd0083fdfde1b12027e76c31d82e9d",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/find-way/contract.yml",
-      "sha256": "b13b7b10fa7ed6747e991eeda37e02aeffe15f9884d69e3918ccfa8d408fafe9",
-      "mode": "0644"
-    },
-    {
       "path": "skills/fix-bug/SKILL.md",
       "sha256": "0a1d4193c8996e20dbf02eee7e92f04082549812c76ae410e035c6e8102cec44",
       "mode": "0644"
@@ -399,17 +304,17 @@
     },
     {
       "path": "skills/grill-me/REFERENCE.md",
-      "sha256": "c8bcda606fd4c96677a2512748746356f386a6892a3562e399113c7faa3486ea",
+      "sha256": "ced8881c68f5f65f0bff97321a96533d476072a43697636a154446cd5d54746a",
       "mode": "0644"
     },
     {
       "path": "skills/grill-me/SKILL.md",
-      "sha256": "0962af118ec0f1539d26eab552c3f06256e866ffface08c7e8357658196c5dd4",
+      "sha256": "212a36a1c2e9e4b77dacd63a101da7d3d78735b0bb6d7c157bb1b0731f8bf0f3",
       "mode": "0644"
     },
     {
       "path": "skills/grill-me/contract.yml",
-      "sha256": "7130fb0dd2312feb177d06363e8a8bc882d65bf8f91bf7d5e94a909bd064c6a5",
+      "sha256": "2de8aad46ca2ff347972296f2a86e76607a751887424c7476c6a3ed8f37b21ef",
       "mode": "0644"
     },
     {
@@ -446,16 +351,6 @@
       "path": "skills/guard-git/scripts/tests/run.sh",
       "sha256": "c77e52dc5644f00739c832a2ab85856ba2350f5c5eab22c2b3679ee93efb7957",
       "mode": "0755"
-    },
-    {
-      "path": "skills/hook-commits/SKILL.md",
-      "sha256": "0cf84f1f0e4890e849e5ab4f3f95c04cd3cb22815949a3aed385776e635e637e",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/hook-commits/contract.yml",
-      "sha256": "c1cc2b382c30673c14dea0ba6d61e06cdec9e4b3ee43dd4a2f8ff2f2bc8aa5fc",
-      "mode": "0644"
     },
     {
       "path": "skills/inspect-quality/SKILL.md",
@@ -549,7 +444,7 @@
     },
     {
       "path": "skills/model-domain/SKILL.md",
-      "sha256": "a9ba063c8d170f28301f9c2096da36b4b6bfec83833f326b5b551090982b4269",
+      "sha256": "ab4f9513ef930dce4a98980a414c77dfe1a806bc417b51939e697f5a120adfcc",
       "mode": "0644"
     },
     {
@@ -559,7 +454,7 @@
     },
     {
       "path": "skills/orchestrate-project/REFERENCE.md",
-      "sha256": "9d5207347c2042dd518dbb52271aea867d15f47373928f48617c543c872b9547",
+      "sha256": "ca4ac820addf019cd96ecf8b7794aada29f79411ee1713c1e7751cba42c48f59",
       "mode": "0644"
     },
     {
@@ -570,31 +465,6 @@
     {
       "path": "skills/orchestrate-project/contract.yml",
       "sha256": "aaad0edea1e19b229310eb19e6042efd6bb82161fa8ea8b20495b1e5f21baa4f",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/organize-workspace/REFERENCE.md",
-      "sha256": "b9e1b2222e6fdd81b8a2fd7a74119c3243ea4fe05985ae9c3f769bbc47899146",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/organize-workspace/SKILL.md",
-      "sha256": "d29b449e8094155c389444275fec727e2ac4c36ecf736e3ac54cde440873ba2b",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/organize-workspace/contract.yml",
-      "sha256": "6fa4fac003a5f82b68b8f9cd62cc09b4d10eaf5717b82daf872ab4af0df0bd5d",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/plan-refactor/SKILL.md",
-      "sha256": "4631f9468ff4203de54203bf33d40324c7808e813c6f7bfa10dd3a7973f40c55",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/plan-refactor/contract.yml",
-      "sha256": "cb44bae8c40dd483c2434aec4f865b15a5e0703cd88d5f67e605cdcc06c2d3dd",
       "mode": "0644"
     },
     {
@@ -635,21 +505,6 @@
     {
       "path": "skills/plan-work/contract.yml",
       "sha256": "a83d266597fb304349c0efded5cd139e5905c6913a5f944c3d93416586ecd7d6",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/publish-package/REFERENCE.md",
-      "sha256": "086a93c68b6fba0e560db98b225319f8128c29f765069b4486e55f30b59d5c9d",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/publish-package/SKILL.md",
-      "sha256": "d6708d0ac396776ed1deadb26a18b78652f45da9d4aa507c9b0f0c9d12b544bc",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/publish-package/contract.yml",
-      "sha256": "8a69fd835feb5dfc2f856bf192cba1b8780d59705a7c88a3649367cdbf7a6423",
       "mode": "0644"
     },
     {
@@ -943,26 +798,6 @@
       "mode": "0644"
     },
     {
-      "path": "skills/simple-english/REFERENCE.md",
-      "sha256": "4bca3e4085fc1c92b93f320d87882f8cca665a3b7fa9f1504db45d25d38d6074",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/simple-english/SKILL.md",
-      "sha256": "5eec9a15792ca0dfa1159c444191c283b369749cd6e144ffe7bb80ea78e5150f",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/simple-english/contract.yml",
-      "sha256": "66f04a058e24ddb1cceac5e6bdcb2c71f0334c3fe520fd36863158acb7c08cdb",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/simple-english/scripts/ste_lint.py",
-      "sha256": "79f3b8c63c5b71e09e6d9c563209b98246111a5fcd48a58c4645fed8827194f4",
-      "mode": "0755"
-    },
-    {
       "path": "skills/slice-tasks/SKILL.md",
       "sha256": "7f7473331326f85ff649a0506c846e8c8f21d87f99f5b9123966dc9957ad8921",
       "mode": "0644"
@@ -970,31 +805,6 @@
     {
       "path": "skills/slice-tasks/contract.yml",
       "sha256": "99917a983c740b359d80d08d1d8836d62631688d6966492b5a83a045afcaf689",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/smoke-test/REFERENCE.md",
-      "sha256": "5acd6a66b73dd7d5a6568a09db48f3883585779fde2075b90fe785afe1055105",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/smoke-test/SKILL.md",
-      "sha256": "b9ce941144428b58946385e2356164d69ed70e65f7fc9de9cd5d2d338978718d",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/smoke-test/contract.yml",
-      "sha256": "2bd8bb5d8c23ca717973ee635ffa15a4bc8c712c8bd5b3d814de795af95f37b7",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/spike-prototype/SKILL.md",
-      "sha256": "ba1c014051c577674e65f4f25aacfb7900cff41337f374b435248169b2fbe417",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/spike-prototype/contract.yml",
-      "sha256": "7afbe219c87c03591697f4d5095e059f06d17609f83c2777273e343c0f7b29d4",
       "mode": "0644"
     },
     {
@@ -1034,27 +844,12 @@
     },
     {
       "path": "skills/using-truenorth/SKILL.md",
-      "sha256": "a8a5317119c0452321ef43feb671ef3f9f60b9155bf87b8e8cae65556d012ff7",
+      "sha256": "253157c06e7e52e6588c9b3189f745b39c2c91fc3b13e0929830a7c1295d3f74",
       "mode": "0644"
     },
     {
       "path": "skills/using-truenorth/contract.yml",
       "sha256": "30d923e6dca51be1d209cdb631a485bfda4091e6dedbd3b31fb17d89e31ce4c7",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/validate-contracts/REFERENCE.md",
-      "sha256": "e64ce816aeaeb3d1dbc4dcc3f2a71a40c9055286729b2f3f2eaeba1e93569957",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/validate-contracts/SKILL.md",
-      "sha256": "115da4c43f2242b9c8463455f3a78637cc560dde52521b93093a65625677550c",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/validate-contracts/contract.yml",
-      "sha256": "62737120dfea6a4f4ce2d32ad0919cb7962ecb0359f8fb6909e3c4fac991337f",
       "mode": "0644"
     },
     {
@@ -1100,31 +895,6 @@
     {
       "path": "skills/wire-ci/contract.yml",
       "sha256": "c7832dcbae28874d491632176c888a7eca6b7436eb1d331f8cd085ef79656c3e",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/wire-observability/SKILL.md",
-      "sha256": "c250b6324524fe745ffadb274e2346c11b0b379063eeb33fac6dcf071d5feb32",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/wire-observability/contract.yml",
-      "sha256": "86061ae0a4faf489defe880456cb76758ea3094c2d2e7f6247d6bc3d301b2291",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/write-document/REFERENCE.md",
-      "sha256": "342fd3504491c31066505a0c1eefa5ed060b3200e0b7b6dcdb8eb65bbf76fce1",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/write-document/SKILL.md",
-      "sha256": "ddcbd81fb291408ea665220cdf2a26144a973636ba3faa7099ad709881e8cd03",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/write-document/contract.yml",
-      "sha256": "6dbc45893da91d57ed789e356b5d332c486fc92c8d1bccd61c047de2fafff56f",
       "mode": "0644"
     }
   ]

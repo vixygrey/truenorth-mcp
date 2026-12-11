@@ -27,21 +27,6 @@ READY or NOT READY verdict.
 - **Handoff**: `survey-context` (READY), `seed-conventions` (needs bootstrapping),
   `elaborate-spec` (needs elaboration), `migrate-spec` (foreign format), or `grill-me`.
 
-### find-way
-
-Plan a large effort as a shared map of decision tickets on an issue tracker, resolved one
-at a time.
-
-- **What it does**: charts a wayfinder map (a single tracker issue) with child decision
-  tickets (research, prototype, grilling, task), works them one at a time until the route
-  is clear, and records each decision back on the map. It plans, it does not build.
-- **When to use it**: when an idea is too big for one session, needs structured exploration
-  before implementation, or requires mapping decisions before building.
-- **Key rule**: never resolve more than one ticket per session (except research). Refer to
-  every map and ticket by name.
-- **Note**: this skill deliberately uses the issue tracker for a decision map, which is a
-  scoped exception to the general convention that a skill does not create tracker issues.
-
 ### diagnose-stall
 
 Diagnose why agent orchestration stopped producing progress.
@@ -70,21 +55,6 @@ Keep the concept-wiki bundle consistent with its source docs.
   agent guide.
 - **Hard gate**: none stated. The verify confirms no concept page is older than its source.
 
-### simple-english
-
-Write or rewrite technical text with the rules of ASD-STE100 Simplified Technical English.
-
-- **What it does**: selects a mode (pragmatic or strict), classifies each passage as
-  procedural or descriptive, fixes the vocabulary, applies the core limits (sentence length,
-  approved modals, active voice), and runs a deterministic lint gate. It enforces the 53
-  rules of the standard.
-- **When to use it**: for documentation, a README, a runbook, an error message, release
-  notes, or on "de-slop" and "make this readable".
-- **Hard gates**: classify the text first. Never change code, identifiers, CLI flags, or
-  quoted errors. Never claim STE compliance; final approval rests with the writer.
-
----
-
 ## Reporting and visualization
 
 ### run-benchmark
@@ -105,15 +75,3 @@ skills/<name>/SKILL.md --output .agent/tasks/<capsule>/benchmark-<name>.json`.
 ---
 
 ## Specialized operations
-
-### context7-mcp
-
-Fetch current library docs through the Context7 MCP server instead of training data.
-
-- **What it does**: resolves a library id, queries the docs (one concept per call), caches
-  the result with a TTL, and answers from the fetched docs with a citation. It bounds itself
-  to three calls per question.
-- **When to use it**: on a setup, API, or code-example question for a specific library.
-- **Hard gates**: at most three Context7 calls per question. Check the cache before an HTTP
-  fetch. On a quota or rate-limit error, emit a `CONTEXT7_UNAVAILABLE` block rather than
-  silently answering from training data.

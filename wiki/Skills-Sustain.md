@@ -27,17 +27,6 @@ Track decisions and progress in `.agent/tasks/state.json` to prevent context rot
   durable decisions and keeps only current handoff state. It does not change prose style.
   `survey-context` handles selection, and the conventions ensure token-efficient writing.
 
-### organize-workspace
-
-Scan the workspace for disposable artifacts and propose consolidating scattered assets.
-
-- **What it does**: inventories read-only first, classifies candidates (logs and temp,
-  build and cache, package caches, stray drafts, duplicate dirs), presents a numbered plan,
-  and executes only after explicit approval. It optionally revises the gitignore.
-- **When to use it**: on "clean my room", "organize workspace", or a safe tidy pass.
-- **Hard gate**: never delete or move without a numbered list and explicit approval. Never
-  touch `.git/`, `node_modules/`, `venv/`, `.env*`, or SSH keys.
-
 ### reset-baseline
 
 Restore the project to a known clean state between runs or experiments.
@@ -88,26 +77,6 @@ Dispatch multiple subagents in parallel on independent tasks.
 ---
 
 ## Document authoring
-
-### write-document
-
-Create or revise a high-integrity technical document through one evidence-first workflow.
-
-- **Modes**: create mode applies when the target does not exist; revise mode applies when
-  it does.
-- **What it does**: reads the target, related repository documentation, conventions, and
-  Git history; establishes purpose, audience, authority, and location; then creates or
-  revises the document and verifies its claims, links, commands, and outcomes.
-- **Create gate**: do not create a document unless it provides actionable value to a
-  caller, operator, maintainer, or verification path.
-- **Revision gate**: preserve intent and accuracy. Do not remove, contradict, or
-  materially change content without understanding why it exists.
-- **Facts versus decisions**: inspect file existence, headings, repository conventions,
-  and history directly. Ask only about unresolved user-owned decisions.
-- **Style validation**: use `simple-english` when deterministic sentence, paragraph, or
-  vocabulary checks are required.
-
----
 
 ## Catalog maintenance
 

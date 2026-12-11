@@ -168,19 +168,3 @@ Generate the agent guide and conventions for a greenfield project, and confirm t
 - **Hard gate**: before any new code lands, confirm the conventions are understood.
 - **Related**: the `truenorth_scaffold_project` tool seeds the full `.agent/` tree; this
   skill confirms the workspace and authors the guide.
-
-### plan-refactor
-
-Create a detailed refactor plan of tiny commits through a user interview.
-
-- **What it does**: interviews for the problem and options, verifies the current state in
-  the code, checks test coverage, and breaks the refactor into the tiniest commits, each
-  leaving the code working. It saves a refactor plan under `specs/` with a problem
-  statement, the commits, a decision document, testing decisions, and out-of-scope notes.
-- **When to use it**: to plan a refactor, create a refactoring RFC, or break a refactor into
-  safe incremental steps.
-- **Inputs**: the user's problem description and the codebase.
-- **Outputs**: a refactor plan under `specs/`.
-- **Hard gate**: before refactoring, document the current behavior, why it is wrong, and the
-  one invariant that must be preserved.
-- **Handoff**: `kickoff-branch` to create a refactor branch.

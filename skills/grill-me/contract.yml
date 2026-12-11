@@ -7,8 +7,5 @@ risks: false
 effect_categories: [filesystem_read, network]
 risk_categories: []
 preconditions: [design_or_plan_available]
-handoffs:
-  - skill: spike-prototype
-    when: empirical-uncertainty-remains
-    required: false
+handoffs: []
 outputs: [resolved_decisions, documented_assumptions]

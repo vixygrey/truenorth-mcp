@@ -14,13 +14,9 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `change-request`      | Add a requirement or reorder work by selected project policy    | [Plan](Skills-Plan)         |
 | `commit-message`      | Draft a Conventional Commits message and its SemVer bump        | [Release](Skills-Release)   |
 | `compose-workflow`    | Chain multiple skills into a custom workflow recipe             | [Sustain](Skills-Sustain)   |
-| `context7-mcp`        | Fetch current library docs through the Context7 server          | [Utility](Skills-Utility)   |
 | `craft-skill`         | Create a new skill with the correct structure                   | [Build](Skills-Build)       |
-| `deepen-architecture` | Find deepening opportunities in a codebase                      | [Design](Skills-Design)     |
 | `define-language`     | Extract a ubiquitous-language glossary from the conversation    | [Design](Skills-Design)     |
 | `delegate-task`       | Delegate one complex task to a subagent with two-stage review   | [Sustain](Skills-Sustain)   |
-| `deploy`              | Build, verify, deploy, wait, then smoke the deployment          | [Build](Skills-Build)       |
-| `design-interface`    | Generate several interface designs, then compare                | [Design](Skills-Design)     |
 | `develop-tdd`         | Test-driven development with a red-green-refactor loop          | [Build](Skills-Build)       |
 | `diagnose-stall`      | Diagnose why agent orchestration stopped                        | [Utility](Skills-Utility)   |
 | `dispatch-agents`     | Dispatch multiple subagents in parallel                         | [Sustain](Skills-Sustain)   |
@@ -28,11 +24,9 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `enforce-first`       | Apply the F.I.R.S.T test-quality rubric                         | [Verify](Skills-Verify)     |
 | `evolve-skill`        | Benchmark-gated skill evolution                                 | [Sustain](Skills-Sustain)   |
 | `execute-group`       | Execute active work with checkpoint or autonomous control       | [Build](Skills-Build)       |
-| `find-way`            | Map a large effort as decision tickets on a tracker             | [Utility](Skills-Utility)   |
 | `fix-bug`             | Orchestrate the bug-fix chain                                   | [Verify](Skills-Verify)     |
 | `grill-me`            | Challenge a plan in context-only or docs mode                   | [Design](Skills-Design)     |
 | `guard-git`           | Block a dangerous git command, enforce opt-in policy            | [Build](Skills-Build)       |
-| `hook-commits`        | Set up pre-commit hooks for Node.js projects                    | [Build](Skills-Build)       |
 | `inspect-quality`     | An interactive QA session that logs bugs to the registry        | [Verify](Skills-Verify)     |
 | `investigate-bug`     | Investigate a bug, find the root cause, write a fix plan        | [Verify](Skills-Verify)     |
 | `kickoff-branch`      | Create an isolated worktree and verify a clean baseline         | [Build](Skills-Build)       |
@@ -41,12 +35,9 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `migrate-spec`        | Transform a foreign spec artifact into the project layout       | [Sustain](Skills-Sustain)   |
 | `model-domain`        | Stress-test a plan against the domain model, capture invariants | [Design](Skills-Design)     |
 | `orchestrate-project` | Coordinate a multi-phase project with hard gates                | [Build](Skills-Build)       |
-| `organize-workspace`  | Scan for disposable artifacts, propose a safe tidy              | [Sustain](Skills-Sustain)   |
-| `plan-refactor`       | Create a refactor plan of tiny commits                          | [Plan](Skills-Plan)         |
 | `plan-release`        | Sequence tasks and optional groups by project policy            | [Plan](Skills-Plan)         |
 | `plan-tests`          | Design a risk-scaled test architecture for a group              | [Plan](Skills-Plan)         |
 | `plan-work`           | Write detailed, verifiable implementation tasks                 | [Plan](Skills-Plan)         |
-| `publish-package`     | Publish a package to npm, crates.io, PyPI, or Homebrew          | [Build](Skills-Build)       |
 | `quick-fix`           | A fast path for a trivial data-only fix                         | [Build](Skills-Build)       |
 | `release-branch`      | Verify the gates and land a finished branch                     | [Release](Skills-Release)   |
 | `request-review`      | Dispatch risk-scaled independent reviewers                      | [Verify](Skills-Verify)     |
@@ -61,17 +52,11 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `senior-developer`    | Apply the default engineering judgment and working baseline     | [Build](Skills-Build)       |
 | `session-state`       | Track decisions and progress to prevent context rot             | [Sustain](Skills-Sustain)   |
 | `setup-environment`   | Pre-install dependencies and configure tools                    | [Build](Skills-Build)       |
-| `simple-english`      | Write technical text with Simplified Technical English          | [Utility](Skills-Utility)   |
 | `slice-tasks`         | Break a scoped PRD into vertical slices (spine step 2)          | [Plan](Skills-Plan)         |
-| `smoke-test`          | Post-deploy health check against a live URL                     | [Build](Skills-Build)       |
-| `spike-prototype`     | A throw-away prototype for an unknown problem space             | [Build](Skills-Build)       |
 | `stocktake-skills`    | A batch audit of the skill catalog                              | [Sustain](Skills-Sustain)   |
 | `survey-context`      | Read the current state, map the phase, suggest the next skill   | [Discover](Skills-Discover) |
 | `trace-requirement`   | Report and gate task-to-evidence traceability                   | [Verify](Skills-Verify)     |
 | `using-truenorth`     | The one-time bootstrap and routing entry point                  | [Discover](Skills-Discover) |
-| `validate-contracts`  | Assert data-shape consistency across boundaries                 | [Build](Skills-Build)       |
 | `validate-fix`        | Prove a fix works and harden against recurrence                 | [Verify](Skills-Verify)     |
 | `verify-work`         | The multi-phase UAT gate                                        | [Verify](Skills-Verify)     |
 | `wire-ci`             | Set up GitHub Actions CI with local validation                  | [Build](Skills-Build)       |
-| `wire-observability`  | Add logging, observability, and setup scripts scaled to risk    | [Build](Skills-Build)       |
-| `write-document`      | Create or revise a high-integrity technical document            | [Sustain](Skills-Sustain)   |

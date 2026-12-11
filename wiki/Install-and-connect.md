@@ -17,16 +17,9 @@ From an empty project directory, bootstrap the language-agnostic TrueNorth works
 npx -y truenorth-mcp init --profile generic
 ```
 
-The default installation contains the always-selected `core` set. Inspect the catalog and
-select optional sets independently of the methodology profile:
-
-```bash
-npx -y truenorth-mcp skills list
-npx -y truenorth-mcp init --profile generic --skill-set integrations
-```
-
-`integrations` requires configured external MCP or issue tracker services. `maintainer` is for TrueNorth repository
-maintenance and requires the versioned wiki sources.
+The default installation contains the always-selected `core` set. The only other set,
+`maintainer`, is for TrueNorth repository maintenance and requires the versioned wiki
+sources. Inspect the catalog with `npx -y truenorth-mcp skills list`.
 
 `init` creates `.agent/`, `specs/`, and `skills/` from the selected catalog. It refuses to
 overwrite an existing TrueNorth workspace. It does not create a language manifest, source

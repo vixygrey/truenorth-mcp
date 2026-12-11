@@ -19,7 +19,7 @@ Detailed documentation for the `orchestrate-project` meta-skill.
 
 - **Goal**: Research solutions and lock architectural design.
 - **Deliverables**: Prior art in scope YAML, ADRs in `specs/adr/`.
-- **Skills**: `grill-me`, `model-domain`, `define-language`, `deepen-architecture`, `design-interface`.
+- **Skills**: `grill-me`, `model-domain`, `define-language`.
 - **Gate**: Risk-required review has no unresolved blocker + Confirm ("Are decisions locked?").
 
 ### PHASE 3: PLAN

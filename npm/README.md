@@ -20,15 +20,8 @@ npx -y truenorth-mcp init --profile generic
 `core` is always installed, including the explicitly retrievable
 `senior-developer` skill. Its canonical baseline is also delivered automatically
 in MCP initialization instructions unless the repository opts out. List the
-catalog and select independent optional sets with:
-
-```bash
-npx -y truenorth-mcp skills list
-npx -y truenorth-mcp init --profile generic --skill-set integrations
-```
-
-`integrations` requires configured external services. `maintainer` is only for TrueNorth repository maintenance and requires
-the versioned wiki sources.
+catalog with `npx -y truenorth-mcp skills list`. The only other set, `maintainer`, is
+for TrueNorth repository maintenance and requires the versioned wiki sources.
 
 The wrapper selects the matching native package, forwards the bundled skills to the runtime,
 and creates a language-agnostic `.agent/`, `specs/`, and `skills/` workspace. It does not
@@ -42,13 +35,6 @@ Preview the versioned workspace plan before applying it:
 ```bash
 npx -y truenorth-mcp upgrade --check
 npx -y truenorth-mcp upgrade
-```
-
-Add or remove optional sets through the transactional upgrade:
-
-```bash
-npx -y truenorth-mcp upgrade --add-skill-set integrations
-npx -y truenorth-mcp upgrade --remove-skill-set integrations
 ```
 
 Apply acquires the writer lease, validates repository-owned configuration, then requires a clean
