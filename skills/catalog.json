@@ -65,7 +65,6 @@
     "audit-code": "core",
     "audit-plan": "core",
     "change-request": "core",
-    "commit-message": "core",
     "compose-workflow": "core",
     "define-language": "core",
     "delegate-task": "core",

@@ -12,7 +12,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `audit-code`          | Self-review checklist before dispatching a reviewer                 | [Verify](Skills-Verify)     |
 | `audit-plan`          | Evaluate an incoming plan, produce a READY verdict                  | [Utility](Skills-Utility)   |
 | `change-request`      | Add a requirement or reorder work by selected project policy        | [Plan](Skills-Plan)         |
-| `commit-message`      | Draft a Conventional Commits message and its SemVer bump            | [Release](Skills-Release)   |
 | `compose-workflow`    | Chain multiple skills into a custom workflow recipe                 | [Sustain](Skills-Sustain)   |
 | `define-language`     | Extract a ubiquitous-language glossary from the conversation        | [Design](Skills-Design)     |
 | `delegate-task`       | Delegate one complex task to a subagent with two-stage review       | [Sustain](Skills-Sustain)   |

@@ -112,8 +112,8 @@ Run `request-review` when the risk policy requires independent review. Route
 blocking findings through `respond-review`, then repeat affected verification
 and audit gates.
 
-Run `commit-message` after all required evidence is green. Run
-`release-branch` only when the active branch's declared scope is complete. Its
+Run `release-branch` to commit after all required evidence is green. Run
+`release-branch` to land the branch only when the active branch's declared scope is complete. Its
 safety confirmation remains mandatory in both modes.
 
 ### 6. Complete or advance

@@ -8,7 +8,7 @@ effect_categories: [filesystem_read, filesystem_write, git_read, git_write, proc
 risk_categories: []
 preconditions: [review_reports_available]
 handoffs:
-  - skill: commit-message
+  - skill: release-branch
     when: blockers-resolved
     required: false
 outputs: [review_dispositions, verification_evidence]

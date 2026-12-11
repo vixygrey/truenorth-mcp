@@ -23,7 +23,7 @@ VERIFY      verify-work
 BUG?        fix-bug, verify-work
 REVIEW      audit-code, request-review, respond-review, security-review,
             trace-requirement (report and gate modes)
-INTEGRATE   commit-message, release-branch
+INTEGRATE   release-branch
 SUSTAIN     session-state (ongoing)
 ```
 
@@ -41,8 +41,7 @@ flowchart TD
     TDD --> Verify[verify-work]
     Verify --> Audit[audit-code]
     Audit --> Review[request-review, respond-review]
-    Review --> Commit[commit-message]
-    Commit --> Release[release-branch]
+    Review --> Release[release-branch]
     Release --> Done([merged])
 
     TDD -.bug found.-> FixBug[fix-bug: verify-work]
@@ -55,16 +54,16 @@ flowchart TD
 
 The `using-truenorth` bootstrap routes you from your situation to the first action.
 
-| Your situation                       | First action                                 |
-| ------------------------------------ | -------------------------------------------- |
-| A greenfield project, nothing set up | Call `seed-conventions`                      |
-| An existing project, a new task      | Call `survey-context`                        |
-| A vague idea that needs shaping      | Call `elaborate-spec`                        |
-| A plan exists, ready to implement    | Call `kickoff-branch`, then `develop-tdd`    |
-| A bug to fix                         | Call `fix-bug`                               |
-| Code ready for review                | Call `audit-code`                            |
-| Shipping a feature                   | Call `commit-message`, then `release-branch` |
-| Unsure which skill fits              | Call the `search_skills` tool directly       |
+| Your situation                       | First action                              |
+| ------------------------------------ | ----------------------------------------- |
+| A greenfield project, nothing set up | Call `seed-conventions`                   |
+| An existing project, a new task      | Call `survey-context`                     |
+| A vague idea that needs shaping      | Call `elaborate-spec`                     |
+| A plan exists, ready to implement    | Call `kickoff-branch`, then `develop-tdd` |
+| A bug to fix                         | Call `fix-bug`                            |
+| Code ready for review                | Call `audit-code`                         |
+| Shipping a feature                   | Call `release-branch`                     |
+| Unsure which skill fits              | Call the `search_skills` tool directly    |
 
 ## The planning spine
 
@@ -90,7 +89,7 @@ fix-bug  ->  develop-tdd  ->  verify-work  ->  release-branch
 ## The review and integrate arc
 
 ```text
-verify-work  ->  audit-code  ->  request-review  ->  respond-review  ->  commit-message  ->  release-branch
+verify-work  ->  audit-code  ->  request-review  ->  respond-review  ->  release-branch
 ```
 
 `audit-code` is self-review, run first. `request-review` scales independent
@@ -111,7 +110,7 @@ chains skills into a named recipe. The Standard Recipe Library maps a command to
 | `/tdd`         | develop-tdd, verify-work                         |
 | `/build-fix`   | fix-bug, develop-tdd, verify-work                |
 | `/code-review` | audit-code, request-review, respond-review       |
-| `/ship`        | audit-code, commit-message, release-branch       |
+| `/ship`        | audit-code, release-branch                       |
 
 ## security-review touches many phases
 

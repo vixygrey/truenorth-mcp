@@ -38,11 +38,11 @@ done
 case "$mode" in
   solo-git | team-pr) ;;
   "")
-    printf 'release route error: workflow_mode is missing. Set it to solo-git or team-pr in .agent/tasks/state.json.\n' >&2
+    printf 'release route error: the integration mode is missing. Pass --mode solo-git or --mode team-pr, as named in AGENTS.md.\n' >&2
     exit 2
     ;;
   *)
-    printf 'release route error: unsupported workflow_mode %s. Use solo-git or team-pr.\n' "$mode" >&2
+    printf 'release route error: unsupported integration mode %s. Use solo-git or team-pr.\n' "$mode" >&2
     exit 2
     ;;
 esac

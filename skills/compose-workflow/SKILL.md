@@ -41,7 +41,7 @@ Reference them in AGENTS.md so `/command` directly invokes the matching recipe.
 | Command        | Workflow    | Skill chain                                        |
 | -------------- | ----------- | -------------------------------------------------- |
 | `/check-stack` | check-stack | survey-context → assess-impact → setup-environment |
-| `/ship`        | ship        | audit-code → commit-message → release-branch       |
+| `/ship`        | ship        | audit-code → release-branch                        |
 | `/tdd`         | tdd         | develop-tdd → verify-work                          |
 | `/code-review` | code-review | audit-code → request-review → respond-review       |
 | `/security`    | security    | audit-code → request-review                        |
