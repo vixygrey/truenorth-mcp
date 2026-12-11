@@ -16,24 +16,15 @@ what was promised". `verify-work` runs first, then the review chain.
 
 ### verify-work
 
-The risk-scaled behavior and evidence gate.
+Proves that finished work does what it promised, through `truenorth_verify_gate` and the
+real product surface.
 
-- **What it does**: reads the story risk (P0 to P3), exercises at least one
-  story-specific observable behavior at every tier, runs the relevant mechanical
-  gates through `truenorth_verify_gate`, and records expected versus actual
-  results. Higher risk adds broader tests, UAT, security review, and P0 NFR
-  evidence. Its `--simulate-user` mode follows the Verification Script from a
-  fresh user perspective.
-- **When to use it**: after `execute-group` or `develop-tdd`, before `audit-code`,
-  or for a mock-user or user-observable simulation.
-- **Inputs**: active story tasks and spec, risk level, and project gate commands.
-- **Outputs**: persisted verification evidence with a mandatory behavior smoke.
-- **Hard gates**: not on `main`; every tier exercises changed behavior; at least
-  one gate provides a contiguous terminal verdict. Manual confirmation is
-  required only when acceptance criteria need human judgment.
-- **Modes**: default risk-scaled verification, `--smoke` for a hotfix, `--cli`
-  for a CLI tool, and `--simulate-user` for fresh-context gap discovery.
-- **Handoff**: gate READY, next `audit-code`.
+- **Task mode**: checks each `verify:` command, runs the gate, exercises at least one
+  changed behavior through the real surface, runs the required risk scenarios, and
+  records the evidence for `trace-requirement`.
+- **Bug-fix mode**: re-runs the regression test, adds a tested recurrence guard, sweeps
+  the codebase for the same defect class, and posts the resolution to the tracker issue.
+- **When to use it**: a task or a bug fix is implemented and you need to show it is done.
 
 ### enforce-first
 
@@ -114,28 +105,11 @@ analysis, and the data-only fast path together in a single skill.
   records a lean reference through `truenorth_record_bug`.
 - **Investigate mode**: a four-phase root-cause analysis (reproduce, isolate,
   hypothesize, verify), a red-green fix plan posted to the issue, then `kickoff-branch`,
-  `develop-tdd`, `validate-fix`, and `release-branch`.
+  `develop-tdd`, `verify-work`, and `release-branch`.
 - **Fast mode**: a guarded one-file, five-line data fix. A change in source code still
   runs one `truenorth_tdd_cycle` slice, because the commit check requires it.
 - **When to use it**: someone reports a defect, wants a QA session, or a gate turns red
   during other work.
-
-### validate-fix
-
-Prove a fix works before declaring it done, and harden against recurrence.
-
-- **What it does**: re-runs the originally failing test, the full suite, typecheck, and
-  lint through `truenorth_verify_gate`, adds at least one hardening mechanism, generalizes
-  the fix across the defect class, posts resolution and behavioral evidence to the same
-  external issue, and updates its lean local reference through `truenorth_record_bug`.
-- **When to use it**: after implementing a bug fix, when the user asks "is this fixed?", or
-  before closing an investigation.
-- **Hard gates**: the fix must not regress. Never use a type-ignore or lint-disable to fix
-  a bug. Never mark done while any test fails. Loop until the behavior is proven in a single
-  run.
-- **Handoff**: `audit-code`, then `commit-message`.
-
----
 
 ## Security and quality
 
@@ -153,7 +127,7 @@ Security analysis of code changes, tracing data flow across files.
   under `Needs investigation` and requires explicit disposition before release.
   Confidence alone never suppresses either class.
 - **Integration**: it touches `execute-group`, `plan-work`, `plan-release`,
-  `audit-code`, `request-review`, `fix-bug`, `validate-fix`,
+  `audit-code`, `request-review`, `fix-bug`,
   `verify-work`, and `release-branch`.
 
 ### trace-requirement

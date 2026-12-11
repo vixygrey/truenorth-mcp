@@ -22,7 +22,7 @@ handoffs:
   - skill: develop-tdd
     when: branch-ready
     required: true
-  - skill: validate-fix
+  - skill: verify-work
     when: implementation-complete
     required: true
   - skill: release-branch

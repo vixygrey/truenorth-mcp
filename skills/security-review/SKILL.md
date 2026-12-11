@@ -70,7 +70,7 @@ Formal rule for SQL injection classification:
 | `audit-code`     | Checklist: "diff scanned — no unaddressed HIGH findings"                                                            |
 | `request-review` | Inject threat model categories + false-positive rules into reviewer prompt                                          |
 | `fix-bug`        | Security-impact assessment in RCA (NONE→CRITICAL)                                                                   |
-| `validate-fix`   | Recurrence hardening check for security bugs                                                                        |
+| `verify-work`    | Recurrence hardening check for security bugs                                                                        |
 | `verify-work`    | Phase 5 — blocks on unresolved confirmed HIGH/CRITICAL findings or undispositioned high-impact investigation items  |
 | `release-branch` | Hard gate — applies the same unresolved-finding rule                                                                |
 

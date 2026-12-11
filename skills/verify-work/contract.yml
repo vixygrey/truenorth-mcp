@@ -1,14 +1,18 @@
 schema_version: 1
 name: verify-work
-description: Verify planned work through quality gates and observable behavior evidence.
+description: Prove finished work or a bug fix through the verify gate and observable behavior.
 scale: workflow
 side_effects: true
 risks: false
-effect_categories: [filesystem_read, filesystem_write, git_read, process_execution]
+effect_categories:
+  [filesystem_read, filesystem_write, git_read, process_execution, external_service_write]
 risk_categories: []
-preconditions: [feature_branch, task_specification_available]
+preconditions: [feature_branch, implementation_complete]
 handoffs:
   - skill: execute-group
     when: more-work-remains
     required: false
-outputs: [verification_evidence, work_verdict]
+  - skill: release-branch
+    when: work-verified
+    required: false
+outputs: [verification_evidence, work_verdict, fix_resolution_evidence]

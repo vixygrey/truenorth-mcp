@@ -52,7 +52,8 @@ Run this as a conversation, one issue at a time.
 6. Call `truenorth_record_bug` again with the same fields and status `in-progress`.
 7. Run `kickoff-branch`, then `develop-tdd` through the plan. Each slice passes only when
    `truenorth_tdd_cycle` observes the test fail at red and pass at green.
-8. Run `validate-fix`. The fix is done only when `truenorth_verify_gate` passes.
+8. Run `verify-work` in its bug-fix mode. The fix is done only when `truenorth_verify_gate`
+   passes.
 9. Land it with `release-branch`, then record the bug again with status `resolved`.
 
 ## Fast

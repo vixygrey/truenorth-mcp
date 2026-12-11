@@ -1,73 +1,64 @@
 ---
 name: verify-work
-description: "Verify a completed task against its specification, risk level, and observable behavior. Record evidence without changing planning artifacts."
+description: "Prove that finished work does what it promised, through the verify gate and the real product surface. Use it when a task or a bug fix is implemented and you need to show it is done."
 kind: prose
 ---
 
 # Verify Work
 
-> **HARD GATE**: No task is done until at least one task-specific observable
-> behavior smoke passes and its evidence is recorded.
->
-> Do not run on `main` or `master`. Use the feature branch from `kickoff-branch`.
+Use this skill when a task or a bug fix is implemented. Passing tests aren't enough on
+their own: the work is done only when `truenorth_verify_gate` passes and the changed
+behavior works through the surface a user touches. Work on the feature branch from
+`kickoff-branch`, never on the default branch.
 
-## Artifact contract
+## Task
 
-- **Reads**: `.agent/profile.yml`, the selected work-item specification and task
-  ledger, optional `test-plan.md`, architecture, conventions, and affected code.
-- **Writes**: verification evidence in the task capsule and coordination state in
-  `.agent/tasks/state.json`.
-- **Never writes**: `.agent/tasks/release-plan.json`, the task manifest, work-item
-  specification, task ledger promises, or product scope.
+1. Read the task ledger and the work-item spec. Note the risk, P0 to P3, and every
+   promised outcome.
+2. Check that each task's `verify:` command exercises the promised behavior. If one
+   doesn't, send it back to `plan-work` rather than weakening the promise.
+3. Run `truenorth_verify_gate`. It runs the committed verify command, which should
+   include the typecheck and lint.
+4. Exercise at least one changed behavior through the real surface. Run the CLI, use the
+   running server or UI, or load the docs or config with their real consumer. Include a
+   cold start when stale state is plausible. See [REFERENCE.md](./REFERENCE.md) for the
+   cold-start and CLI checklists.
+5. Run every P0 and P1 scenario from `test-plan.md`, and P2 and P3 per project policy.
+6. A mismatch between expected and actual fails verification, even when tests pass.
+7. Record the evidence in the task's capsule under `.agent/tasks/`, using the template in
+   [REFERENCE.md](./REFERENCE.md). `trace-requirement` reads it.
 
-Use task and work-item ids in shared evidence. Preserve a profile-specific id only
-when the active project already selected it.
+Reading source text, non-empty output, mock echoes, and bare does-not-throw checks don't
+count as behavior proof.
 
-## Process
+## Bug fix
 
-1. Read the active task ledger and work-item specification. Note risk P0 through
-   P3 and all promised observable outcomes.
-2. Validate every `verify:` command before UAT. If a command does not exercise the
-   intended behavior, route the mismatch back to `plan-work`; do not weaken the
-   expected outcome.
-3. Run the project's configured quality gate.
-4. Exercise at least one changed behavior through the actual surface. Include a
-   cold start when stale state is plausible. For a CLI, invoke the CLI. For a
-   server or UI, use the running application. For documentation or configuration,
-   parse, render, or load it with the real consumer.
-5. Run every required P0 and P1 scenario from `test-plan.md`. Apply P2 and P3 per
-   project policy.
-6. Compare expected and actual results. A mismatch fails verification even when
-   tests pass.
-7. Record evidence using [REFERENCE.md](./REFERENCE.md), including command or
-   action, expected result, actual result, and pass or fail. This durable evidence
-   is consumed by `trace-requirement report`; source planning-ID comments are not
-   required.
-8. Mark execution status done only after every required task is passing and no
-   blocking mismatch remains.
+Run the task steps that apply, then:
 
-## Evidence rules
+1. Re-run the regression test that captured the bug. It must pass.
+2. Add at least one recurrence guard and test it: a type guard, schema validation, an
+   invariant assertion, a lint rule, or a startup config check.
+3. Name the defect class, not just this instance, and search the codebase for siblings.
+   Fix every match in this change, or file one tracking issue that lists them. Record the
+   sweep with the template in [REFERENCE.md](./REFERENCE.md).
+4. Demonstrate the fixed behavior to the user and compare it with the expected behavior in
+   the tracker issue.
+5. Post the resolution to the same tracker issue: root cause, behavioral change, guard,
+   evidence, and commit. `fix-bug` records the `resolved` status after the fix lands.
 
-Evidence must identify the task, timestamp, risk, verifier, quality-gate result,
-behavior smoke, and any scenario results. Source-text inspection, non-empty output,
-mock echoes, and bare not-throw checks are not observable behavior proof.
+Never silence a bug with a type-ignore, `as any`, or a lint-disable. If any check fails,
+fix it and run every check again from the top.
 
 ## Failure routing
 
-- Implementation defect: route to `develop-tdd` or `fix-bug`.
-- Planning mismatch: route to `plan-work` without rewriting the promise here.
-- Upstream scope or architecture mismatch: route to the owning planning skill.
-- Security finding: route to `security-review` and block completion when policy
-  requires it.
+- Implementation defect: `develop-tdd`, or `fix-bug` for a new bug.
+- Planning mismatch: `plan-work`. Don't rewrite the promise here.
+- Scope or architecture mismatch: the owning planning skill.
+- Security finding: `security-review`, and block completion when policy requires it.
 
 ## Verify
 
-The work item passes only when the configured quality gate succeeds, at least one
-actual-surface behavior smoke matches its promise, every required risk scenario
-passes, and durable evidence is recorded.
+`truenorth_verify_gate` passed after the last change, at least one real-surface check
+matches its promise, every required risk scenario passed, and the evidence is recorded.
 
-## Handoff
-
-Write the canonical `.agent/tasks/state.json` handoff. Use `next_skill: execute-group`
-when more tasks remain in the selected scope, otherwise route to the profile-appropriate
-integration or release step.
+Next: execute-group when tasks remain in the selected scope, otherwise release-branch.
