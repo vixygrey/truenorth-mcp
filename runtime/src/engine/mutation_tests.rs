@@ -7,6 +7,44 @@ use tempfile::TempDir;
 
 use super::*;
 
+/// How long a test waits for a released lease to become acquirable.
+///
+/// `flock` releases only when every descriptor for the lock file is closed. Another test
+/// in this binary can fork a child at the moment a lease is dropped. The child holds a copy
+/// of the descriptor until its `exec` closes it (the file is opened with `O_CLOEXEC`), so
+/// the lock can stay held for a short time after `drop`.
+const RELEASE_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
+
+/// Retry `attempt` until it succeeds or [`RELEASE_WAIT`] passes, returning the last result.
+async fn after_release<T>(
+    mut attempt: impl AsyncFnMut() -> Result<T, MutationError>,
+) -> Result<T, MutationError> {
+    let deadline = std::time::Instant::now() + RELEASE_WAIT;
+    loop {
+        match attempt().await {
+            Err(MutationError::Contended { .. }) if std::time::Instant::now() < deadline => {
+                tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+            }
+            result => return result,
+        }
+    }
+}
+
+/// The blocking form of [`after_release`].
+fn after_release_blocking<T>(
+    mut attempt: impl FnMut() -> Result<T, MutationError>,
+) -> Result<T, MutationError> {
+    let deadline = std::time::Instant::now() + RELEASE_WAIT;
+    loop {
+        match attempt() {
+            Err(MutationError::Contended { .. }) if std::time::Instant::now() < deadline => {
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            result => return result,
+        }
+    }
+}
+
 #[tokio::test]
 async fn local_coordinator_holds_the_gate_for_the_complete_transaction() {
     let repo = TempDir::new().expect("temp repo");
@@ -88,7 +126,8 @@ fn acquired_lease_records_owner_and_rejects_a_second_owner() {
         } if holder.is_empty()
     ));
     drop(lease);
-    acquire_worktree_lease(repo.path()).expect("released lease is acquirable");
+    after_release_blocking(|| acquire_worktree_lease(repo.path()))
+        .expect("released lease is acquirable");
 }
 
 #[cfg(unix)]
@@ -112,8 +151,7 @@ async fn contended_coordinator_retries_and_becomes_owner_after_release() {
     ));
 
     drop(owner);
-    let permit = contender
-        .begin()
+    let permit = after_release(async || contender.begin().await)
         .await
         .expect("retry acquires released lease");
     drop(permit);
