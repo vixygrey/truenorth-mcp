@@ -20,8 +20,7 @@ npx -y truenorth-mcp init --profile generic
 `core` is always installed, including the explicitly retrievable
 `senior-developer` skill. Its canonical baseline is also delivered automatically
 in MCP initialization instructions unless the repository opts out. List the
-catalog with `npx -y truenorth-mcp skills list`. The only other set, `maintainer`, is
-for TrueNorth repository maintenance and requires the versioned wiki sources.
+catalog with `npx -y truenorth-mcp skills list`. `core` is the only skill set.
 
 The wrapper selects the matching native package, forwards the bundled skills to the runtime,
 and creates a language-agnostic `.agent/`, `specs/`, and `skills/` workspace. It does not

@@ -20,7 +20,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT" || exit 1
 
 # The tracked skill documents. A git glob, not a shell glob, so detection matches CI.
-mapfile -t FILES < <(git ls-files 'skills/**/*.md')
+mapfile -t FILES < <(git ls-files 'skills/**/*.md' 'tools/skills/**/*.md')
 if [ "${#FILES[@]}" -eq 0 ]; then
   echo "lint-skill-handoffs: no skill documents to lint."
   exit 0
@@ -66,9 +66,10 @@ for f in "${FILES[@]}"; do
 
     for target in $targets; do
       [ -n "$target" ] || continue
-      if [ ! -f "skills/$target/SKILL.md" ]; then
+      # A target is a shipped skill or a maintainer skill under tools/skills/.
+      if [ ! -f "skills/$target/SKILL.md" ] && [ ! -f "tools/skills/$target/SKILL.md" ]; then
         echo "lint-skill-handoffs: $f:$lineno hands off to an unknown skill: '$target'" >&2
-        echo "  No skills/$target/SKILL.md. A handoff must name a real skill (rename or fix the target)." >&2
+        echo "  No skills/$target/SKILL.md or tools/skills/$target/SKILL.md. A handoff must name a real skill (rename or fix the target)." >&2
         violations=$((violations + 1))
       fi
     done

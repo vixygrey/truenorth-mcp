@@ -22,7 +22,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"
 
 # The tracked skill scripts. A git glob, not a shell glob, so detection matches CI.
-mapfile -t FILES < <(git ls-files 'skills/**/*.js' 'skills/**/*.cjs' 'skills/**/*.mjs' 'skills/**/*.sh')
+mapfile -t FILES < <(git ls-files 'skills/**/*.js' 'skills/**/*.cjs' 'skills/**/*.mjs' 'skills/**/*.sh' 'tools/skills/**/*.js' 'tools/skills/**/*.cjs' 'tools/skills/**/*.mjs' 'tools/skills/**/*.sh')
 if [ "${#FILES[@]}" -eq 0 ]; then
   echo "lint-skill-artifacts: no skill scripts to lint."
   exit 0

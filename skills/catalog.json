@@ -5,11 +5,6 @@
       "support": "supported",
       "description": "Core spec-driven engineering workflow and runtime operations.",
       "prerequisites": "none"
-    },
-    "maintainer": {
-      "support": "internal",
-      "description": "TrueNorth repository maintenance workflows not required by normal target projects.",
-      "prerequisites": "A checkout containing the versioned TrueNorth wiki sources."
     }
   },
   "planning_artifacts": {
@@ -72,7 +67,6 @@
     "change-request": "core",
     "commit-message": "core",
     "compose-workflow": "core",
-    "craft-skill": "core",
     "define-language": "core",
     "delegate-task": "core",
     "develop-tdd": "core",
@@ -80,7 +74,6 @@
     "dispatch-agents": "core",
     "elaborate-spec": "core",
     "enforce-first": "core",
-    "evolve-skill": "core",
     "execute-group": "core",
     "fix-bug": "core",
     "grill-me": "core",
@@ -88,7 +81,6 @@
     "inspect-quality": "core",
     "investigate-bug": "core",
     "kickoff-branch": "core",
-    "maintain-wiki": "maintainer",
     "map-codebase": "core",
     "migrate-spec": "core",
     "model-domain": "core",
@@ -102,8 +94,6 @@
     "research-first": "core",
     "reset-baseline": "core",
     "respond-review": "core",
-    "run-benchmark": "core",
-    "run-evals": "core",
     "scope-work": "core",
     "security-review": "core",
     "seed-conventions": "core",
@@ -111,7 +101,6 @@
     "session-state": "core",
     "setup-environment": "core",
     "slice-tasks": "core",
-    "stocktake-skills": "core",
     "survey-context": "core",
     "trace-requirement": "core",
     "using-truenorth": "core",

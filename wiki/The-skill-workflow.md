@@ -19,13 +19,12 @@ PLAN        scope-work, slice-tasks, plan-work, plan-tests, plan-release,
             assess-impact, change-request, seed-conventions
 INITIATE    kickoff-branch, guard-git, setup-environment
 EXECUTE     execute-group, develop-tdd + enforce-first, delegate-task, dispatch-agents
-VERIFY      verify-work, run-evals
+VERIFY      verify-work
 BUG?        investigate-bug, fix-bug, validate-fix
 REVIEW      audit-code, request-review, respond-review, security-review,
             trace-requirement (report and gate modes)
 INTEGRATE   commit-message, release-branch
-SUSTAIN     session-state, stocktake-skills (ongoing)
-UTILITY     craft-skill (any phase)
+SUSTAIN     session-state (ongoing)
 ```
 
 ## The core loop

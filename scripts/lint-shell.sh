@@ -26,7 +26,7 @@ if [ -z "$PIN" ]; then
 fi
 
 # The tracked shell scripts under skills/ and scripts/. A git glob, not a shell glob.
-mapfile -t FILES < <(git ls-files 'skills/**/*.sh' 'scripts/**/*.sh')
+mapfile -t FILES < <(git ls-files 'skills/**/*.sh' 'tools/**/*.sh' 'scripts/**/*.sh')
 if [ "${#FILES[@]}" -eq 0 ]; then
   echo "lint-shell: no shell scripts to lint."
   exit 0

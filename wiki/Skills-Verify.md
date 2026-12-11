@@ -49,18 +49,6 @@ Apply the F.I.R.S.T test-quality rubric to a test suite.
 - **Hard gate**: all enforcement checks (lint, typecheck, tests, coverage) must pass. Do
   not disable a check to reach green.
 
-### run-evals
-
-Eval-driven development. Define capability and regression evals before building.
-
-- **What it does**: defines evals with a code grader (a verify command) or a model grader
-  (an explicit rubric), and logs pass@k. (Phase: Verify.)
-- **When to use it**: before `develop-tdd` on a new feature, or when measuring agent
-  capability over runs.
-- **Note**: this skill is one of the verify-arc steps; see the workflow-order note below.
-
----
-
 ## The review chain
 
 ### audit-code

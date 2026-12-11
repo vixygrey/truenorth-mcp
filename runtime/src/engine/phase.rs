@@ -28,21 +28,20 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
         "develop-tdd"
         | "kickoff-branch"
         | "execute-group"
-        | "craft-skill"
         | "quick-fix"
         | "setup-environment"
         | "wire-ci"
         | "orchestrate-project"
         | "guard-git" => "Build",
 
-        "verify-work" | "validate-fix" | "audit-code" | "enforce-first" | "run-evals"
-        | "investigate-bug" | "fix-bug" | "inspect-quality" | "request-review"
-        | "respond-review" | "trace-requirement" | "security-review" => "Verify",
+        "verify-work" | "validate-fix" | "audit-code" | "enforce-first" | "investigate-bug"
+        | "fix-bug" | "inspect-quality" | "request-review" | "respond-review"
+        | "trace-requirement" | "security-review" => "Verify",
 
         "release-branch" | "commit-message" => "Release",
 
         "session-state" | "compose-workflow" | "delegate-task" | "dispatch-agents"
-        | "evolve-skill" | "migrate-spec" | "reset-baseline" | "stocktake-skills" => "Sustain",
+        | "migrate-spec" | "reset-baseline" => "Sustain",
 
         _ => return None,
     };
