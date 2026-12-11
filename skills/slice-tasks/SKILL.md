@@ -1,12 +1,12 @@
 ---
 name: slice-tasks
-description: "Planning spine step 2 of 3. Split scoped work into independently deliverable work items. Use it after scope-work and before plan-work. Group artifacts are conditional on the active methodology profile."
+description: "Planning spine step 2 of 3. Split scoped work into independently deliverable work items. Use it after elaborate-spec and before plan-work. Group artifacts are conditional on the active methodology profile."
 kind: prose
 ---
 
 # Slice Tasks
 
-> **Spine position:** `scope-work`, then `slice-tasks`, then `plan-work`.
+> **Spine position:** `elaborate-spec`, then `slice-tasks`, then `plan-work`.
 
 Read `.agent/profile.yml` first. Every selected scope has a work-item manifest
 named `group.yml`; the filename does not require a methodology group.
@@ -19,8 +19,7 @@ and no `group_id` or `group_kind`.
 - **Manifest write**: `group.yml` in the selected capsule, including boundaries
   and reserved specification and ledger filenames.
 - **Task registration**: call `truenorth_record_task` for each work item.
-- **Reads**: `.agent/product/scope.yml`, `.agent/tasks/release-plan.json`, and
-  `.agent/tasks/planning-context.yml` when present.
+- **Reads**: `.agent/product/scope.yml` and `.agent/tasks/release-plan.json`.
 - **Never writes**: test plans, detailed work-item specifications, task ledgers,
   or `.agent/tasks/execution-status.yml`.
 

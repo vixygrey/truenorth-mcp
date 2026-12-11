@@ -69,7 +69,7 @@ profile, or an ambiguous active task. Parse declared dependencies and preserve
 the plan's order when no dependency changes it.
 
 Run `using-truenorth` to confirm the active task and optional group. Run
-`security-review` against the selected scope. Run `assess-impact` before work on
+`security-review` against the selected scope. Run `elaborate-spec` before work on
 a shared module; risk above 7 requires `grill-me`. Run `plan-work` only when the
 selected work item lacks runnable detail.
 

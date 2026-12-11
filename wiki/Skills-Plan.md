@@ -1,7 +1,7 @@
 # Skills: Plan
 
 The Plan phase turns a scoped idea into a sequenced, verifiable set of stories and tasks.
-The core is the three-step planning spine: `scope-work`, then `slice-tasks`, then
+The core is the three-step planning spine: `elaborate-spec`, then `slice-tasks`, then
 `plan-work`. The other skills seed conventions, sequence a release, plan the tests, assess
 impact, and handle mid-flight changes.
 
@@ -14,21 +14,6 @@ alphabetical list, see [Skill index](Skill-index).
 
 Three skills run in order. Each is explicit that it is not a substitute for the others.
 
-### scope-work (spine step 1 of 3)
-
-Define what is in and out of scope, and save the bounded PRD.
-
-- **What it does**: reads the planning context and vision, interviews if needed, and writes
-  `.agent/product/scope.yml` with the core value, summary, in-scope and out-of-scope items,
-  constraints, success criteria, and references. It notes why each out-of-scope item is
-  excluded.
-- **When to use it**: before `slice-tasks` or `plan-release` on a new initiative.
-- **Inputs**: the planning context from `elaborate-spec`, the vision, the tech-stack note.
-- **Outputs**: `.agent/product/scope.yml`.
-- **Hard gate**: every in-scope item must map to a future group or story, or an explicit
-  deferral. Scope is what and why, not how; keep implementation detail out.
-- **Handoff**: `slice-tasks`, or `plan-release`.
-
 ### slice-tasks (spine step 2 of 3)
 
 Create the selected work-item manifest and define independently deliverable boundaries.
@@ -36,7 +21,7 @@ Create the selected work-item manifest and define independently deliverable boun
 - **What it does**: cuts tracer-bullet work items, registers them through
   `truenorth_record_task`, and records ids, exact registered names and commands,
   deltas, optional policy-selected estimates, and reserved filenames in `group.yml`.
-- **When to use it**: after `scope-work` and any required `plan-release` indexing,
+- **When to use it**: after `elaborate-spec` and any required `plan-release` indexing,
   before `plan-work`.
 - **Inputs**: `.agent/product/scope.yml`, the runtime task records, an indexed group
   when selected, and optional planning context.
@@ -96,7 +81,7 @@ Create and order the release index.
 
 - **What it does**: writes release metadata and optional group indexing, preserving
   runtime-owned task records and dependency order unless project policy selects otherwise.
-- **When to use it**: after `elaborate-spec` and `scope-work`.
+- **When to use it**: after `elaborate-spec` and `elaborate-spec`.
 - **Inputs**: the elaborated specification, product scope, and relevant risk reports.
 - **Outputs**: the release index only.
 - **Hard gate**: do not create capsule contents or execution status. Missing
@@ -135,22 +120,6 @@ Write the risk-scaled test architecture for one declared work-item scope.
   Missing mapping returns to `slice-tasks`; the skill cannot change boundaries,
   fabricate grouping, or write implementation artifacts.
 - **Handoff**: gate READY, next `plan-work`.
-
-### assess-impact
-
-Analyze the blast radius of a proposed change before any code is written.
-
-- **What it does**: names the target, finds dependents by grep and git history, maps them
-  to release-plan stories, lists the test coverage, classifies risk (low, medium, high),
-  and writes an impact report with a recommended action.
-- **When to use it**: before `plan-work` on a non-trivial change, when touching a shared
-  module, or when the user asks "what does this break?".
-- **Inputs**: the target symbol or file, the codebase, the release plan.
-- **Outputs**: an impact report with a risk line.
-- **Modes**: default (full), or `--lightweight` (fan-in/fan-out only, used by
-  `execute-group` as a pre-plan gate). A lightweight risk score above 7 forces a `grill-me` session first.
-- **Hard gate**: run it before `plan-work` when a change touches a module used by more than
-  one caller. Skip only for net-new code with no dependents.
 
 ### seed-conventions
 
