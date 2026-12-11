@@ -1,14 +1,26 @@
 schema_version: 1
 name: plan-work
-description: Write a detailed specification and runnable task ledger for one work item.
+description: Register tasks and write the release index, manifests, test plans, specs, and task ledgers, or route a change.
 scale: workflow
 side_effects: true
 risks: false
 effect_categories: [filesystem_read, filesystem_write]
 risk_categories: []
-preconditions: [work_item_manifest_exists]
+preconditions: [product_scope_exists]
 handoffs:
+  - skill: grill-me
+    when: external-api-unverified
+    required: false
   - skill: kickoff-branch
     when: work-plan-ready
-    required: true
-outputs: [work_item_specification, task_ledger]
+    required: false
+outputs:
+  [
+    release_index,
+    work_item_manifest,
+    registered_tasks,
+    test_plan,
+    work_item_specification,
+    task_ledger,
+    change_route,
+  ]

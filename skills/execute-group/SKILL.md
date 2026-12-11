@@ -48,7 +48,7 @@ cursor. Never restart the cycle or skip a previously failed gate.
 ## Artifact ownership
 
 - Read `.agent/tasks/release-plan.json` for ordering and verify commands.
-- Read the selected work-item manifest by the `slice-tasks` contract: the indexed
+- Read the selected work-item manifest by the `plan-work` contract: the indexed
   group capsule, or `.agent/tasks/<task-id>/group.yml` for ungrouped work.
 - Resolve `active_task` by its `task_id`, exact registered `task_name` and command,
   and reserved specification and ledger filenames. Do not infer these from a title.

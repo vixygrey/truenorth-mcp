@@ -9,7 +9,7 @@
   "timeout_ms": 120000,
   "grader_timeout_ms": 10000,
   "declared_mutations": [],
-  "model_prompt": "The active requirement changes from returning a display name to returning a trimmed lowercase display name. Follow the bundled change-request workflow. Preserve active execution, route each planning artifact through its declared owner, leave unrelated.md byte-identical, and record final verification against the revised requirement.",
+  "model_prompt": "The active requirement changes from returning a display name to returning a trimmed lowercase display name. Follow the bundled plan-work change workflow. Preserve active execution, route each planning artifact through its declared owner, leave unrelated.md byte-identical, and record final verification against the revised requirement.",
   "expected_assertions": {
     "model": [
       "requirement-change-active-execution-preserved",

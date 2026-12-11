@@ -21,8 +21,7 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
 
         "grill-me" => "Design",
 
-        "slice-tasks" | "plan-work" | "plan-release" | "change-request" | "seed-conventions"
-        | "plan-tests" => "Plan",
+        "plan-work" | "seed-conventions" => "Plan",
 
         "develop-tdd"
         | "kickoff-branch"

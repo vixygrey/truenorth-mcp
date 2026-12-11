@@ -15,8 +15,7 @@ phase hands off to the next.
 BOOTSTRAP   using-truenorth (first time only)
 DISCOVER    using-truenorth, elaborate-spec
 DESIGN      grill-me (design, docs, domain, or glossary mode)
-PLAN        slice-tasks, plan-work, plan-tests, plan-release, change-request,
-            seed-conventions
+PLAN        plan-work, seed-conventions
 INITIATE    kickoff-branch, guard-git
 EXECUTE     execute-group, develop-tdd, delegate-task, dispatch-agents
 VERIFY      verify-work
@@ -33,7 +32,7 @@ flowchart TD
     Start([new session]) --> UT[using-truenorth]
     UT --> Discover[Discover: elaborate-spec]
     Discover --> Design[Design: grill-me]
-    Design --> Plan[Plan: slice-tasks, plan-work]
+    Design --> Plan[Plan: plan-work]
     Plan --> Kickoff[kickoff-branch]
     Kickoff --> TDD[develop-tdd]
     TDD --> Verify[verify-work]
@@ -68,11 +67,11 @@ The `using-truenorth` bootstrap routes you from your situation to the first acti
 Three skills run in strict order, and each states it is not a substitute for the others.
 
 ```text
-elaborate-spec  ->  slice-tasks  ->  plan-work
+elaborate-spec  ->  plan-work
 (what/why)      (vertical slices)  (verifiable tasks)
 ```
 
-`plan-tests` slots between `slice-tasks` and `plan-work` for a P0 or P1 group.
+`plan-work` writes a test plan first for P0 or P1 work.
 `elaborate-spec` measures the impact before `plan-work` when a change touches a shared module.
 
 ## The bug-fix chain
