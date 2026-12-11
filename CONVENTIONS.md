@@ -15,7 +15,7 @@ See the "Relationship to upstream" section in `README.md`.
    not a longer instruction file. A new capability is a schema-backed tool, not more
    markdown.
 3. **Correctness is executable.** Pin load-bearing behavior with the
-   [current design's correctness properties](specs/design.md#correctness-properties)
+   [current design's correctness properties](ARCHITECTURE.md#correctness-properties)
    (P1 to P21) and a test. Prefer a property or golden test.
 4. **Deep modules, narrow interfaces.** Hide complexity behind a small public
    surface.
@@ -234,16 +234,12 @@ encode meaning in color alone. State the problem and the fix in words. Respect t
 This file is the authoritative project engineering convention and writing policy.
 It applies to every contributor and agent.
 
-1. The reviewed current specifications under `specs/` and accepted ADRs determine
-   the product contract. An explicit later accepted decision supersedes the
-   historical baseline.
+1. Accepted ADRs under `specs/adr/` determine the product contract. A later accepted
+   decision supersedes an earlier one.
 2. `CONVENTIONS.md` determines engineering and writing policy.
 3. Formatter and linter defaults determine unspecified layout.
 
-The [specification index](specs/README.md) records provenance and review status.
 A draft awaiting human review is not an accepted override.
-Recovered originals under `specs/archive/` are historical evidence, not current
-authority or present verification.
 Live execution status for this repository belongs to GitHub Issues and pull requests,
 not a narrative or an archived checkbox.
 
