@@ -564,3 +564,118 @@ fn a_workspace_without_githooks_reports_no_hook_warnings() {
     assert_eq!(report["git_hooks"]["installed"], false);
     assert_eq!(report["git_hooks"]["warnings"], serde_json::json!([]));
 }
+
+/// Write a minimal workspace manifest that records `profile`.
+fn write_manifest_profile(root: &Path, profile: &str) {
+    fs::write(
+        root.join(".agent/workspace-manifest.yml"),
+        format!(
+            "manifest_version: \"3\"\nbundle_version: \"2.0.1\"\nworkspace_schema_version: \"3\"\nprofile: {profile}\nskill_sets:\n- core\nmanaged: {{}}\n"
+        ),
+    )
+    .expect("write workspace manifest");
+}
+
+#[test]
+fn matching_profiles_report_no_mismatch() {
+    let repo = seed_complete_repo();
+    write_manifest_profile(repo.path(), "issue-per-task");
+    let output = run(
+        repo.path(),
+        &["--check-config", "--strict"],
+        Some("cargo test"),
+    );
+    let report = parse_report(&output);
+    assert!(output.status.success(), "{report}");
+    let profile = &report["profile"];
+    assert_eq!(profile["status"], "ok");
+    assert_eq!(profile["active"], "issue-per-task");
+    assert_eq!(profile["manifest"], "issue-per-task");
+    assert_eq!(profile["stale_files"], serde_json::json!([]));
+    assert_eq!(profile["warning"], Value::Null);
+}
+
+#[test]
+fn a_workspace_without_a_manifest_has_nothing_to_compare() {
+    let repo = seed_complete_repo();
+    let output = run(
+        repo.path(),
+        &["--check-config", "--strict"],
+        Some("cargo test"),
+    );
+    let report = parse_report(&output);
+    assert!(output.status.success(), "{report}");
+    assert_eq!(report["profile"]["status"], "ok");
+    assert_eq!(report["profile"]["active"], "issue-per-task");
+    assert_eq!(report["profile"]["manifest"], Value::Null);
+}
+
+#[test]
+fn a_profile_mismatch_warns_by_default_and_fails_under_strict() {
+    // Issue #680: profile.yml says issue-per-task, the manifest records generic.
+    let repo = seed_complete_repo();
+    write_manifest_profile(repo.path(), "generic");
+    let before = snapshot(repo.path());
+
+    let output = run(repo.path(), &["--check-config"], Some("cargo test"));
+    let report = parse_report(&output);
+    assert!(output.status.success(), "a mismatch only warns: {report}");
+    let profile = &report["profile"];
+    assert_eq!(profile["status"], "ok");
+    assert_eq!(profile["active"], "issue-per-task");
+    assert_eq!(profile["manifest"], "generic");
+    let stale: Vec<&str> = profile["stale_files"]
+        .as_array()
+        .expect("stale files")
+        .iter()
+        .map(|path| path.as_str().expect("path"))
+        .collect();
+    assert!(stale.contains(&".githooks/commit-msg"), "{stale:?}");
+    assert!(stale.contains(&"AGENTS.md"), "{stale:?}");
+    let message = profile["warning"]["message"].as_str().expect("warning");
+    assert!(message.contains("`issue-per-task`"), "{message}");
+    assert!(message.contains("`generic`"), "{message}");
+    assert!(
+        profile["warning"]["remediation"]
+            .as_str()
+            .expect("remediation")
+            .contains("truenorth-mcp upgrade --check")
+    );
+
+    let output = run(
+        repo.path(),
+        &["--check-config", "--strict"],
+        Some("cargo test"),
+    );
+    let report = parse_report(&output);
+    assert!(
+        !output.status.success(),
+        "--strict fails a mismatch: {report}"
+    );
+    assert_eq!(report["profile"]["status"], "error");
+    assert_eq!(report["profile"]["warning"], Value::Null);
+    assert!(
+        report["profile"]["error"]["message"]
+            .as_str()
+            .expect("error")
+            .contains("`generic`")
+    );
+    assert_eq!(snapshot(repo.path()), before, "diagnostics change nothing");
+}
+
+#[test]
+fn an_unknown_profile_name_fails_the_check() {
+    let repo = seed_complete_repo();
+    fs::write(repo.path().join(".agent/profile.yml"), "profile: sprint\n").expect("profile");
+    let output = run(repo.path(), &["--check-config"], Some("cargo test"));
+    let report = parse_report(&output);
+    assert!(!output.status.success(), "{report}");
+    assert_eq!(report["profile"]["status"], "error");
+    assert_eq!(report["profile"]["active"], Value::Null);
+    assert!(
+        report["profile"]["error"]["message"]
+            .as_str()
+            .expect("error")
+            .contains("sprint")
+    );
+}

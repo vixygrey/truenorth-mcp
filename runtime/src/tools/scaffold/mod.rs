@@ -179,6 +179,32 @@ pub fn scaffold_sources(profile: Profile) -> Vec<ScaffoldSource> {
     files
 }
 
+/// The generated files whose content differs between two profiles, sorted (issue #680).
+///
+/// These are the files that change when a workspace moves from one profile to the other.
+/// `.agent/profile.yml` is excluded, because it names the profile and is the source a
+/// comparison reads.
+pub fn profile_templated_paths(from: Profile, to: Profile) -> Vec<String> {
+    let bodies = |profile| -> std::collections::BTreeMap<String, String> {
+        scaffold_sources(profile)
+            .into_iter()
+            .map(|source| (source.path, source.body))
+            .collect()
+    };
+    let (from, to) = (bodies(from), bodies(to));
+    let mut paths: std::collections::BTreeSet<&String> = from
+        .iter()
+        .filter(|(path, body)| to.get(*path) != Some(*body))
+        .map(|(path, _)| path)
+        .collect();
+    paths.extend(to.keys().filter(|path| !from.contains_key(*path)));
+    paths
+        .into_iter()
+        .filter(|path| path.as_str() != ".agent/profile.yml")
+        .cloned()
+        .collect()
+}
+
 fn source(path: impl Into<String>, body: impl Into<String>) -> ScaffoldSource {
     ScaffoldSource {
         path: path.into(),
