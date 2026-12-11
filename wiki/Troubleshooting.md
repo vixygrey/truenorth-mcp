@@ -170,3 +170,16 @@ Evidence counts only for the current `HEAD`, so a step that passed before your l
 no longer counts. If a file is classified as implementation but is really a test, add a
 matching glob to `test_paths` in `.agent/config/gates.yml` and commit it. See
 [The commit evidence check](Install-and-connect#the-commit-evidence-check).
+
+## A harness adapter reports `edit blocked`
+
+The edit check found an edit to an implementation file while no TDD cycle is at red or
+green. Write a failing test in a test file, run `truenorth_tdd_cycle` with step `red`, then
+edit the implementation. After refactor, the next change starts at red again.
+
+If the blocked file is really a test, add a matching glob to `test_paths` in
+`.agent/config/gates.yml` and commit it. If the project keeps unit tests inside source
+files, set `inline_tests: true` instead. If the message says the call names no file path,
+the harness sent a payload shape the check does not know. Report it with the harness name
+and version. See
+[Add the edit check to an agent harness](Install-and-connect#add-the-edit-check-to-an-agent-harness).

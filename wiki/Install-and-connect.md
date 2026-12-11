@@ -171,7 +171,9 @@ test: <your-project-test-command-for-one-test>
   placeholders. `truenorth_tdd_cycle` runs it at red and green. It must contain at least
   one placeholder, so it runs only the selected test.
 - `test_paths` is optional. It replaces the default test-file patterns that the commit
-  evidence check uses. See [The commit evidence check](#the-commit-evidence-check).
+  and edit checks use. See [The commit evidence check](#the-commit-evidence-check).
+- `inline_tests` is optional. Set it to `true` to let the edit check allow implementation
+  edits before red. See [Add the edit check to an agent harness](#add-the-edit-check-to-an-agent-harness).
 
 The runtime reads the file from the committed tree at `HEAD`, not from the working tree, so
 commit it before you run a gate. An uncommitted edit has no effect, and `--check-config`
@@ -282,6 +284,38 @@ evidence check, then checks the Conventional Commits subject and, when the profi
 one, an issue id. The `post-merge` hook deletes local topic branches that are already on
 `main`. Git runs them only after `core.hooksPath` points at `.githooks`.
 
+The hooks are optional. The verify gate, CI, and the MCP tools do not depend on them,
+and the scaffold never changes your Git configuration. To check their state, run
+`truenorth-mcp --check-config` and read the `git_hooks` section:
+
+- `installed` is `true` when `.githooks/` exists.
+- `active` is `true` when the effective `core.hooksPath` resolves to `.githooks/`.
+- `hooks` lists each hook and whether it is executable.
+- `warnings` names each problem and its fix.
+
+The warnings are advisory. They never make `--check-config` exit nonzero, including
+with `--strict`.
+
+To activate the hooks, first check for an existing hook path:
+
+```bash
+git config --get core.hooksPath
+```
+
+If the command prints nothing, activate the hooks:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+If it prints a path, another tool such as Husky already manages your hooks. Keep that
+path, and call `.githooks/commit-msg` and `.githooks/post-merge` from those hooks.
+Setting `core.hooksPath` to `.githooks` replaces the other path.
+
+Git ignores a hook that is not executable. If a warning names one, run
+`chmod +x .githooks/<name>`. For a managed hook, `truenorth-mcp upgrade` also restores
+the mode.
+
 ### The commit evidence check
 
 The `commit-msg` hook runs `truenorth-mcp check-commit` on the message file. The check
@@ -317,34 +351,59 @@ check catches mistakes rather than a determined bypass. When `truenorth-mcp` is 
 check. Install the package globally, for example with `npm install -g truenorth-mcp`, so
 the hook can find it.
 
-The hooks are optional. The verify gate, CI, and the MCP tools do not depend on them,
-and the scaffold never changes your Git configuration. To check their state, run
-`truenorth-mcp --check-config` and read the `git_hooks` section:
+## Add the edit check to an agent harness
 
-- `installed` is `true` when `.githooks/` exists.
-- `active` is `true` when the effective `core.hooksPath` resolves to `.githooks/`.
-- `hooks` lists each hook and whether it is executable.
-- `warnings` names each problem and its fix.
+The commit check runs only at commit time. The edit check runs earlier: an agent harness
+calls `truenorth-mcp check-edit` before each file edit. It blocks an edit to an
+implementation file unless a `truenorth_tdd_cycle` cycle is at red or green, so code is
+written to pass a test the server saw fail. Test, build, and other files, and paths outside
+the repository, are always allowed. File classes are the same as for
+[the commit evidence check](#the-commit-evidence-check).
 
-The warnings are advisory. They never make `--check-config` exit nonzero, including
-with `--strict`.
-
-To activate the hooks, first check for an existing hook path:
-
-```bash
-git config --get core.hooksPath
-```
-
-If the command prints nothing, activate the hooks:
+The adapters are opt-in. Print one, then save it at its target path in the repository
+root. `adapters print` writes the file to stdout and its target path to stderr, and it never
+writes to the repository:
 
 ```bash
-git config core.hooksPath .githooks
+truenorth-mcp adapters print pi > .pi/extensions/truenorth-check-edit.ts
 ```
 
-If it prints a path, another tool such as Husky already manages your hooks. Keep that
-path, and call `.githooks/commit-msg` and `.githooks/post-merge` from those hooks.
-Setting `core.hooksPath` to `.githooks` replaces the other path.
+| Harness     | `adapters print` name | Target                                      |
+| ----------- | --------------------- | ------------------------------------------- |
+| Claude Code | `claude-code`         | `.claude/settings.json`                     |
+| Codex       | `codex`               | `.codex/hooks.json`                         |
+| Copilot CLI | `copilot`             | `.github/hooks/truenorth-check-edit.json`   |
+| Pi          | `pi`                  | `.pi/extensions/truenorth-check-edit.ts`    |
+| Oh My Pi    | `oh-my-pi`            | `.omp/hooks/pre/truenorth-check-edit.ts`    |
+| OpenCode    | `opencode`            | `.opencode/plugins/truenorth-check-edit.ts` |
 
-Git ignores a hook that is not executable. If a warning names one, run
-`chmod +x .githooks/<name>`. For a managed hook, `truenorth-mcp upgrade` also restores
-the mode.
+When `.claude/settings.json` or `.codex/hooks.json` already exists, add the printed
+`hooks.PreToolUse` entry to its existing list instead of replacing the file. Codex runs
+project hooks only after you trust them in `/hooks`. Pi loads project extensions only in a
+trusted project.
+
+A blocked edit returns the reason to the agent, naming the files and the step to run. When
+`truenorth-mcp` is not on `PATH`, or is a version without `check-edit`, the adapter lets
+the edit run unchecked. An edit call whose file path the check cannot read is blocked.
+
+Rust keeps unit tests in `#[cfg(test)]` blocks inside source files, so the edit check
+blocks writing one before red. Put new tests in a separate file, such as `src/foo/tests.rs`
+with `mod tests;`, or under `tests/`. To allow implementation edits before red instead, set
+`inline_tests: true` in `.agent/config/gates.yml` and commit it. Red still rejects a test
+that already passes, and the commit check still needs green.
+
+The edit check has known limits:
+
+- An agent can still change files through a shell command, which no adapter checks. The
+  commit check still applies to those changes.
+- Codex has reported `apply_patch` calls that skip hooks
+  ([openai/codex#16732](https://github.com/openai/codex/issues/16732),
+  [openai/codex#27833](https://github.com/openai/codex/issues/27833)), so treat that adapter
+  as best effort.
+- OpenCode subagent calls may skip plugin hooks
+  ([anomalyco/opencode#5894](https://github.com/anomalyco/opencode/issues/5894)). The
+  adapter uses the `tool.execute.before` plugin API.
+- The Copilot CLI documentation does not name the path field of its edit tools. The check
+  reads `path`, `file_path`, or `filePath`, and blocks an edit with none of them.
+- Oh My Pi's `sloppy` edit mode names no path the check can read, so its edits are
+  blocked. The other edit modes are supported.

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "truenorth-mcp check-edit --payload codex",
+            "statusMessage": "Checking the edit with TrueNorth"
+          }
+        ]
+      }
+    ]
+  }
+}

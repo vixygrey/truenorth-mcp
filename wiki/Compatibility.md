@@ -200,6 +200,10 @@ to regenerate it. The hook calls the new `truenorth-mcp check-commit` command, w
 no longer skip the evidence check. With an older `truenorth-mcp` on `PATH`, the hook warns
 and skips the evidence check.
 
+The same release adds `truenorth-mcp check-edit` and `truenorth-mcp adapters print
+<harness>` for the opt-in harness adapters. Nothing changes until you install an adapter.
+`check-edit` exits `2` for a blocked edit.
+
 ### Operation receipts
 
 Successful repository mutations retain their existing result fields and add a

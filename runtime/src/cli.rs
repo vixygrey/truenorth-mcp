@@ -25,11 +25,12 @@ use truenorth_mcp::engine::mutation::acquire_worktree_lease;
 use truenorth_mcp::engine::profile;
 use truenorth_mcp::engine::workspace_upgrade::bundle::PackageBundle;
 use truenorth_mcp::engine::workspace_upgrade::manifest::WorkspaceManifest;
+use truenorth_mcp::engine::{adapters, edit_check, edit_payload};
 use truenorth_mcp::tools::scaffold::{
     apply_workspace_upgrade, bootstrap_project, plan_workspace_upgrade, profile_templated_paths,
 };
 
-const USAGE: &str = "usage: truenorth-mcp [--version | --check-config [--strict] | init --bundle-dir <path> [--profile <name>] [--skill-set <name>]... | upgrade [--check] --bundle-dir <path> [--add-skill-set <name>]... [--remove-skill-set <name>]... | migrate-cockpit-json (--check | --resume | --rollback) | skills list --bundle-dir <path> | check-commit [<message-file>]]";
+const USAGE: &str = "usage: truenorth-mcp [--version | --check-config [--strict] | init --bundle-dir <path> [--profile <name>] [--skill-set <name>]... | upgrade [--check] --bundle-dir <path> [--add-skill-set <name>]... [--remove-skill-set <name>]... | migrate-cockpit-json (--check | --resume | --rollback) | skills list --bundle-dir <path> | check-commit [<message-file>] | check-edit (--payload <harness> | <path>...) | adapters print <harness>]";
 
 /// The operation requested by the process arguments.
 #[derive(Debug, PartialEq, Eq)]
@@ -79,6 +80,25 @@ pub enum Mode {
         /// The commit message file Git passes to the `commit-msg` hook.
         message_file: Option<PathBuf>,
     },
+    /// Check a file edit against the edit rule (issue #695).
+    CheckEdit {
+        /// What to check: explicit paths, or a harness payload on stdin.
+        input: EditInput,
+    },
+    /// Print a harness adapter for the edit check (issue #695).
+    AdaptersPrint {
+        /// The harness to print the adapter for.
+        harness: edit_payload::Harness,
+    },
+}
+
+/// The input of `check-edit`.
+#[derive(Debug, PartialEq, Eq)]
+pub enum EditInput {
+    /// Paths from the command line, relative to the current directory.
+    Paths(Vec<String>),
+    /// A harness's pre-edit hook payload on stdin.
+    Payload(edit_payload::Harness),
 }
 
 /// Parse the supported command-line modes.
@@ -106,6 +126,23 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Mode, String
             parse_skills_list(rest)
         }
         [command] if command == "check-commit" => Ok(Mode::CheckCommit { message_file: None }),
+        [command, flag, harness] if command == "check-edit" && flag == "--payload" => {
+            parse_harness(harness).map(|harness| Mode::CheckEdit {
+                input: EditInput::Payload(harness),
+            })
+        }
+        [command, print, harness] if command == "adapters" && print == "print" => {
+            parse_harness(harness).map(|harness| Mode::AdaptersPrint { harness })
+        }
+        [command, paths @ ..]
+            if command == "check-edit"
+                && !paths.is_empty()
+                && paths.iter().all(|path| !path.starts_with('-')) =>
+        {
+            Ok(Mode::CheckEdit {
+                input: EditInput::Paths(paths.to_vec()),
+            })
+        }
         [command, file] if command == "check-commit" && !file.starts_with('-') => {
             Ok(Mode::CheckCommit {
                 message_file: Some(PathBuf::from(file)),
@@ -306,6 +343,16 @@ pub fn recover_cockpit_json_migration(rollback: bool) -> ExitCode {
     }
 }
 
+fn parse_harness(name: &str) -> Result<edit_payload::Harness, String> {
+    edit_payload::Harness::parse(name).ok_or_else(|| {
+        let names: Vec<&str> = edit_payload::Harness::ALL
+            .iter()
+            .map(|harness| harness.name())
+            .collect();
+        format!("unknown harness `{name}`; use one of {}", names.join(", "))
+    })
+}
+
 fn parse_skills_list(args: &[String]) -> Result<Mode, String> {
     match args {
         [flag, path] if flag == "--bundle-dir" => Ok(Mode::SkillsList {
@@ -370,6 +417,94 @@ pub fn check_commit(message_file: Option<PathBuf>) -> ExitCode {
             blocked
         }
     }
+}
+
+/// The `check-edit` exit status for a blocked or uncheckable edit. Claude Code and Codex
+/// treat exit 2 as a block and any other failure as a hook error that lets the call run.
+pub const CHECK_EDIT_BLOCKED: u8 = 2;
+
+/// Check a file edit against the edit rule.
+///
+/// The repository root is the Git top level of the current directory. Exits 0 to allow and
+/// [`CHECK_EDIT_BLOCKED`] with the reason on stderr to block. A payload or state that
+/// cannot be read also blocks, so an unknown payload shape is not let through unchecked.
+/// For Copilot CLI, the block is also written to stdout as its deny decision, which is how
+/// that harness passes a reason to the model.
+pub fn check_edit(input: EditInput) -> ExitCode {
+    let harness = match &input {
+        EditInput::Payload(harness) => Some(*harness),
+        EditInput::Paths(_) => None,
+    };
+    let block = |reason: String| {
+        eprintln!("truenorth-mcp: edit blocked: {reason}");
+        if harness == Some(edit_payload::Harness::Copilot) {
+            println!(
+                "{}",
+                serde_json::json!({
+                    "permissionDecision": "deny",
+                    "permissionDecisionReason": format!("truenorth-mcp: {reason}"),
+                })
+            );
+        }
+        ExitCode::from(CHECK_EDIT_BLOCKED)
+    };
+    let current = match std::env::current_dir() {
+        Ok(path) => path,
+        Err(error) => return block(format!("could not resolve the current directory: {error}")),
+    };
+    let (base, paths) = match input {
+        EditInput::Paths(paths) => (current.clone(), paths),
+        EditInput::Payload(harness) => {
+            let mut payload = String::new();
+            if let Err(error) = std::io::Read::read_to_string(&mut std::io::stdin(), &mut payload) {
+                return block(format!("could not read the hook payload: {error}"));
+            }
+            match edit_payload::parse(harness, &payload) {
+                Ok(request) => (
+                    request.cwd.unwrap_or_else(|| current.clone()),
+                    request.paths,
+                ),
+                Err(error) => return block(error),
+            }
+        }
+    };
+    if paths.is_empty() {
+        return ExitCode::SUCCESS;
+    }
+    let repo_root = git_top_level(&current).unwrap_or(current);
+    match edit_check::check(&repo_root, &base, &paths) {
+        Ok(edit_check::Verdict::Allowed(_)) => ExitCode::SUCCESS,
+        Ok(edit_check::Verdict::Blocked(reason)) => block(reason),
+        Err(error) => block(format!("could not check the edit: {error}")),
+    }
+}
+
+/// Print a harness adapter to stdout and its target path to stderr, so the file can be
+/// redirected into place. Nothing is written to the repository.
+pub fn print_adapter(harness: edit_payload::Harness) -> ExitCode {
+    let adapter = adapters::adapter(harness);
+    eprintln!(
+        "truenorth-mcp: save this as {} in the repository root{}.",
+        adapter.target,
+        if adapter.target.ends_with(".json") && harness != edit_payload::Harness::Copilot {
+            ", or merge its `hooks` entry into the existing file"
+        } else {
+            ""
+        }
+    );
+    print!("{}", adapter.contents);
+    ExitCode::SUCCESS
+}
+
+/// The Git top level of `dir`, or `None` outside a work tree.
+fn git_top_level(dir: &std::path::Path) -> Option<PathBuf> {
+    let output = std::process::Command::new("git")
+        .args(["rev-parse", "--show-toplevel"])
+        .current_dir(dir)
+        .output()
+        .ok()?;
+    let text = String::from_utf8(output.stdout).ok()?;
+    (output.status.success() && !text.trim().is_empty()).then(|| PathBuf::from(text.trim()))
 }
 
 /// Inspect the configuration without starting the server or running a gate command.

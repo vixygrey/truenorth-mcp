@@ -209,3 +209,37 @@ fn check_commit_takes_an_optional_message_file() {
     assert!(parse_args(["check-commit".to_string(), "--strict".to_string()]).is_err());
     assert!(parse_args(["check-commit".to_string(), "a".to_string(), "b".to_string()]).is_err());
 }
+#[test]
+fn check_edit_takes_paths_or_a_harness_payload() {
+    let args = |list: &[&str]| parse_args(list.iter().map(|arg| (*arg).to_string()));
+    assert_eq!(
+        args(&["check-edit", "src/a.rs", "tests/b.rs"]).expect("paths"),
+        Mode::CheckEdit {
+            input: EditInput::Paths(vec!["src/a.rs".to_string(), "tests/b.rs".to_string()]),
+        }
+    );
+    assert_eq!(
+        args(&["check-edit", "--payload", "claude-code"]).expect("payload"),
+        Mode::CheckEdit {
+            input: EditInput::Payload(edit_payload::Harness::ClaudeCode),
+        }
+    );
+    let unknown = args(&["check-edit", "--payload", "cursor"]).expect_err("unknown harness");
+    assert!(unknown.contains("oh-my-pi"), "{unknown}");
+    assert!(args(&["check-edit"]).is_err(), "a path is required");
+    assert!(args(&["check-edit", "--payload"]).is_err());
+    assert!(args(&["check-edit", "a.rs", "--strict"]).is_err());
+}
+#[test]
+fn adapters_print_names_one_harness() {
+    let args = |list: &[&str]| parse_args(list.iter().map(|arg| (*arg).to_string()));
+    assert_eq!(
+        args(&["adapters", "print", "opencode"]).expect("print"),
+        Mode::AdaptersPrint {
+            harness: edit_payload::Harness::OpenCode,
+        }
+    );
+    assert!(args(&["adapters", "print", "cursor"]).is_err());
+    assert!(args(&["adapters", "print"]).is_err());
+    assert!(args(&["adapters", "install", "pi"]).is_err());
+}
