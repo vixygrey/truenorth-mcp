@@ -330,6 +330,15 @@ pub fn check_config(strict: bool) -> ExitCode {
     if report.ready() {
         ExitCode::SUCCESS
     } else {
+        // Name the failed sections on stderr, so a CI log shows the cause without the JSON
+        // being read (issue #652). Each named section carries its own remediation.
+        eprintln!(
+            "truenorth-mcp: --check-config failed: {}. Each named section in the report gives its fix.",
+            report.failed_checks.join(", ")
+        );
+        for (name, message) in report.failure_messages() {
+            eprintln!("truenorth-mcp: {name}: {message}");
+        }
         ExitCode::FAILURE
     }
 }
@@ -346,6 +355,8 @@ struct DiagnosticReport {
     token_caps: TokenCapsReport,
     verify_gate: VerifyGateReport,
     rules_config: Option<truenorth_mcp::config::rules_schema::RulesConfigInspection>,
+    /// The names of the sections that fail the check, in report order (issue #652).
+    failed_checks: Vec<&'static str>,
     /// Advisory only: hooks are optional enforcement, so this never affects readiness.
     git_hooks: Option<git_hooks::GitHooksInspection>,
 }
@@ -369,8 +380,10 @@ impl DiagnosticReport {
                     token_caps: token_caps_report(&path),
                     verify_gate,
                     rules_config: Some(rules_inspection),
+                    failed_checks: Vec::new(),
                     git_hooks: Some(git_hooks::inspect(&path)),
                 }
+                .with_failed_checks()
             }
             Err(error) => Self {
                 package: PackageReport::current(),
@@ -383,24 +396,67 @@ impl DiagnosticReport {
                 token_caps: TokenCapsReport::skipped("repository root could not be resolved"),
                 verify_gate,
                 rules_config: None,
+                failed_checks: Vec::new(),
                 git_hooks: None,
-            },
+            }
+            .with_failed_checks(),
         }
     }
 
     fn ready(&self) -> bool {
-        let rules_ok = match &self.rules_config {
-            Some(inspection) => inspection.errors.is_empty(),
-            None => true,
-        };
-        self.repository_root.status == Status::Ok
-            && self.layout.status == Status::Ok
-            && self.profile.status != Status::Error
-            && self.backlog.status == Status::Ok
-            && self.features.status == Status::Ok
-            && self.token_caps.status == Status::Ok
-            && self.verify_gate.status == Status::Ok
-            && rules_ok
+        self.failed_checks.is_empty()
+    }
+
+    /// The error message of each failed section, in report order. Messages never contain
+    /// configured command or environment values.
+    fn failure_messages(&self) -> Vec<(&'static str, String)> {
+        let error = |report: &Option<ErrorReport>| report.as_ref().map(|e| e.message.clone());
+        let mut messages = Vec::new();
+        for name in &self.failed_checks {
+            let message = match *name {
+                "repository_root" => error(&self.repository_root.error),
+                "layout" => error(&self.layout.error),
+                "profile" => error(&self.profile.error),
+                "backlog" => error(&self.backlog.error),
+                "features" => error(&self.features.error),
+                "token_caps" => error(&self.token_caps.error),
+                "verify_gate" => error(&self.verify_gate.error),
+                "rules_config" => self
+                    .rules_config
+                    .as_ref()
+                    .map(|inspection| inspection.errors.join("; ")),
+                _ => None,
+            };
+            if let Some(message) = message {
+                messages.push((*name, message));
+            }
+        }
+        messages
+    }
+
+    /// Record the name of every section that fails the check.
+    ///
+    /// Readiness reads this list, so the exit code and the reported names cannot disagree.
+    /// The profile section passes when it is skipped; every other section must be `ok`.
+    fn with_failed_checks(mut self) -> Self {
+        let rules_failed = self
+            .rules_config
+            .as_ref()
+            .is_some_and(|inspection| !inspection.errors.is_empty());
+        self.failed_checks = [
+            ("repository_root", self.repository_root.status != Status::Ok),
+            ("layout", self.layout.status != Status::Ok),
+            ("profile", self.profile.status == Status::Error),
+            ("backlog", self.backlog.status != Status::Ok),
+            ("features", self.features.status != Status::Ok),
+            ("token_caps", self.token_caps.status != Status::Ok),
+            ("verify_gate", self.verify_gate.status != Status::Ok),
+            ("rules_config", rules_failed),
+        ]
+        .into_iter()
+        .filter_map(|(name, failed)| failed.then_some(name))
+        .collect();
+        self
     }
 }
 
@@ -821,8 +877,9 @@ impl VerifyGateReport {
                     invalid_names: Vec::new(),
                 },
                 error: Some(ErrorReport::new(
-                    "no verify command configured".to_string(),
-                    "Set TRUENORTH_VERIFY_CMD to the project verify or test command.",
+                    "TRUENORTH_VERIFY_CMD is not set, so truenorth_verify_gate cannot run."
+                        .to_string(),
+                    "Set TRUENORTH_VERIFY_CMD to this project's own verify or test command in the MCP client environment. In CI, set it in the job environment before running --check-config.",
                 )),
             },
             Err(error) => Self {

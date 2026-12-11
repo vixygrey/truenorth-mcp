@@ -82,7 +82,11 @@ pub fn bootstrap_project(
         .map_err(|error| format!("could not seed `.agent/workspace-manifest.yml`: {error}"))?;
     emissions.push(Emission::Wrote(".agent/workspace-manifest.yml".to_string()));
 
-    Ok(result_json(profile, &emissions))
+    Ok(result_json(
+        profile,
+        &emissions,
+        crate::config::verify_command().is_some(),
+    ))
 }
 
 const BOOTSTRAP_TARGETS: [&str; 7] = [

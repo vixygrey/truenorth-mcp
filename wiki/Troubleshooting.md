@@ -11,9 +11,10 @@ truenorth-mcp --version
 truenorth-mcp --check-config
 ```
 
-`--check-config` returns a JSON report and exits nonzero when a required check fails. It
-reports an actionable fix for a missing repository root, invalid layout, unreadable feature
-configuration, missing verify command, or invalid gate environment name. It reads
+`--check-config` returns a JSON report and exits nonzero when a required check fails. The
+`failed_checks` list names each failing section, and stderr repeats each name with its
+error. It reports an actionable fix for a missing repository root, invalid layout,
+unreadable feature configuration, missing verify command, or invalid gate environment name. It reads
 configuration only. It does not start the MCP server, mutate the workspace, run the verify
 command, or print configured command or environment values.
 
@@ -141,7 +142,10 @@ activate them without replacing another hook manager's path.
 
 `truenorth_verify_gate` accepts only a lifecycle phase. It runs the operator-configured
 project command and passes only when the server observes exit code `0`. Set
-`TRUENORTH_VERIFY_CMD` in the MCP client environment. If the command needs a non-default
+`TRUENORTH_VERIFY_CMD` in the MCP client environment. A CI job that runs `--check-config`
+needs the same variable. See
+[Set the same command in CI](Install-and-connect#set-the-same-command-in-ci). If the
+command needs a non-default
 environment variable, add its name to `TRUENORTH_GATE_ENV_ALLOWLIST`. Run
 `truenorth-mcp --check-config`, then restart the client. Credential-like and
 `TRUENORTH_*` names are rejected. See

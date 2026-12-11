@@ -179,6 +179,26 @@ it:
 
 `TRUENORTH_ROOT` is optional when the client starts in the repository root.
 `TRUENORTH_VERIFY_CMD` is required and must name the project's verify or test command.
+TrueNorth never chooses the command for you. `init` and `truenorth_scaffold_project`
+report whether it is set in their `verify_gate` result, and name the setting when it is
+missing.
+
+### Set the same command in CI
+
+A CI job that runs `--check-config --strict` needs the same `TRUENORTH_VERIFY_CMD` as the
+client. Without it, the check exits nonzero even when the layout and backlog are healthy.
+The report lists the failing sections in `failed_checks`, and stderr names each one with
+its error. Set the project's real command in the job environment. For a GitHub Actions
+job in a Rust project:
+
+```yaml
+- name: Check the TrueNorth configuration
+  env:
+    TRUENORTH_VERIFY_CMD: cargo test --locked
+  run: npx -y truenorth-mcp --check-config --strict
+```
+
+Replace `cargo test --locked` with the command your client config uses.
 The command's first executable is automatically allowlisted.
 `TRUENORTH_GATE_ALLOWLIST` is an optional comma-separated extension to the command
 allowlist. It checks only the first command token and is not a security boundary for shell

@@ -95,7 +95,15 @@ impl TrueNorthServer {
                 .map_err(receipt_error)?;
         let response = result::success(
             vec![ContentBlock::text(
-                receipt::attach(result_json(profile, &emissions), receipt).to_string(),
+                receipt::attach(
+                    result_json(
+                        profile,
+                        &emissions,
+                        crate::config::verify_command().is_some(),
+                    ),
+                    receipt,
+                )
+                .to_string(),
             )],
             self.ctx.token_caps,
         )?;
@@ -360,7 +368,15 @@ fn receipt_error(error: String) -> ErrorData {
 }
 
 /// Build the tool result JSON from the emission outcomes.
-pub(super) fn result_json(profile: Profile, emissions: &[Emission]) -> serde_json::Value {
+/// The next step when the verify command is not configured (issue #652). It names the
+/// setting and never suggests a command, because the operator owns the command.
+const VERIFY_GATE_NEXT_STEP: &str = "Set TRUENORTH_VERIFY_CMD to this project's own verify or test command in the MCP client environment, and in any CI job that runs `truenorth-mcp --check-config`.";
+
+pub(super) fn result_json(
+    profile: Profile,
+    emissions: &[Emission],
+    verify_configured: bool,
+) -> serde_json::Value {
     let wrote: Vec<&str> = emissions
         .iter()
         .filter_map(|e| match e {
@@ -381,6 +397,11 @@ pub(super) fn result_json(profile: Profile, emissions: &[Emission]) -> serde_jso
         "skipped": skipped,
         // The scaffold prints this command for the human to run; it never runs it (R5.7).
         "next_step": HOOKS_PATH_COMMAND,
+        "verify_gate": {
+            "configured": verify_configured,
+            "setting": crate::config::VERIFY_CMD_ENV,
+            "next_step": (!verify_configured).then_some(VERIFY_GATE_NEXT_STEP),
+        },
     })
 }
 
