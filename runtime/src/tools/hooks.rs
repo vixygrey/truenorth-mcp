@@ -11,7 +11,7 @@
 //!
 //! Requirements: 6.1 to 6.10, 7.1 to 7.8. Design: agent-workspace-profiles §6, §7.
 
-use crate::engine::profile::Profile;
+use crate::engine::profile::{COMMIT_TYPES, Profile};
 
 /// The trunk branch the post-merge sweep runs on and never deletes.
 const TRUNK_BRANCH: &str = "main";
@@ -45,7 +45,7 @@ case "$subject" in
 esac
 
 # Conventional Commits type set and format (Requirements 6.3, 6.4, 6.5).
-types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+types='{commit_types}'
 if ! printf '%s' "$subject" | grep -Eq "^($types)(\([a-z0-9._-]+\))?!?: .+"; then
   echo "commit-msg: subject must be 'type(scope): description'." >&2
   echo "  allowed types: $types" >&2
@@ -65,6 +65,7 @@ exit 0
 "##,
         profile_name = profile.name,
         require_issue_id = require_issue_id,
+        commit_types = COMMIT_TYPES,
     )
 }
 
@@ -73,8 +74,16 @@ exit 0
 /// The hook sweeps only while on the trunk (Requirement 7.2). On a detached HEAD or an
 /// undeterminable branch it exits 0 and deletes nothing (Requirement 7.3). It deletes a
 /// local topic branch only when the branch matches the profile pattern and is provably
-/// present on the trunk, where provably present means the tip is an ancestor of the trunk
-/// tip or `git diff trunk..branch` reports no differences (Requirements 7.4, 7.5). It
+/// present on the trunk (Requirements 7.4, 7.5). Provably present means one of:
+///
+/// - the branch tip is an ancestor of the trunk tip;
+/// - `git diff trunk..branch` reports no differences;
+/// - merging the branch into the trunk would produce exactly the trunk's current tree,
+///   so the branch adds nothing the trunk lacks. This proves a squash merge after the
+///   trunk has moved on (issue #681). It needs `git merge-tree --write-tree` (Git 2.38
+///   or later). Without it the check fails and the first two proofs still apply.
+///
+/// The profile pattern accepts every Conventional Commits type (issue #678). The hook
 /// never deletes the current branch or the trunk (Requirement 7.6), and retains any
 /// branch not provably present (Requirement 7.8).
 pub fn post_merge_hook(profile: Profile) -> String {
@@ -93,15 +102,26 @@ current=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)
 # Sweep only while on the trunk (Requirement 7.2).
 [ "$current" != "$TRUNK" ] && exit 0
 
+trunk_tree=$(git rev-parse "$TRUNK^{{tree}}")
+# Merging the branch into the trunk yields the trunk's own tree, so the branch adds
+# nothing (issue #681). A conflicted merge exits non-zero, and Git before 2.38 rejects
+# --write-tree, so both cases fail this proof and the branch is retained.
+merge_is_no_op() {{
+  merged=$(git merge-tree --write-tree "$TRUNK" "$1" 2>/dev/null) || return 1
+  [ "$(printf '%s\n' "$merged" | head -n1)" = "$trunk_tree" ]
+}}
+
 git for-each-ref --format='%(refname:short)' refs/heads | while read -r b; do
   # Never the current branch or the trunk (Requirement 7.6).
   [ "$b" = "$current" ] && continue
   [ "$b" = "$TRUNK" ] && continue
   # Match the profile branch pattern (Requirement 7.7).
   printf '%s' "$b" | grep -Eq "$BRANCH_PATTERN" || continue
-  # Provably present: ancestor of trunk OR empty diff trunk..branch (Requirement 7.4).
+  # Provably present: ancestor of trunk, empty diff trunk..branch, or a no-op merge
+  # (Requirement 7.4, issue #681).
   if git merge-base --is-ancestor "$b" "$TRUNK" 2>/dev/null \
-     || [ -z "$(git diff "$TRUNK".."$b")" ]; then
+     || [ -z "$(git diff "$TRUNK".."$b")" ] \
+     || merge_is_no_op "$b"; then
     git branch -D "$b"          # delete only the provably-merged branch (Requirement 7.5)
   fi
   # Otherwise retain the branch (Requirement 7.8).

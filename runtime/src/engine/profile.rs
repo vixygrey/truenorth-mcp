@@ -74,11 +74,25 @@ pub struct Profile {
     pub rule: GroupingRule,
     /// The starter file set seeded under `.agent/` for this profile.
     pub starter_files: &'static [&'static str],
-    /// The branch-name pattern the post-merge sweep matches (Requirement 7.7).
+    /// The branch-name pattern the post-merge sweep matches (Requirement 7.7). It is
+    /// built from [`COMMIT_TYPES`], so every commit type names a sweepable branch.
     pub branch_pattern: &'static str,
     /// Whether the commit-msg hook requires an id reference (Requirement 6.6).
     pub require_issue_id: bool,
 }
+
+/// The Conventional Commits types, as one `|`-separated literal (issue #678).
+///
+/// A macro, not a `const`, so `concat!` can build each profile's `branch_pattern` and
+/// the `commit-msg` hook's type list from the same text at compile time.
+macro_rules! commit_types {
+    () => {
+        "feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert"
+    };
+}
+
+/// The Conventional Commits types the `commit-msg` hook accepts.
+pub const COMMIT_TYPES: &str = commit_types!();
 
 /// The epic-based profile: required epic grouping.
 pub const EPIC_BASED: Profile = Profile {
@@ -86,7 +100,7 @@ pub const EPIC_BASED: Profile = Profile {
     vocab: GroupingVocab::Epic,
     rule: GroupingRule::Required,
     starter_files: &["tasks/release-plan.json", "tasks/backlog.yml"],
-    branch_pattern: r"^(feat|fix)/e[0-9]+",
+    branch_pattern: concat!("^(", commit_types!(), ")/e[0-9]+"),
     require_issue_id: true,
 };
 
@@ -96,7 +110,7 @@ pub const ISSUE_PER_TASK: Profile = Profile {
     vocab: GroupingVocab::Ticket,
     rule: GroupingRule::Optional,
     starter_files: &["tasks/backlog.yml"],
-    branch_pattern: r"^(feat|fix|chore)/",
+    branch_pattern: concat!("^(", commit_types!(), ")/"),
     require_issue_id: true,
 };
 
@@ -106,7 +120,7 @@ pub const KANBAN: Profile = Profile {
     vocab: GroupingVocab::None,
     rule: GroupingRule::Optional,
     starter_files: &["tasks/backlog.yml"],
-    branch_pattern: r"^(feat|fix|chore)/",
+    branch_pattern: concat!("^(", commit_types!(), ")/"),
     require_issue_id: false,
 };
 
@@ -116,7 +130,7 @@ pub const MILESTONE_BASED: Profile = Profile {
     vocab: GroupingVocab::Milestone,
     rule: GroupingRule::Required,
     starter_files: &["tasks/release-plan.json"],
-    branch_pattern: r"^(feat|fix)/m[0-9]+",
+    branch_pattern: concat!("^(", commit_types!(), ")/m[0-9]+"),
     require_issue_id: true,
 };
 
@@ -126,7 +140,7 @@ pub const GENERIC: Profile = Profile {
     vocab: GroupingVocab::None,
     rule: GroupingRule::Optional,
     starter_files: &["tasks/backlog.yml"],
-    branch_pattern: r"^(feat|fix|chore)/",
+    branch_pattern: concat!("^(", commit_types!(), ")/"),
     require_issue_id: false,
 };
 

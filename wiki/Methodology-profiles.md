@@ -58,4 +58,29 @@ hooks, and the `.github/` issue templates for that profile. An absent name uses
 `issue-per-task`. The issue templates carry a grouping field only when the profile groups
 by epic or milestone, and omit the id field when the profile requires no id.
 
+## Branch cleanup after a merge
+
+The generated `post-merge` hook runs only on `main`. It deletes a local branch when the
+name matches the profile pattern and the branch is provably on `main`. A branch name
+starts with a Conventional Commits type, the same types that the `commit-msg` hook
+accepts: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`,
+`chore`, and `revert`.
+
+| Profile                               | Branch pattern     | Example         |
+| ------------------------------------- | ------------------ | --------------- |
+| `issue-per-task`, `kanban`, `generic` | `<type>/`          | `docs/readme`   |
+| `epic-based`                          | `<type>/e<number>` | `feat/e12-auth` |
+| `milestone-based`                     | `<type>/m<number>` | `fix/m3-login`  |
+
+A branch is provably on `main` when one of these is true:
+
+- The branch tip is an ancestor of `main`.
+- `git diff main..<branch>` is empty.
+- Merging the branch into `main` would produce the current `main` tree. This check finds
+  a squash-merged branch after `main` has moved on. It needs Git 2.38 or later. With an
+  older Git, the hook uses only the first two checks.
+
+The hook keeps every other branch, including a squash-merged branch whose change was
+later reverted on `main`.
+
 See [The lifecycle](The-lifecycle) for recording and advancing work under a profile.
