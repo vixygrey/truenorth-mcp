@@ -7,6 +7,16 @@
 //! Requirements: 2.6, 2.8, 2.9, 2.10.
 
 use super::*;
+use crate::tools::receipt::GateStatus;
+
+/// The agent-supplied red command the receipt mapping tests describe.
+fn agent_command() -> ResolvedCommand {
+    ResolvedCommand {
+        command: "false".to_string(),
+        source: CommandSource::Agent,
+        config_commit: None,
+    }
+}
 use std::{fs, sync::Arc};
 use tempfile::tempdir;
 
@@ -73,7 +83,7 @@ fn red_stage_timeout_does_not_satisfy_expected_failure() {
         diagnostic: None,
     };
     assert!(!red_expectation_met(&timeout));
-    let receipt = gate_receipt(&timeout, true);
+    let receipt = GateReceipt::observed(&timeout, GateExpectation::Nonzero, &agent_command());
     assert_eq!(receipt.status, GateStatus::Timeout);
     assert_eq!(receipt.expectation, GateExpectation::Nonzero);
 }
@@ -108,6 +118,16 @@ async fn public_red_step_records_only_an_observed_failure() {
     assert_eq!(response["receipt"]["operation"], "truenorth_tdd_cycle");
     assert_eq!(response["receipt"]["gate"]["status"], "failure");
     assert_eq!(response["receipt"]["gate"]["expectation"], "nonzero");
+    // Issue #692: red still runs the agent's command until #693, and the receipt says so.
+    assert_eq!(response["receipt"]["gate"]["command_source"], "agent");
+    assert_eq!(
+        response["receipt"]["gate"]["command_sha256"],
+        crate::engine::digest::sha256(b"false")
+    );
+    assert_eq!(
+        response["receipt"]["gate"]["config_commit"],
+        serde_json::Value::Null
+    );
     let state =
         fs::read(failed_test_dir.path().join(".agent/tasks/state.json")).expect("read state bytes");
     assert_eq!(
@@ -387,7 +407,7 @@ fn gate_receipt_maps_pass_failure_and_both_expectations() {
         remediation_hints: Vec::new(),
         diagnostic: None,
     };
-    let receipt = gate_receipt(&pass, false);
+    let receipt = GateReceipt::observed(&pass, GateExpectation::Zero, &agent_command());
     assert_eq!(receipt.status, GateStatus::Pass);
     assert_eq!(receipt.expectation, GateExpectation::Zero);
 
@@ -399,7 +419,7 @@ fn gate_receipt_maps_pass_failure_and_both_expectations() {
         remediation_hints: Vec::new(),
         diagnostic: None,
     };
-    let receipt = gate_receipt(&failure, true);
+    let receipt = GateReceipt::observed(&failure, GateExpectation::Nonzero, &agent_command());
     assert_eq!(receipt.status, GateStatus::Failure);
     assert_eq!(receipt.expectation, GateExpectation::Nonzero);
 }

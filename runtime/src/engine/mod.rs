@@ -15,6 +15,7 @@ pub mod digest;
 pub mod features;
 pub mod gate_diagnostics;
 pub mod gate_runner;
+pub mod gates_config;
 pub mod git;
 pub mod git_hooks;
 pub mod graph;

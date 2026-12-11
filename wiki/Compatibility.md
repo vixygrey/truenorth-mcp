@@ -222,10 +222,15 @@ sessions, compare `operation` and the `changes` digests, and record the session 
 Git commit beside the receipt.
 
 Gate operations add `receipt.gate` with `status` (`pass`, `failure`, or `timeout`),
-`expectation` (`zero` or `nonzero`), `duration_ms`, and nullable `exit_code`.
-Gate failures carry the same receipt in MCP error data beside `remediation_hints`.
-The configured command is never returned. Mutation failures remain MCP errors and do
-not return a success receipt.
+`expectation` (`zero` or `nonzero`), `duration_ms`, and nullable `exit_code`. It also records
+the command's provenance:
+
+- `command_source`: `repository`, `environment`, or `agent`
+- `command_sha256`: the SHA-256 of the exact command
+- `config_commit`: the `HEAD` commit of the repository command, or `null`
+  Gate failures carry the same receipt in MCP error data beside `remediation_hints`.
+  The configured command is never returned. Mutation failures remain MCP errors and do
+  not return a success receipt.
 
 A deprecation must identify its replacement, removal version, and migration action.
 A release that contains a breaking change must include the migration notes in its

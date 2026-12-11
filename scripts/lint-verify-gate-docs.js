@@ -21,7 +21,9 @@ const forbiddenPatterns = [
 ];
 const requiredConfigurationNames = [
   'TRUENORTH_ROOT',
+  '.agent/config/gates.yml',
   'TRUENORTH_VERIFY_CMD',
+  'TRUENORTH_TEST_CMD',
   'TRUENORTH_GATE_ALLOWLIST',
   'TRUENORTH_GATE_ENV_ALLOWLIST',
 ];

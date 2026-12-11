@@ -99,7 +99,11 @@ impl TrueNorthServer {
                     result_json(
                         profile,
                         &emissions,
-                        crate::config::verify_command().is_some(),
+                        crate::engine::gates_config::resolve(
+                            &self.ctx.repo_root,
+                            crate::engine::gates_config::GateKind::Verify,
+                        )
+                        .is_ok(),
                     ),
                     receipt,
                 )
@@ -368,9 +372,9 @@ fn receipt_error(error: String) -> ErrorData {
 }
 
 /// Build the tool result JSON from the emission outcomes.
-/// The next step when the verify command is not configured (issue #652). It names the
-/// setting and never suggests a command, because the operator owns the command.
-const VERIFY_GATE_NEXT_STEP: &str = "Set TRUENORTH_VERIFY_CMD to this project's own verify or test command in the MCP client environment, and in any CI job that runs `truenorth-mcp --check-config`.";
+/// The next step when the verify command is not configured (issues #652, #692). It names
+/// the gates file and never suggests a command, because the project chooses its command.
+const VERIFY_GATE_NEXT_STEP: &str = "Add `verify: <this project's verify or test command>` to .agent/config/gates.yml and commit it, so every client and CI job runs the same command. TRUENORTH_VERIFY_CMD overrides it for one client.";
 
 pub(super) fn result_json(
     profile: Profile,
@@ -399,7 +403,8 @@ pub(super) fn result_json(
         "next_step": HOOKS_PATH_COMMAND,
         "verify_gate": {
             "configured": verify_configured,
-            "setting": crate::config::VERIFY_CMD_ENV,
+            "setting": crate::engine::gates_config::GATES_REL_PATH,
+            "override": crate::config::VERIFY_CMD_ENV,
             "next_step": (!verify_configured).then_some(VERIFY_GATE_NEXT_STEP),
         },
     })

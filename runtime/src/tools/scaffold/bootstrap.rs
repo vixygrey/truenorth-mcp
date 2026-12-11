@@ -85,7 +85,11 @@ pub fn bootstrap_project(
     Ok(result_json(
         profile,
         &emissions,
-        crate::config::verify_command().is_some(),
+        crate::engine::gates_config::resolve(
+            repo_root,
+            crate::engine::gates_config::GateKind::Verify,
+        )
+        .is_ok(),
     ))
 }
 

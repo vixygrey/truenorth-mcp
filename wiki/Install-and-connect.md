@@ -155,11 +155,38 @@ A run from a subdirectory without `TRUENORTH_ROOT` fails to resolve the root. Se
 
 ## Configure the verify gate
 
-`truenorth_verify_gate` accepts only a lifecycle `phase` and runs a project command that the
-MCP client operator configures. It passes only when the server observes exit code `0`.
+`truenorth_verify_gate` accepts only a lifecycle `phase` and runs the project's verify
+command. It passes only when the server observes exit code `0`.
 
-Set the configuration in the MCP client environment, then restart the client after changing
-it:
+Commit the command in `.agent/config/gates.yml`:
+
+```yaml
+version: 1
+verify: <your-project-verify-command>
+test: <your-project-test-command-for-one-test>
+```
+
+- `verify` is the full-suite command the verify gate runs.
+- `test` is a template that runs one selected test, with `{file}` and `{name}`
+  placeholders. The TDD tool uses it once
+  [#693](https://github.com/vixygrey/truenorth-mcp/issues/693) lands.
+
+The runtime reads the file from the committed tree at `HEAD`, not from the working tree, so
+commit it before you run a gate. An uncommitted edit has no effect, and `--check-config`
+reports it as `uncommitted_changes`. TrueNorth never chooses the command for you. `init` and
+`truenorth_scaffold_project` report whether it is set in their `verify_gate` result.
+
+Every gate receipt records where its command came from:
+
+- `command_source` is `repository`, `environment`, or `agent`.
+- `command_sha256` is the SHA-256 of the exact command. The command itself is never returned.
+- `config_commit` is the `HEAD` commit the repository command was read from.
+
+A reviewer can then check which committed command produced a passing gate.
+
+To override the committed command for one client, set `TRUENORTH_VERIFY_CMD`, or
+`TRUENORTH_TEST_CMD` for the test template. Receipts then report
+`command_source: environment`. Set it in the MCP client environment and restart the client:
 
 ```json
 {
@@ -178,32 +205,26 @@ it:
 ```
 
 `TRUENORTH_ROOT` is optional when the client starts in the repository root.
-`TRUENORTH_VERIFY_CMD` is required and must name the project's verify or test command.
-TrueNorth never chooses the command for you. `init` and `truenorth_scaffold_project`
-report whether it is set in their `verify_gate` result, and name the setting when it is
-missing.
 
 ### Set the same command in CI
 
-A CI job that runs `--check-config --strict` needs the same `TRUENORTH_VERIFY_CMD` as the
-client. Without it, the check exits nonzero even when the layout and backlog are healthy.
-The report lists the failing sections in `failed_checks`, and stderr names each one with
-its error. Set the project's real command in the job environment. For a GitHub Actions
-job in a Rust project:
+A CI job reads the same committed `.agent/config/gates.yml`, so it needs no extra setting:
 
 ```yaml
 - name: Check the TrueNorth configuration
-  env:
-    TRUENORTH_VERIFY_CMD: cargo test --locked
   run: npx -y truenorth-mcp --check-config --strict
 ```
 
-Replace `cargo test --locked` with the command your client config uses.
+The check exits nonzero when no verify command is configured. The report lists the failing
+sections in `failed_checks`, and stderr names each one with its error. Set
+`TRUENORTH_VERIFY_CMD` in the job environment only to override the committed command.
+
 The command's first executable is automatically allowlisted.
 `TRUENORTH_GATE_ALLOWLIST` is an optional comma-separated extension to the command
 allowlist. It checks only the first command token and is not a security boundary for shell
-fragments such as `&&`, pipes, or redirects. The command is trusted operator configuration
-and never comes from a verify-tool argument.
+fragments such as `&&`, pipes, or redirects. The command is trusted project configuration,
+committed in `.agent/config/gates.yml` or set as an override, and never comes from a
+verify-tool argument.
 
 The bounded executor clears the inherited environment, then restores `PATH`, `HOME`,
 `TMPDIR`, `TMP`, and `TEMP` when present. Add other safe names with the optional

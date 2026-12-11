@@ -395,11 +395,13 @@ fn result_json_points_to_the_verify_setting_until_it_is_configured() {
     // Issue #652: a fresh workspace names the verify setting without inventing a command.
     let missing = result_json(profile::GENERIC, &[], false);
     assert_eq!(missing["verify_gate"]["configured"], false);
-    assert_eq!(missing["verify_gate"]["setting"], "TRUENORTH_VERIFY_CMD");
+    assert_eq!(missing["verify_gate"]["setting"], ".agent/config/gates.yml");
+    assert_eq!(missing["verify_gate"]["override"], "TRUENORTH_VERIFY_CMD");
     let step = missing["verify_gate"]["next_step"]
         .as_str()
         .expect("next step");
     assert!(step.contains("TRUENORTH_VERIFY_CMD"), "{step}");
+    assert!(step.contains(".agent/config/gates.yml"), "{step}");
     assert!(step.contains("CI"), "{step}");
     for invented in ["cargo", "npm", "pytest", "make"] {
         assert!(!step.contains(invented), "{step}");
