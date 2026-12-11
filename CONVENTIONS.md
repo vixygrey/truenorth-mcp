@@ -121,66 +121,74 @@ See the "Relationship to upstream" section in `README.md`.
 
 ## Writing
 
-This section is the single authoritative house writing policy. It adapts
-ASD-STE100 Issue 9 principles. It does not claim certification or replace technical
-review. The historical source is `.kiro/steering/writing-rules.md` at Git revision
-`ad34e41974a58952da2ce4a6bf17042fc14b7920`, not a required current file.
+This section is the single authoritative house writing policy. It sets three registers,
+each matched to its reader. The policy no longer follows ASD-STE100. The earlier
+STE-based rules stay in Git history and apply now only to the strict register.
 
-### Scope and tiers
+### Registers
 
-- **Strict:** commits, pull requests, specifications, technical documentation,
-  release notes, incident reports, error messages, CLI and UI text, and agent
-  instructions.
-- **Loose:** issues, comments, wiki pages, and conversation. Apply the mechanical
-  rules and house voice below. Sentence limits and the contraction restriction do
-  not apply.
-- Preserve literal code, identifiers, paths, flags, protocol keywords, quotations,
-  and proper names exactly. Do not change a contract to satisfy a prose rule.
-- Keep recovered historical originals verbatim. Archive status prevents their old
-  wording from becoming current policy.
-- Safety instructions override tier relaxation.
+| Register | Reader     | Applies to                                                                             |
+| -------- | ---------- | -------------------------------------------------------------------------------------- |
+| Agent    | An agent   | Skill files, MCP initialization instructions, tool descriptions, and `AGENTS.md`       |
+| Reader   | A person   | The wiki, `README.md`, `npm/README.md`, `CONTRIBUTING.md`, and the site                |
+| Strict   | A reviewer | Commits, pull requests, ADRs, release notes, error messages, CLI text, and safety text |
 
-### House voice and mechanical rules
+Issues, code comments, and conversation follow the shared rules only.
 
-Use calm, technical, direct language. Use American English and inclusive terms.
-State observed facts, decisions, risks, and uncertainty plainly.
-Remove praise, sales language, filler, canned encouragement, and unsupported
-certainty. Do not use an em dash in user-facing prose.
+Preserve literal code, identifiers, paths, flags, protocol keywords, quotations, and
+proper names exactly. Do not change a contract to satisfy a prose rule. Safety text
+always uses the strict register.
 
-Use one word for one meaning and one name for one concept. Define a technical noun
-or verb before an unusual use. Keep its part of speech consistent.
-Keep noun chains to three words. Define a shorter term for a longer chain.
-Do not turn a noun into a verb merely to shorten an instruction.
+### Shared rules
 
-Use `can`, `will`, and `must` as the house modals. Preserve literal normative
-keywords from an external standard or protocol.
-Do not use a semicolon in prose. Expand Latin abbreviations such as `e.g.` and
-`i.e.` outside literal quotations.
+- Use calm, technical, direct language in American English with inclusive terms.
+- State facts, decisions, risks, and uncertainty plainly. Keep confidence in line with the
+  evidence.
+- Remove praise, sales language, filler, canned encouragement, and unsupported certainty.
+- Do not use an em dash or a semicolon in prose. Expand `e.g.` and `i.e.`.
+- Use one word for one meaning and one name for one concept. Define an unusual term
+  before you use it.
+- Prefer the precise function or feature name to a marketing term.
+- Markdown tables use space-padded cells and matching delimiter widths (`| --- |`, not
+  `|---|`). Tables inside fenced code blocks stay verbatim.
 
-Use plain replacements: `use` for `utilize`, `to` for `in order to`, `before` for
-`prior to`, and `make sure that` for `ensure`. Prefer the precise function or
-feature name to marketing terminology.
+### Agent register
 
-Use `test`, `check`, and `work` as nouns in controlled prose, not verbs.
-Use `help` as a verb. Use `follow` for "come after," not "obey."
-Use `above` and `below` for physical position. Cite a section or step for document
-location. Literal identifiers and established technical names remain unchanged.
+Agents load this text into their context, so every word costs tokens in every session
+that uses it. Write the least text that changes the agent's behavior.
 
-Markdown tables use space-padded cells and matching delimiter widths
-(`| --- |`, not `|---|`). Tables inside fenced code blocks remain verbatim.
+- Open each skill with one sentence that says when to use it. The `description` does the
+  same, because an agent reads it to decide whether to load the skill.
+- Write procedures as imperative steps. Put the condition before the action.
+- Name the tool call that gates a step, such as `truenorth_verify_gate`.
+- Use `HARD GATE` only for a condition that a tool, git hook, or CI check enforces, and
+  name that mechanism beside it. Call every other condition a rule.
+- Contractions, ordinary verbs, and normal modals are fine. Keep sentences as short as
+  the meaning allows.
+- Leave out warmth, rationale the agent does not need, ticket IDs, time estimates, and
+  sequence labels such as "step 2 of 3".
+- A rewrite or merge does not grow the text. A merged skill is shorter than the skills it
+  replaces combined, and the pull request reports the word counts before and after.
 
-### Strict prose
+### Reader register
 
-- Use an imperative for a procedure. Give one instruction per sentence, with at
-  most 20 words.
+This is the house Dracula-Sakura voice: calm, technically sharp, and warm. Keep it
+polished, composed, and lightly elegant, with tasteful softness used sparingly. Avoid
+roleplay, emoji, cuteness, and chirpy filler. Lead with what the reader can do, then
+explain.
+
+### Strict register
+
+- Use an imperative for a procedure. Give one instruction per sentence, with at most
+  20 words.
 - Use simple present, past, or future for a description. Keep a sentence to at most
   25 words and a paragraph to one topic and six sentences.
-- Prefer active voice. A descriptive passive is acceptable when the actor is
-  unknown. Do not hide responsibility.
-- Avoid perfect and progressive verb forms. Use an `-ing` form only as an
-  established technical noun.
-- Do not use contractions. Include the articles, relative pronouns, and other
-  grammar needed to make the relationship explicit.
+- Prefer active voice. A descriptive passive is acceptable when the actor is unknown. Do
+  not hide responsibility.
+- Do not use contractions. Use `can`, `will`, and `must` as the modals, and preserve
+  literal normative keywords from an external standard or protocol.
+- Avoid perfect and progressive verb forms. Use an `-ing` form only as an established
+  technical noun.
 - Put a command or condition before its explanation. Separate actions that have
   different conditions.
 
@@ -189,6 +197,7 @@ Markdown tables use space-padded cells and matching delimiter widths
 State the required action or condition before the risk.
 Use `WARNING` for a risk of injury and `CAUTION` for a risk of damage.
 Name the consequence and the prevention. Do not rely on color or tone alone.
+
 The human writer reviews technical accuracy, terminology, and any justified
 exception. Formatting and automated lint are not content approval.
 
