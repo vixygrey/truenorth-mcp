@@ -36,18 +36,12 @@ desktop.ini
 # Node
 node_modules/
 
-# Agent-tool local dirs. The `.agent/` workspace is tracked under version control
-# (Requirement 1.13), so it is not ignored here.
+# Agent-tool local dirs. This repository does not run TrueNorth on itself (ADR-0023), so a
+# local `.agent/` workspace is never tracked. The methodology evals use their own fixtures.
 .claude
 .openhands
+.agent/
 
-# The skill graph is a regenerable cache, rebuilt on demand by build_skill_graph.
-# The rest of `.agent/` is tracked; only this cache file is ignored.
-.agent/tasks/skill-graph.jsonl
-
-# The writer lease is process-local coordination. The file can survive a crash, but the
-# operating-system lock is released when the process exits.
-.agent/runtime/
 
 # Kiro workspace files (specs, steering, agents, hooks). No longer tracked.
 .kiro/

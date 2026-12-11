@@ -1,6 +1,0 @@
-version: "1"
-ownership:
-  mode: external
-  provider: github
-  repository: vixygrey/truenorth-mcp
-  url: https://github.com/vixygrey/truenorth-mcp/issues
