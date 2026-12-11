@@ -13,8 +13,10 @@
 //!
 //! Requirements: 11.1, 11.2, 11.3, 11.4, 11.5. Design: Overview, Part II §4, §5, §6.
 
+#[cfg(test)]
 use std::sync::OnceLock;
 
+#[cfg(test)]
 use regex::Regex;
 
 /// The note appended to emitted content indicating no client adaptation (Requirement
@@ -33,13 +35,14 @@ pub const ADAPTATION_NOTE: &str = "No model-specific or harness-specific adaptat
 ///
 /// The agnosticism tests use it to assert emitted payloads carry no vendor scaffolding
 /// (Requirement 11.1). The transforms produce agnostic output by construction, so no tool
-/// calls this at runtime; it carries a non-test allow rather than being deleted.
-#[cfg_attr(not(test), allow(dead_code))]
+/// calls this at runtime; it is compiled for tests only.
+#[cfg(test)]
 pub fn has_vendor_scaffolding(text: &str) -> bool {
     vendor_pattern().is_match(text)
 }
 
 /// The vendor-scaffolding pattern.
+#[cfg(test)]
 fn vendor_pattern() -> &'static Regex {
     static PATTERN: OnceLock<Regex> = OnceLock::new();
     PATTERN.get_or_init(|| {

@@ -21,6 +21,7 @@ const {
   validateManifest,
 } = require('./lib/methodology-eval.js');
 const { configuration: modelConfiguration } = require('./lib/methodology-model-adapter.js');
+const { syncNpmSkills } = require('./sync-npm-skills.js');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
 const SUITE_ROOT = path.join(REPO_ROOT, 'evals', 'methodology');
@@ -37,6 +38,8 @@ async function main() {
 
   const binary = await resolveBinary(options.binary);
   const gitBinary = resolveExecutable('git');
+  // Scenarios install from <repo>/npm, so generate its untracked skills copy first.
+  syncNpmSkills(REPO_ROOT);
   const sourceBefore = snapshotTree(REPO_ROOT, { exclude: SOURCE_EXCLUDES });
   const model = modelConfiguration();
   const scenarios = [];

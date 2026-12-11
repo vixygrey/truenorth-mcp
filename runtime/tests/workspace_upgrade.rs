@@ -260,10 +260,8 @@ fn upgrade_adds_and_removes_optional_skill_sets() {
 
 #[test]
 fn checked_in_historical_manifest_migrates_an_exact_legacy_workspace() {
-    let package = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("repository root")
-        .join("npm");
+    let package_root = tempdir().expect("package");
+    let package = source_package(package_root.path());
     let repo = tempdir().expect("repo");
     assert_success(run(
         repo.path(),
@@ -335,10 +333,8 @@ fn checked_in_historical_manifest_migrates_an_exact_legacy_workspace() {
 
 #[test]
 fn previous_bundle_version_upgrades_without_rewriting_skills() {
-    let package = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("repository root")
-        .join("npm");
+    let package_root = tempdir().expect("package");
+    let package = source_package(package_root.path());
     let repo = tempdir().expect("repo");
     let package_path = package.to_str().expect("package path");
     assert_success(run(
@@ -880,4 +876,42 @@ fn git(root: &Path, args: &[&str]) {
         args.join(" "),
         String::from_utf8_lossy(&output.stderr)
     );
+}
+
+/// Assemble the wrapper package layout from the source tree, as `npm pack` does.
+///
+/// The repository tracks `skills/` and `npm/bundle/`, but not the generated `npm/skills/`
+/// copy. This copies the bundle manifests and every manifest-listed skill file into
+/// `dir`, so the test reads the checked-in sources and needs no pack step.
+fn source_package(dir: &Path) -> std::path::PathBuf {
+    let repo_root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("repository root");
+    let bundle = repo_root.join("npm/bundle");
+    copy_tree(&bundle, &dir.join("bundle"));
+    let current: serde_json::Value = serde_json::from_slice(
+        &fs::read(bundle.join("current.json")).expect("current bundle manifest"),
+    )
+    .expect("current bundle JSON");
+    for file in current["files"].as_array().expect("current files") {
+        let relative = file["path"].as_str().expect("bundle file path");
+        let target = dir.join(relative);
+        fs::create_dir_all(target.parent().expect("bundle file parent"))
+            .expect("create bundle file parent");
+        fs::copy(repo_root.join(relative), &target).expect("copy bundle file");
+    }
+    dir.to_path_buf()
+}
+
+fn copy_tree(source: &Path, target: &Path) {
+    fs::create_dir_all(target).expect("create directory");
+    for entry in fs::read_dir(source).expect("read directory") {
+        let entry = entry.expect("directory entry");
+        let destination = target.join(entry.file_name());
+        if entry.file_type().expect("file type").is_dir() {
+            copy_tree(&entry.path(), &destination);
+        } else {
+            fs::copy(entry.path(), &destination).expect("copy file");
+        }
+    }
 }
