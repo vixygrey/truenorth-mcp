@@ -176,7 +176,7 @@
     },
     {
       "path": "skills/commit-message/REFERENCE.md",
-      "sha256": "5d2a23a93222a4bbf6e57840ec8f5eb3f587d02e7985ac2949b05f34399100b3",
+      "sha256": "a2fb84b02ad31652497ae21af0d4d327a5b01ed902cdcf4655949e1aff6f8041",
       "mode": "0644"
     },
     {
@@ -711,7 +711,7 @@
     },
     {
       "path": "skills/model-domain/ADR-FORMAT.md",
-      "sha256": "c41ea92901ceeb96c5008403d31319eb339f24b14a1848a536e4ba1950002540",
+      "sha256": "a16db1de5f8c8208fc07f652b6259ff48893c941004323224787dd6a167b3961",
       "mode": "0644"
     },
     {

@@ -44,7 +44,7 @@ A breaking change can be signaled by:
 Footers follow the same `Token: value` pattern as Git Trailers. Common tokens:
 
 - `Refs: #123`
-- `See-also: docs/ADR-001.md`
+- `See-also: specs/adr/0001-slug.md`
 - `Signed-off-by: Name <email>`
 
 **Multi-line footers:** If a footer value spans multiple lines, each subsequent line must be indented.

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Lint skill and wiki cockpit paths against the `.agent/` layout (issues #250, #452).
+# Lint skill and wiki cockpit paths against the `.agent/` layout (issues #250, #452), and
+# ADR paths against the seeded `specs/adr/` directory (issue #653).
 #
 # A skill document names `.agent/` paths in its prose and worked examples. The runtime
 # relocated the cockpit under `.agent/` (ADR-0011), and the write guard confines every
@@ -46,9 +47,14 @@ RETIRED_RE='(^|[^A-Za-z0-9_./-])(specs/(state|release-plan|ontology|tasks|produc
 # it permits one labeled legacy-migration-source line, not a whole file or directory.
 RETIRED_COCKPIT_YAML_RE='(\.agent/tasks/(state|release-plan|bugs)\.ya?ml|(^|[^A-Za-z0-9_./-])(state|release-plan|bugs)\.ya?ml([^A-Za-z0-9_.-]|$))'
 ALLOW_MARKER_RE='truenorth-lint: allow-(legacy-cockpit|relative-layout)-path'
+# An ADR path token: a directory followed by `adr/`, `adrs/`, or an `ADR-<number>` file.
+# The workspace seeds `specs/adr/` and the `truenorth://adr` resource reads it, so the
+# directory before the ADR segment must be `specs`. A per-context `<path>/specs/adr/`
+# also passes. A bare tree entry such as `adr/` names no parent and is not a token.
+ADR_TOKEN_RE='[A-Za-z0-9_.-]+/([Aa][Dd][Rr][Ss]?/|[Aa][Dd][Rr]-?[0-9])'
 
-# The source skill documents and in-repo wiki. The packaged mirror is checked separately
-# for byte identity with `skills/`, so scanning it here would only duplicate diagnostics.
+# The source skill documents and in-repo wiki. The packaged `npm/skills/` copy is generated
+# from `skills/` at pack time and is not tracked, so it is not scanned.
 mapfile -t FILES < <(git ls-files 'skills/**/*.md' 'wiki/*.md')
 if [ "${#FILES[@]}" -eq 0 ]; then
   echo "lint-skill-paths: no skill or wiki documents to lint."
@@ -100,6 +106,19 @@ for f in "${FILES[@]}"; do
     fi
   done < <(grep -nE "$RETIRED_COCKPIT_YAML_RE" "$f" || true)
 
+  # Check every ADR path token for the seeded `specs/adr/` directory.
+  while IFS= read -r hit; do
+    lineno="${hit%%:*}"
+    line="${hit#*:}"
+    while IFS= read -r token; do
+      [ -n "$token" ] || continue
+      if [ "${token%%/*}" != "specs" ]; then
+        echo "lint-skill-paths: $f:$lineno names an ADR path outside specs/adr/: '$token'" >&2
+        echo "  The workspace seeds specs/adr/ and truenorth://adr reads it (issue #653)." >&2
+        violations=$((violations + 1))
+      fi
+    done < <(printf '%s\n' "$line" | grep -oE "$ADR_TOKEN_RE")
+  done < <(grep -nE "$ADR_TOKEN_RE" "$f" || true)
   # Check every `.agent/` path token for a known area.
   while IFS= read -r hit; do
     lineno="${hit%%:*}"
@@ -121,9 +140,9 @@ for f in "${FILES[@]}"; do
 done
 
 if [ "$violations" -gt 0 ]; then
-  echo "lint-skill-paths: found $violations skill-path violation(s) against the .agent/ layout." >&2
+  echo "lint-skill-paths: found $violations skill-path violation(s)." >&2
   exit 1
 fi
 
-echo "lint-skill-paths: every skill and wiki cockpit path uses a known .agent/ area."
+echo "lint-skill-paths: every skill and wiki cockpit path uses a known .agent/ area, and every ADR path uses specs/adr/."
 exit 0
