@@ -1,8 +1,8 @@
 # truenorth-mcp
 
 An active, protocol-first MCP execution runtime for spec-driven engineering
-discipline. Written in Rust, distributed as a thin Node.js wrapper. Token-lean and
-model and harness agnostic.
+discipline. Written in Rust, distributed as a thin Node.js wrapper. Model and harness
+agnostic.
 
 > **Credit.** TrueNorth-MCP began as a fork of
 > [bigpowers](https://github.com/danielvm-git/bigpowers) by danielvm-git, under the MIT
@@ -74,7 +74,7 @@ produced. Integrate advances to Discover, starting the next lifecycle loop.
   and runs it. There is no business logic in the wrapper.
 - **The skills**: a library under `skills/`, served through the `get_skill`,
   `index_skills`, `read_skill`, and `search_skills` tools. Each skill is
-  model-agnostic and rendered at a full, reasoning, or lean tier.
+  model-agnostic and served as written.
 - **The cockpit**: the machine-facing project state under `.agent/`, served through the
   `truenorth://state`, `truenorth://cockpit`, `truenorth://conventions`, and
   `truenorth://ontology` resources.
@@ -194,16 +194,12 @@ gate environment names, git hook state, package version, platform, and configura
 inspection. Pass `--strict` to
 enforce schema compliance and reject unknown or deprecated configuration keys.
 
-Set `runtime.token_caps.skill_lean_tokens` and `runtime.token_caps.tool_payload_tokens` in
-`.agent/config/rules.yml` (version 2 schema). Legacy top-level `token_caps` is supported for backward compatibility.
-Both values must be positive integers. Token counts are estimated as
-`ceil(characters / 4)`. The Lean cap is a rendering target: whole lines are not
-cut, and protected invariant or acceptance-criterion lines are always retained,
-so load-bearing content can exceed the target. The payload cap applies to
-the text of every successful MCP tool response; oversized responses fail
-without truncation. If `get_skill` exceeds the payload cap, request `tier: "lean"`
-or raise the configured cap. This does not prevent a client from following
-a skill it has already read.
+Set `runtime.token_caps.tool_payload_tokens` in `.agent/config/rules.yml` (version 2
+schema). Legacy top-level `token_caps` is supported for backward compatibility. The value
+must be a positive integer, and the default is 4000. Token counts are estimated as
+`ceil(characters / 4)`. The cap applies to the text of every successful MCP tool response.
+An oversized response fails without truncation, so reduce the input or raise the cap.
+`skill_lean_tokens` has no effect since 3.0.0, and `--check-config` warns when it is set.
 
 ## Methodology profiles
 
@@ -439,7 +435,7 @@ Run that command, then complete these steps in the isolated window:
 
    ```text
    Use the TrueNorth MCP get_skill tool exactly once with name
-   "using-truenorth" and tier "lean". Then use truenorth_record_task exactly
+   "using-truenorth". Then use truenorth_record_task exactly
    once with task_name "Certify VS Code" and verify_command "true". Do not edit
    files directly. Stop after reporting both tool results.
    ```

@@ -52,7 +52,6 @@ problem is worse than a red one. -->
 - [ ] P1 ontology gate
 - [ ] P2 verify gate exit-0 semantics
 - [ ] P3 state preservation
-- [ ] P4 tier-transform invariant
 - [ ] P5 no dangling references (required for any file removal)
 - [ ] none
 

@@ -24,7 +24,7 @@ examples, and rationale in `SKILL.md`.
 Set `side_effects` and `risks` from their category lists. Every required handoff
 MUST name an existing skill.
 Do NOT add `model:` or `effort:`. The runtime is model-agnostic and does not route on
-a vendor model tier.
+a vendor model.
 
 ## CSO description discipline
 
