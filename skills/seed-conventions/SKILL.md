@@ -92,7 +92,7 @@ Never rewrite the whole file.
 
 Standard marker ids: `project` (seed-conventions), `context-routing`
 (seed-conventions), `learned-preferences` (session-state), `tooling`
-(setup-environment, guard-git). User prose outside a fence is sacred.
+(kickoff-branch, guard-git). User prose outside a fence is sacred.
 
 ## Checklist
 

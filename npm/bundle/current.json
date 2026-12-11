@@ -36,14 +36,12 @@
         "release-branch",
         "request-review",
         "research-first",
-        "reset-baseline",
         "respond-review",
         "scope-work",
         "security-review",
         "seed-conventions",
         "senior-developer",
         "session-state",
-        "setup-environment",
         "slice-tasks",
         "survey-context",
         "trace-requirement",
@@ -111,7 +109,7 @@
     },
     {
       "path": "skills/compose-workflow/SKILL.md",
-      "sha256": "7e7b6f7c485f2b8c89c6294f78e8d1075979ee1acbca02a6103552c88857caa8",
+      "sha256": "e2b1811050455a1b0d7f91b71de32d8f03080db451e32ce1b30faf9539418e86",
       "mode": "0644"
     },
     {
@@ -281,12 +279,12 @@
     },
     {
       "path": "skills/kickoff-branch/SKILL.md",
-      "sha256": "9550d956ae68f96d412adbedefafd4357bfbba533134566a6f12a890b2780d51",
+      "sha256": "346d3dcc24b15442ef53a34e827c56439bdf651b854d062658bbe2accafc3fc2",
       "mode": "0644"
     },
     {
       "path": "skills/kickoff-branch/contract.yml",
-      "sha256": "cdd8dbdb98d64c61383c824e06dfada8572879df68334c8a51e1dcd01f09e227",
+      "sha256": "41465f4925e6b60a7345e58880baf3ae6d774b2cad5527fd003f1045ca756050",
       "mode": "0644"
     },
     {
@@ -455,16 +453,6 @@
       "mode": "0644"
     },
     {
-      "path": "skills/reset-baseline/SKILL.md",
-      "sha256": "e2b0f3adf4502f1aa78f4b5c2576090288a059110db5b5e54149caca1bd63c30",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/reset-baseline/contract.yml",
-      "sha256": "aee56394396f1a5fae6dfe5fe9d555780c996a67d7037b6f6ba7923acd1706ad",
-      "mode": "0644"
-    },
-    {
       "path": "skills/respond-review/SKILL.md",
       "sha256": "cc976447f1f17ea2c96d261c7b121bbd1377521605b92043204c8a9e59158c28",
       "mode": "0644"
@@ -556,7 +544,7 @@
     },
     {
       "path": "skills/seed-conventions/SKILL.md",
-      "sha256": "99841d6b697ee3b1109494249d3317219f5a6b74696bc264acf13af616ec33b6",
+      "sha256": "4dbca65558e5c4cd75c8fde0c8bfdb6acec7c27ff1ccc18dcfe08e1f908a9be2",
       "mode": "0644"
     },
     {
@@ -582,16 +570,6 @@
     {
       "path": "skills/session-state/contract.yml",
       "sha256": "fbbcebb72e75131189ea9f821dfbfddc2adb86cb980ceb6857915e850d6b9c14",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/setup-environment/SKILL.md",
-      "sha256": "e4510fe1f980140dac1c454c1647302411b01854420c93f427611ca104a56b03",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/setup-environment/contract.yml",
-      "sha256": "d0ee547ae7dfdcd5cca4a6d2bf2e1942c7425a627793a21fd932c30c93fccc0f",
       "mode": "0644"
     },
     {

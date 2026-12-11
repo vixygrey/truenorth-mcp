@@ -27,20 +27,6 @@ Track decisions and progress in `.agent/tasks/state.json` to prevent context rot
   durable decisions and keeps only current handoff state. It does not change prose style.
   `survey-context` handles selection, and the conventions ensure token-efficient writing.
 
-### reset-baseline
-
-Restore the project to a known clean state between runs or experiments.
-
-- **What it does**: lists uncommitted and untracked files, asks stash/discard/keep per
-  category with a safe stash default, re-runs `setup-environment`, and re-runs the test
-  baseline.
-- **When to use it**: between benchmark runs, after a failed spike, or for a clean working
-  tree.
-- **Hard gate**: confirm with the user before any destructive git operation. Never
-  `reset --hard` without explicit approval.
-
----
-
 ## Agent delegation
 
 These two are a deliberate pair. The distinction is stated in both.

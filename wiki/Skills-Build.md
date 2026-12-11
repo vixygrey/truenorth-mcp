@@ -13,17 +13,16 @@ alphabetical list, see [Skill index](Skill-index).
 
 ### kickoff-branch
 
-Create an isolated worktree or branch and verify a clean baseline before code.
+Prepares the environment, then starts a feature branch or worktree from a green baseline.
 
-- **What it does**: confirms the task name, anchors on an updated clean Git default
-  branch, creates an isolated worktree or branch, and runs preflight through
-  `truenorth_verify_gate` before any code.
-- **When to use it**: when starting a feature or task.
-- **Inputs**: the task name and Git repository state.
-- **Outputs**: a feature branch or worktree, a confirmed green baseline.
-- **Hard gate**: no direct work on `main` or `master`. A red preflight blocks kickoff;
-  route to `fix-bug`.
-- **Handoff**: gate READY, next `develop-tdd` or `execute-group`.
+- **Setup mode**: checks runtime versions, installs dependencies from the lockfile, and
+  copies `.env.example` when documented. It's safe to run again.
+- **Kickoff mode**: starts from an updated, clean default branch, creates the worktree and
+  branch, and runs `truenorth_verify_gate`. A red gate goes to `fix-bug` before any work.
+- **Reset mode**: restores a clean state after asking about each group of changes, with a
+  stash as the safe default. Destructive git commands need explicit approval.
+- **When to use it**: on a fresh clone, at the start of a task, or after a failed
+  experiment.
 
 ### develop-tdd
 
@@ -118,18 +117,6 @@ The default engineering judgment and working baseline for repository work.
 - **Scope**: opt-out controls automatic delivery only. Independent project requirements
   and runtime safeguards remain active, and instruction delivery does not guarantee model
   compliance.
-
-### setup-environment
-
-Pre-install dependencies and configure tools before development begins.
-
-- **What it does**: reads the agent guide for required runtimes, verifies versions, installs
-  dependencies from a lockfile, copies `.env.example`, runs a smoke check, and records the
-  versions in the state.
-- **When to use it**: at session start on a fresh clone, before `kickoff-branch`, or on
-  "setup environment".
-- **Hard gate**: setup must be idempotent and reproducible, with a clear error and
-  remediation on failure.
 
 ### wire-ci
 
