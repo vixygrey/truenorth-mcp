@@ -1,18 +1,26 @@
 schema_version: 1
 name: fix-bug
-description: Orchestrate investigation, implementation, validation, and release of a defect fix.
+description: Log a defect, verify its root cause, fix it test-first, and prove the behavior.
 scale: workflow
 side_effects: true
 risks: false
-effect_categories: [filesystem_read, filesystem_write, git_read, external_service_write]
+effect_categories:
+  [
+    filesystem_read,
+    filesystem_write,
+    git_read,
+    git_write,
+    process_execution,
+    external_service_write,
+  ]
 risk_categories: []
-preconditions: [bug_report_available]
+preconditions: [defect_reported_or_gate_failed]
 handoffs:
-  - skill: investigate-bug
-    when: bug-flow-started
+  - skill: kickoff-branch
+    when: fix-plan-published
     required: true
   - skill: develop-tdd
-    when: root-cause-verified
+    when: branch-ready
     required: true
   - skill: validate-fix
     when: implementation-complete
@@ -20,4 +28,4 @@ handoffs:
   - skill: release-branch
     when: fix-validated
     required: true
-outputs: [bug_cycle_state, verified_bug_fix]
+outputs: [external_bug_issue, root_cause_analysis, tdd_fix_plan, bug_reference, verified_bug_fix]

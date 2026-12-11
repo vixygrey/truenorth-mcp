@@ -11,7 +11,7 @@ kind: prose
 >
 > **HARD GATE**: Do NOT proceed with development until preflight passes on the
 > default branch. A red preflight blocks branch creation and all forward work.
-> Invoke `quick-fix` or `fix-bug`.
+> Invoke `fix-bug`.
 
 Create an isolated Git worktree or branch before code. Preflight must be green
 first. TrueNorth does not support Jujutsu workflows.
@@ -76,7 +76,7 @@ Run preflight, the project's full local verification stack, through the
 - [ ] No type error.
 - [ ] No lint error.
 
-When preflight is red, stop. Route to `quick-fix` or `fix-bug`. Fix it before
+When preflight is red, stop. Route to `fix-bug`. Fix it before
 kickoff continues.
 
 ### 5. Confirm readiness

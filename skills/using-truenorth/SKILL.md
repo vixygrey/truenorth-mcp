@@ -79,10 +79,9 @@ PLAN        scope-work, slice-tasks, plan-work
 INITIATE    kickoff-branch, guard-git, seed-conventions
 EXECUTE     execute-group, develop-tdd + enforce-first, delegate-task, dispatch-agents
 VERIFY      verify-work
-BUG?        investigate-bug, validate-fix
+BUG?        fix-bug, validate-fix
 REVIEW      audit-code, request-review, respond-review
 INTEGRATE   commit-message, release-branch
-SUSTAIN     inspect-quality (ongoing)
 ```
 
 ## Where to start
@@ -93,7 +92,7 @@ SUSTAIN     inspect-quality (ongoing)
 | An existing project, a new task      | `survey-context`                        |
 | A vague idea that needs shaping      | `elaborate-spec`                        |
 | A plan exists, ready to implement    | `kickoff-branch`, then `develop-tdd`    |
-| A bug to fix                         | `investigate-bug`                       |
+| A bug to fix                         | `fix-bug`                               |
 | Code ready for review                | `audit-code`                            |
 | Shipping a feature                   | `commit-message`, then `release-branch` |
 

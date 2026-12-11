@@ -67,7 +67,7 @@ commits but a large diff still gets reviewed.
 - [ ] The changes are limited to what was asked. Nothing extra refactored.
 - [ ] No speculative feature added.
 - [ ] No file touched outside the stated scope.
-- [ ] Discovered defect: a reproducible gate failure needs fix-or-log (`quick-fix` or `fix-bug`), even when outside the story scope. Scope minimization does not waive Always Green.
+- [ ] Discovered defect: a reproducible gate failure needs fix-or-log (`fix-bug`), even when outside the story scope. Scope minimization does not waive Always Green.
 
 ### Boy Scout rule
 

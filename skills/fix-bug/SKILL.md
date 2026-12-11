@@ -1,55 +1,79 @@
 ---
 name: fix-bug
-description: "A bug-fix orchestrator. Sets the fix_bug flow and chains external issue investigation, TDD implementation, behavioral validation, and release. Use it when the user reports a defect."
+description: "Take a defect from report to merged fix: log it, find the verified root cause, fix it test-first, and prove the behavior. Use it when someone reports a bug, runs a QA session, or a gate turns red during other work."
 kind: prose
 ---
 
 # Fix Bug
 
-**Boundary**: Orchestrator flow. Chains `investigate-bug` → `develop-tdd` → `validate-fix` → `release-branch`. It does not perform RCA, implement the fix, create issue content, or write bug references directly.
+Use this skill for a reported defect, a QA session, or a gate that fails during unrelated
+work. The external tracker owns the bug detail. TrueNorth keeps only a lean reference,
+written through `truenorth_record_bug`. Never edit `.agent/tasks/bugs.json` directly.
 
-Orchestrates **fix_bug** flow without mixing group build state.
+Pick the mode that fits, then follow it through:
 
-> **HARD GATE** — Set `.agent/tasks/state.json` `active_flow: fix_bug` and `bug_cycle.current_step: 1` before starting.
+| Mode        | Use it when                                                      |
+| ----------- | ---------------------------------------------------------------- |
+| Intake      | The user wants to report or triage several problems              |
+| Investigate | One defect needs a root cause and a fix plan                     |
+| Fast        | The cause is an obvious data gap and every fast-mode rule passes |
 
-## Discovered gate failures (e51s04)
+## Intake
 
-Valid entry **without a user-reported bug** when:
+Run this as a conversation, one issue at a time.
 
-- **Preflight** or **CI** is red at kickoff or verify-work
-- The project baseline is red, per the `truenorth_verify_gate` tool
-- A reproducible gate failure during unrelated group work exceeds quick-fix guardrails
+1. Let the user describe the problem. Ask at most three short questions: expected versus
+   actual, how to reproduce it, and whether it happens every time.
+2. Read the affected area for context and domain terms. Don't look for a fix yet.
+3. Split the report into separate issues only when the failures are independent.
+4. Create one tracker issue per bug with actual and expected behavior, reproduction steps,
+   severity, and priority. For a recurrence, update the original issue instead.
+5. Call `truenorth_record_bug` with the tracker's id and URL, status `open`, an existing
+   task or group as `linked_ref`, and scope and priority tags.
+6. Ask for the next issue until the user is done. Then investigate each one.
 
-Record the gate failure in the configured external tracker through `investigate-bug`, then run the standard fix_bug chain.
+## Investigate
 
-## Four steps (`bug_cycle` in `.agent/tasks/state.json`)
+1. Read `.agent/tasks/bugs.json` for prior bugs in the same scope. If one matches, read its
+   tracker issue and note whether this is a recurrence.
+2. Rate the security impact from `NONE` to `CRITICAL`. For `HIGH` or `CRITICAL`, set the
+   bug severity to high and record the exploit path in the issue.
+3. Find the root cause in four phases and record the evidence of each in the issue:
+   - **Reproduce:** minimal deterministic steps, expected and actual behavior, and logs.
+   - **Isolate:** the smallest responsible module, function, or configuration. Check
+     recent changes and existing tests, and bisect when it helps.
+   - **Hypothesize:** rank the plausible causes, each with a test that could disprove it.
+   - **Verify:** run those tests until one cause holds with reproducible evidence.
+4. Don't propose a fix until one cause is verified. "It's probably X" isn't verified.
+5. Post the fix approach to the issue: the minimal change, the affected interfaces, the
+   risk, and an ordered list of red-green slices. Each slice names the public behavior its
+   test exposes and the minimal change that passes it. Leave out file paths and line
+   numbers, which go stale.
+6. Call `truenorth_record_bug` again with the same fields and status `in-progress`.
+7. Run `kickoff-branch`, then `develop-tdd` through the plan. Each slice passes only when
+   `truenorth_tdd_cycle` observes the test fail at red and pass at green.
+8. Run `validate-fix`. The fix is done only when `truenorth_verify_gate` passes.
+9. Land it with `release-branch`, then record the bug again with status `resolved`.
 
-| Step | Skill / action                                                               |
-| ---- | ---------------------------------------------------------------------------- |
-| 1    | `investigate-bug` — verify RCA and update the external issue                 |
-| 2    | `develop-tdd` — run RED-GREEN against the external issue's TDD plan          |
-| 3    | `validate-fix` — prove behavior and update the same issue and lean reference |
-| 4    | `release-branch` — PR or solo land the fix                                   |
+## Fast
 
-The 4-phase root-cause analysis is not a separate step. `investigate-bug` owns
-and runs it directly before producing the TDD plan.
+Fast mode skips the root-cause write-up, never the checks. Every rule must hold:
 
-### Checkpoint / resume
+- The change is pure data: a missing key, a typo, a constant, or a config value.
+- No signature, condition, loop, export, or interface changes.
+- One file, at most five changed lines, provable with one assertion.
 
-Track progress via `.agent/tasks/state.json` `bug_cycle`:
+If any rule fails, switch to Investigate. Then:
 
-- `bug_cycle.current_step`: current step (1–4)
-- `bug_cycle.completed_steps`: completed step numbers
-- `handoff.next_skill`: skill for the current step
-- On resume, read `bug_cycle.current_step` and continue from there
-
-## Process
-
-1. **Step 1 — investigate-bug:** Run `investigate-bug`. It checks history, completes the four-phase RCA, posts the fix approach and TDD plan to the external issue, and records or updates the lean reference through `truenorth_record_bug`. Increment `bug_cycle.current_step` to 2 on completion.
-2. **Step 2 — develop-tdd:** Run `develop-tdd` against the external issue's TDD plan and verify commands. Increment to step 3 on all-green.
-3. **Step 3 — validate-fix:** Run `validate-fix` to re-run the failing test, full suite, typecheck, lint, and behavioral proof. Update the same external issue and lean reference. Increment to step 4.
-4. **Step 4 — release-branch:** Land the fix via `release-branch`. Clear `bug_cycle` and `active_flow` when done.
+1. Run `kickoff-branch`. Never commit on the default branch.
+2. If the file is source code, run one `truenorth_tdd_cycle` slice. Red proves the data is
+   missing, green proves the fix. The commit check blocks a source change without it.
+3. For a data or config file, make the change and run `truenorth_verify_gate`.
+4. Commit as `fix(<scope>): <description>` and say in the body why fast mode applied.
+5. Land it with `release-branch`.
 
 ## Verify
 
-Confirm the same external issue carries intake, RCA, the TDD plan, and resolution evidence. Confirm `.agent/tasks/bugs.json` contains only one lean reference for its canonical id. The project verification must pass through `truenorth_verify_gate`.
+The same tracker issue holds the report, the root cause, the plan, and the resolution.
+`.agent/tasks/bugs.json` has one lean reference for its id. `truenorth_verify_gate` passed
+after the last change.

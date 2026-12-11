@@ -4,7 +4,7 @@
     {
       "id": "bug-fix",
       "assertion_ids": [
-        "bug-fix-model-bug-cycle",
+        "bug-fix-model-tdd-green",
         "bug-fix-model-resolution",
         "bug-fix-model-verification"
       ]

@@ -22,7 +22,7 @@ Create an isolated worktree or branch and verify a clean baseline before code.
 - **Inputs**: the task name and Git repository state.
 - **Outputs**: a feature branch or worktree, a confirmed green baseline.
 - **Hard gate**: no direct work on `main` or `master`. A red preflight blocks kickoff;
-  route to `quick-fix` or `fix-bug`.
+  route to `fix-bug`.
 - **Handoff**: gate READY, next `develop-tdd` or `execute-group`.
 
 ### develop-tdd
@@ -143,18 +143,3 @@ Set up a GitHub Actions CI workflow with local validation.
 ## Deploy and publish
 
 ## Specialized builders
-
-### quick-fix
-
-A streamlined path for a trivial data-only fix on a small isolated Git branch.
-
-- **What it does**: runs `kickoff-branch`, evaluates strict entry criteria (purely data,
-  no logic, one file, five lines or fewer, single-assertion verify), applies the change,
-  verifies, and commits with a `fix:` message that documents the skipped analysis skills.
-- **When to use it**: for a trivial data-only fix such as a missing key, typo, or config
-  value.
-- **Hard gate**: never mutate the default branch directly. Every entry criterion must
-  pass. A larger diff, logic change, complex verify, or test break aborts to the full bug
-  workflow.
-
-- **Handoff**: `release-branch`.
