@@ -28,7 +28,7 @@ real product surface.
 
 ## The review chain
 
-### review
+### review-change
 
 Reviews a verified change before it lands. It absorbs the former `audit-code`,
 `request-review`, and `respond-review`.
@@ -70,13 +70,13 @@ Security analysis of code changes, tracing data flow across files.
   vulnerabilities, applies proven exclusions, and reports three sections:
   `Confirmed findings`, `Needs investigation`, and `Excluded`.
 - **When to use it**: when reviewing pending changes, before `release-branch`,
-  during `verify-work`, during `orchestrate` threat modeling, or on request.
+  during `verify-work`, during `orchestrate-work` threat modeling, or on request.
 - **Hard gate**: requires git context. Confirmed unresolved HIGH/CRITICAL
   findings block. An uncertain potentially HIGH/CRITICAL path remains visible
   under `Needs investigation` and requires explicit disposition before release.
   Confidence alone never suppresses either class.
-- **Integration**: it touches `orchestrate`, `plan-work`,
-  `review`, `fix-bug`,
+- **Integration**: it touches `orchestrate-work`, `plan-work`,
+  `review-change`, `fix-bug`,
   `verify-work`, and `release-branch`.
 
 ### trace-requirement

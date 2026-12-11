@@ -1,11 +1,10 @@
 ---
-name: orchestrate
+name: orchestrate-work
 description: "Run a planned scope of tasks from branch to release: execute them in order, hand independent work to subagents, and recover a stalled run. Use it when a scope has more than one task, or when work needs parallel agents."
 kind: prose
-name_exception: "The strategy review (ADR-0023) names this skill. A verb-noun name such as orchestrate-work is the alternative."
 ---
 
-# Orchestrate
+# Orchestrate work
 
 Use this skill to carry a planned scope through to release, or to split work across
 subagents. A single task needs only the skill for that step, such as `develop-tdd`.
@@ -36,7 +35,7 @@ destructive action. Autonomous mode never approves a merge on its own.
       `.agent/tasks/execution-status.yml`.
 5. Run `verify-work` on the finished scope, then run `trace-requirement` in report mode.
    Missing or stale evidence blocks the release.
-6. Run `review` on the whole diff, at the depth the risk requires.
+6. Run `review-change` on the whole diff, at the depth the risk requires.
 7. Run `release-branch` to commit and land the scope once it's complete.
 
 Record a blocker with the task, the failed gate, the evidence, the next action, and the
@@ -75,6 +74,6 @@ When a run goes quiet without finishing, diagnose before you restart anything.
 ## Verify
 
 Every task in the scope passed its verify command and is recorded as done, `verify-work`
-and `review` passed, and `release-branch` has landed it or is waiting for approval.
+and `review-change` passed, and `release-branch` has landed it or is waiting for approval.
 
 Next: release-branch

@@ -1,6 +1,6 @@
 # Methodology — {{project_name}}
 
-The following analytical lenses should inform `plan-work` and `review` sessions.
+The following analytical lenses should inform `plan-work` and `review-change` sessions.
 
 ## Cost of Delay (CD3)
 
@@ -41,7 +41,7 @@ Verify that all tests in the codebase are:
 - **Self-Validating:** Assert on observable outcomes (return values, API responses, UI state)
 - **Timely:** Written alongside code (test-first in `develop-tdd`)
 
-Use F.I.R.S.T to review test suites in `review` step.
+Use F.I.R.S.T to review test suites in `review-change` step.
 
 ---
 
@@ -89,6 +89,6 @@ Before starting a phase:
 
 - Read the relevant sections of this document
 - In `plan-work`, ensure every task considers the applicable lens
-- In `review`, verify that completed work passes the lens checks
+- In `review-change`, verify that completed work passes the lens checks
 
 Update this document as new analytical frameworks emerge or prove valuable.

@@ -43,14 +43,14 @@ Test-driven development with a red-green-refactor loop over vertical slices.
   commit or push a deliberately failing tree. Never refactor while RED.
 - **Handoff**: gate READY, next `verify-work`.
 
-### orchestrate
+### orchestrate-work
 
 Runs a planned scope from branch to release, coordinates subagents, and diagnoses a stalled
-run. It absorbs the former `orchestrate`, `orchestrate`, `orchestrate`,
-`orchestrate`, `orchestrate`, and `orchestrate`.
+run. It absorbs the former `orchestrate-project`, `execute-group`, `compose-workflow`,
+`dispatch-agents`, `delegate-task`, and `diagnose-stall`.
 
 - **Run a scope**: `security-review`, `kickoff-branch`, `develop-tdd` for each task in
-  dependency order, `verify-work`, `trace-requirement`, `review`, then `release-branch`.
+  dependency order, `verify-work`, `trace-requirement`, `review-change`, then `release-branch`.
   Progress goes to `.agent/tasks/execution-status.yml`.
 - **Modes**: checkpoint, the default, pauses after each verified task. Autonomous continues
   without routine prompts and never approves a merge.

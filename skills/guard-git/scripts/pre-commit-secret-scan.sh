@@ -6,14 +6,14 @@
 # (issue #210). Install it as `.git/hooks/pre-commit` or reference it from core.hooksPath.
 #
 # A match blocks the commit with exit 1 and a message that names the pattern and the file.
-# Deeper supply-chain review stays with the review skill.
+# Deeper supply-chain review stays with the review-change skill.
 #
 # Bypass for a false positive with `git commit --no-verify`, and prefer redacting the value.
 
 set -euo pipefail
 
 # The secret patterns. Each entry is a label and an extended-regex. Keep it dependency-light
-# (git and grep only) and aligned with the review checklist and REFERENCE.md.
+# (git and grep only) and aligned with the review-change checklist and REFERENCE.md.
 SECRET_LABELS=(
   "OpenAI API key"
   "GitHub token"

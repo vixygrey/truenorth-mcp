@@ -1,6 +1,6 @@
 # Clean Code Heuristics (Chapter 17)
 
-A summary of Robert C. Martin's catalogue of code smells and heuristics, used as the technical benchmark for `review`.
+A summary of Robert C. Martin's catalogue of code smells and heuristics, used as the technical benchmark for `review-change`.
 
 ## Comments (C)
 

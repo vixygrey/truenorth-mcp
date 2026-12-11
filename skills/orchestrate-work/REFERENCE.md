@@ -35,5 +35,5 @@ and the verify output. A subagent that's slow or blocked reports one line of sta
 | Plan               | `using-truenorth`, `elaborate-spec`, `plan-work`      |
 | Build one behavior | `develop-tdd`, `verify-work`                          |
 | Fix a bug          | `fix-bug`, `develop-tdd`, `verify-work`               |
-| Review and ship    | `review`, `release-branch`                            |
-| Security pass      | `security-review`, `review`                           |
+| Review and ship    | `review-change`, `release-branch`                     |
+| Security pass      | `security-review`, `review-change`                    |

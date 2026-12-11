@@ -17,7 +17,7 @@ DISCOVER    using-truenorth, elaborate-spec
 DESIGN      grill-me (design, docs, domain, or glossary mode)
 PLAN        plan-work
 INITIATE    kickoff-branch, guard-git
-EXECUTE     orchestrate, develop-tdd
+EXECUTE     orchestrate-work, develop-tdd
 VERIFY      verify-work
 BUG?        fix-bug, verify-work
 REVIEW      review, security-review,
@@ -56,7 +56,7 @@ The `using-truenorth` bootstrap routes you from your situation to the first acti
 | A vague idea that needs shaping   | Call `elaborate-spec`                     |
 | A plan exists, ready to implement | Call `kickoff-branch`, then `develop-tdd` |
 | A bug to fix                      | Call `fix-bug`                            |
-| Code ready for review             | Call `review`                             |
+| Code ready for review             | Call `review-change`                      |
 | Shipping a feature                | Call `release-branch`                     |
 | Unsure which skill fits           | Call the `search_skills` tool directly    |
 
@@ -87,13 +87,13 @@ fix-bug  ->  develop-tdd  ->  verify-work  ->  release-branch
 verify-work  ->  review  ->  release-branch
 ```
 
-`review` runs a self-audit first, then scales independent reviewers and specialist focus
+`review-change` runs a self-audit first, then scales independent reviewers and specialist focus
 by risk. It passes only with no open blocking finding. `security-review` and `trace-requirement gate` block an
 unsafe or untraceable merge in `release-branch`.
 
 ## Orchestration
 
-`orchestrate` carries a planned scope from branch to release and coordinates any
+`orchestrate-work` carries a planned scope from branch to release and coordinates any
 subagents. Its reference lists the common skill chains:
 
 | Command        | Skill chain                                     |
@@ -107,16 +107,16 @@ subagents. Its reference lists the common skill chains:
 
 ## security-review touches many phases
 
-`security-review` is a cross-phase skill. It integrates at nine touchpoints: `orchestrate`
+`security-review` is a cross-phase skill. It integrates at nine touchpoints: `orchestrate-work`
 threat modeling, `plan-work` (the `security:` field), conditional release prioritization,
-`review`, `fix-bug`, `verify-work` phase 5,
+`review-change`, `fix-bug`, `verify-work` phase 5,
 and `release-branch` (the merge gate).
 
 ## A note on phase names
 
 The lifecycle uses one vocabulary: discover, design, plan, execute, review, and integrate.
 This is the runtime's phase enum, the typed contract the tools enforce. The six-phase lists
-in `orchestrate` and `using-truenorth` use these names. This manual uses the same
+in `orchestrate-work` and `using-truenorth` use these names. This manual uses the same
 vocabulary throughout.
 
 A few skills name a finer-grained activity within a phase, for example `kickoff-branch` as

@@ -8,7 +8,7 @@ Every skill name must be a two-word verb-noun pair:
 - Second word: a noun from the project domain.
 - Use kebab-case. Keep the name pronounceable and searchable.
 
-Good: `using-truenorth`, `review`, `verify-work`
+Good: `using-truenorth`, `review-change`, `verify-work`
 Bad: `context-surveyor`, `code-auditing-skill`, `fix-validator`
 
 When a justified name cannot follow this pattern, add a concise nonempty

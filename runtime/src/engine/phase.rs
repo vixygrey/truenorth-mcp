@@ -23,9 +23,11 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
 
         "plan-work" => "Plan",
 
-        "develop-tdd" | "kickoff-branch" | "orchestrate" | "wire-ci" | "guard-git" => "Build",
+        "develop-tdd" | "kickoff-branch" | "orchestrate-work" | "wire-ci" | "guard-git" => "Build",
 
-        "verify-work" | "review" | "fix-bug" | "trace-requirement" | "security-review" => "Verify",
+        "verify-work" | "review-change" | "fix-bug" | "trace-requirement" | "security-review" => {
+            "Verify"
+        }
 
         "release-branch" => "Release",
 

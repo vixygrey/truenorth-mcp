@@ -31,7 +31,7 @@ fn late_added_skills_map_correctly() {
 
 #[test]
 fn consolidated_execution_conductor_is_the_only_mapped_execution_skill() {
-    assert_eq!(phase_for_skill("orchestrate"), "Build");
+    assert_eq!(phase_for_skill("orchestrate-work"), "Build");
     assert_eq!(phase_for_skill("build-group"), "Other");
     assert_eq!(phase_for_skill("execute-plan"), "Other");
     assert_eq!(phase_for_skill("run-planning"), "Other");

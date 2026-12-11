@@ -17,10 +17,10 @@
         "guard-git",
         "kickoff-branch",
         "migrate-spec",
-        "orchestrate",
+        "orchestrate-work",
         "plan-work",
         "release-branch",
-        "review",
+        "review-change",
         "security-review",
         "senior-developer",
         "trace-requirement",
@@ -113,12 +113,12 @@
     },
     {
       "path": "skills/guard-git/REFERENCE.md",
-      "sha256": "5396569a5287ee242f077162726f441456ba5f8e6cf812bd34635995726543ca",
+      "sha256": "d772d0637ea1f088cd3ec249369706142450db94811b0d657cc9ced7b993d4d0",
       "mode": "0644"
     },
     {
       "path": "skills/guard-git/SKILL.md",
-      "sha256": "5082bb8b7bb013166a095563e85630b12b28928b951da06950db9204f9cab4ff",
+      "sha256": "11946a6925c5954f5a26f74356417950937db3de4e15dfa34cb332ee2071a5a8",
       "mode": "0644"
     },
     {
@@ -138,7 +138,7 @@
     },
     {
       "path": "skills/guard-git/scripts/pre-commit-secret-scan.sh",
-      "sha256": "69f36fc8323c97e415294d7be39bf134c9487e4a7a47cc064866864497f20f78",
+      "sha256": "638c485b9809fbeefd9df1b40b54e96f85384bb3d1ebc5a90d2ec574cc95ccd0",
       "mode": "0755"
     },
     {
@@ -158,7 +158,7 @@
     },
     {
       "path": "skills/migrate-spec/REFERENCE-GSD.md",
-      "sha256": "3fb7fc3065e7445bfdd13397dd423bd44186b8ab419ab615171a4bbcee5565b0",
+      "sha256": "f3cf1ccab1af7665984b09721ec1942aab60bb1de6b9e353bb5289a73d3f2e6a",
       "mode": "0644"
     },
     {
@@ -183,22 +183,22 @@
     },
     {
       "path": "skills/migrate-spec/templates/methodology.md",
-      "sha256": "440e8e36d19396592190025a2575858f07febe92e05e09f5f9315d3cc9470d52",
+      "sha256": "98a33fa1085e2a88963b4003400066bed63c04e445cadd39097e8af62c6606fd",
       "mode": "0644"
     },
     {
-      "path": "skills/orchestrate/REFERENCE.md",
-      "sha256": "203643087a6144052f44ac7216bcecb506d0fc93c8e99c3ee92c0edcd89eacb1",
+      "path": "skills/orchestrate-work/REFERENCE.md",
+      "sha256": "fa086c0d21a7fe68fee66bf3dd7ae88c1a5cd03ed0c0248f582f9214dd990aa5",
       "mode": "0644"
     },
     {
-      "path": "skills/orchestrate/SKILL.md",
-      "sha256": "47cd9e762cca815ca638c391a90cfa7b7aded565d4b8eaa6574d441bf12bba07",
+      "path": "skills/orchestrate-work/SKILL.md",
+      "sha256": "20178a18343f109a6ebab5b52ebef1673423a7b8bb5e7a5ba1220ce36ec62160",
       "mode": "0644"
     },
     {
-      "path": "skills/orchestrate/contract.yml",
-      "sha256": "d294c7e0b5fccc27aee46a8698a4f2d5d2bde1aaa6cfbe2ee432ecc7470bbe47",
+      "path": "skills/orchestrate-work/contract.yml",
+      "sha256": "ee4cda2da6efb6415026b30b08dbe1e116c3d940e0d3104e5dc889c7e38644c0",
       "mode": "0644"
     },
     {
@@ -242,23 +242,23 @@
       "mode": "0755"
     },
     {
-      "path": "skills/review/HEURISTICS.md",
-      "sha256": "199d199123dac7e96610b18b8a4544b0041f431e7c0230e5281aad13883f06e4",
+      "path": "skills/review-change/HEURISTICS.md",
+      "sha256": "cc9cb4800f1fc6e669374203ab001db13203413913a6832c33a421071057ce10",
       "mode": "0644"
     },
     {
-      "path": "skills/review/REFERENCE.md",
+      "path": "skills/review-change/REFERENCE.md",
       "sha256": "e00443f1d07dda56fc23f0b3377b1361394905bf0f2b2ed64772bc163f50520f",
       "mode": "0644"
     },
     {
-      "path": "skills/review/SKILL.md",
-      "sha256": "6cb789a1ad526b1a7d72ca228668bc8afc42fa48c17648187ca680a57c1752a9",
+      "path": "skills/review-change/SKILL.md",
+      "sha256": "65d29be5cbbedeae1c5174e34ed7b344185be0b38a833487389273fde54d8ee4",
       "mode": "0644"
     },
     {
-      "path": "skills/review/contract.yml",
-      "sha256": "8dcbd0b9e381517f847dd83816501e36d1bd85c4a99840800ebbd621b94185d7",
+      "path": "skills/review-change/contract.yml",
+      "sha256": "318a927bdf9f93f0db32fe1f7b250e1022d7b7698d2f6811cc6a6bc4bc2ef542",
       "mode": "0644"
     },
     {
@@ -278,7 +278,7 @@
     },
     {
       "path": "skills/security-review/SKILL.md",
-      "sha256": "793437ce2769ae0e05fa04503986f29a5fd93233ae42853a1bf4daf4665904b8",
+      "sha256": "a0aa171368dc9fa1543d0420fa96b184aa047fd46cf42997ccd2982a653ede89",
       "mode": "0644"
     },
     {
@@ -348,7 +348,7 @@
     },
     {
       "path": "skills/using-truenorth/SKILL.md",
-      "sha256": "4a93bb5c2ec6a0fb9995e6ac29adefe22d0ce6402d87f7c7aa557d5220a44912",
+      "sha256": "4be1fd92985017d9bb8338ca48ee7e6fe0e0543d5c04222b9030324b7e04e0e6",
       "mode": "0644"
     },
     {
@@ -363,17 +363,17 @@
     },
     {
       "path": "skills/verify-work/SKILL.md",
-      "sha256": "5300e30c55f0e009e4e1d151646cecb6ec42584b4df648fdfedaeda978c07584",
+      "sha256": "d5142838fadc7d958cc1df356246109733144adebffd5b92c3b2f8dc3cc1ae84",
       "mode": "0644"
     },
     {
       "path": "skills/verify-work/contract.yml",
-      "sha256": "b1ba43ca912c3929fae6f73d250a98e700666968a1d9a46add9cfe74ce797b5e",
+      "sha256": "a8401d74e9278bb61cdd2876bcc83c11990a38715259b05302508e7aef514216",
       "mode": "0644"
     },
     {
       "path": "skills/wire-ci/REFERENCE.md",
-      "sha256": "3cbfa32b840d399e7937bf62d8cebed1866917af049aba95e64660741f60841e",
+      "sha256": "07fa4559d13c4f0a23da69afaedc0f6af564e519e285d0e8d13feaf91afdaa31",
       "mode": "0644"
     },
     {
