@@ -1,25 +1,11 @@
 name: Release rehearsal
 
 # Exercises cross-job package artifact handoff without invoking npm staging or publication.
+# Paused on pull requests until phase 3 (ADR-0023). The release build is unchanged until
+# then, and the eight platform jobs added several minutes to every skill and docs pull
+# request through the npm/** path filter. Run it by hand before a release, or restore the
+# pull_request trigger from Git history.
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/release-rehearsal.yml"
-      - ".github/workflows/release.yml"
-      - ".github/workflows/release-build.yml"
-      - ".github/workflows/finalize-release.yml"
-      - ".node-version"
-      - ".npm-version"
-      - "rust-toolchain.toml"
-      - "deny.toml"
-      - "package-lock.json"
-      - "runtime/**"
-      - "npm/**"
-      - "release-notes/**"
-      - "scripts/check-release-version.js"
-      - "scripts/smoke-mcp-artifact.js"
-      - "scripts/release-record.js"
-      - "scripts/release-record.test.js"
   workflow_dispatch:
 
 permissions:
