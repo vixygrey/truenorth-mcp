@@ -18,7 +18,8 @@ issue data. Read issue status from GitHub before selecting or updating work.
    working.
 4. Open a PR. The template guides the summary, the testing, and the correctness
    properties.
-5. Squash-merge, so the PR becomes one commit on `main`.
+5. Rebase-merge, so each atomic commit lands on `main` unchanged. Fold any fixup into
+   the commit it fixes first.
 
 External pull requests must also pass the required `External contribution review` check.
 See [GOVERNANCE.md](GOVERNANCE.md) for merge, emergency, and release authority.

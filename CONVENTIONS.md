@@ -108,8 +108,13 @@ See the "Relationship to upstream" section in `README.md`.
   `main` and merge it back fast. Do not run a long-lived divergent branch.
 - No direct commit to `main`. Only commit when the user asks. Stage specific files,
   not `git add .`.
-- Squash-merge every PR, so each PR becomes one commit on `main`. Do not use a merge
-  commit or a rebase-merge.
+- Rebase-merge every PR, so each of its atomic commits lands on `main` unchanged. Do not
+  use a merge commit or a squash-merge.
+- Every commit on the branch must stand on its own: it builds, passes the local gates,
+  and reads as a permanent history entry. Fold a fixup into the commit it fixes before
+  merging, and rebase the branch onto `main` when it falls behind.
+- A commit body references its issue with `Refs #NN` or `Closes #NN`, because a
+  rebase-merge does not add the PR number to the subject.
 - Every unit of work starts as an issue. Open the issue before you branch. Name the
   branch and PR after the issue. Put `Closes #NN` in the PR body, or `Refs #NN` when
   the PR resolves part of the issue.

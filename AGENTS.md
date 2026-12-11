@@ -19,8 +19,9 @@ and in the wiki.
 ## Working rules
 
 - GitHub Issues is the backlog source of truth.
-- Work on a short-lived branch off `main` and merge back through a squash-merge pull
-  request.
+- Work on a short-lived branch off `main` and merge back through a rebase-merge pull
+  request. Each commit lands on `main` as written, so each one must build and pass the
+  gates on its own.
 - Commits are atomic and follow Conventional Commits. A commit references its issue
   when it has one.
 - Run the local gates before you open a pull request: `cargo fmt --check`,

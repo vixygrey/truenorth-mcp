@@ -1,7 +1,7 @@
 <!--
 Title: use a Conventional Commit subject under 70 characters, for example
-"feat(tools): add truenorth_verify_ontology". The squash-merge uses this title as
-the permanent commit on main. Follow the house writing rules: active voice, short
+"feat(tools): add truenorth_verify_gate receipts". The PR merges with rebase, so
+each commit on the branch becomes a permanent commit on main. Follow the house writing rules: active voice, short
 sentences, approved modals (can, will, must), American English, no em dashes.
 -->
 
@@ -19,7 +19,7 @@ Closes #
 
 ## Type
 
-<!-- Mark the one type that matches the squash commit. One PR is one type. -->
+<!-- Mark the main type of the change. Each commit still carries its own type. -->
 
 - [ ] `feat` — a new capability (minor)
 - [ ] `fix` — a bug fix (patch)
@@ -74,4 +74,4 @@ protocol internals and wire formats. -->
       writing rules. See `.github/COMMIT_TEMPLATE.md`.
 - [ ] The branch is a feature branch. It is not a direct commit to `main`.
 - [ ] Any AI co-author is credited with a standard `Co-authored-by:` trailer. The human author still owns the commits.
-- [ ] This PR is ready to squash-merge as one commit on `main`.
+- [ ] Every commit is atomic, builds, and passes the gates on its own. No fixup commits remain.
