@@ -50,7 +50,6 @@
         "survey-context",
         "trace-requirement",
         "using-truenorth",
-        "validate-fix",
         "verify-work",
         "wire-ci"
       ]
@@ -129,7 +128,7 @@
     },
     {
       "path": "skills/compose-workflow/SKILL.md",
-      "sha256": "b3cfda8688b537b4bfc11fa69ecfc83c0314a19e4ba2bec4513ecb8bbf1e68a8",
+      "sha256": "b576c13ff6a534b4911691880957add70105e1ec7819327c9a187d2f2f5894b0",
       "mode": "0644"
     },
     {
@@ -249,12 +248,12 @@
     },
     {
       "path": "skills/fix-bug/SKILL.md",
-      "sha256": "865f4014b893a99a98c1069c04df6b0dd1a0b491fcba778c74e068abc3632e38",
+      "sha256": "affd70b6c42cac23d87672d49256fcee3927cb7a90fe749d1cb2a63a4d7f7d32",
       "mode": "0644"
     },
     {
       "path": "skills/fix-bug/contract.yml",
-      "sha256": "24085ac2f6dc7ff2a0cd26f5b2cba1413e0c6c9560e517098279e0dadb648d14",
+      "sha256": "83f37786c963547a41677d99f1353e2f5bec3c1cfd000b5112cce35a06ff5f57",
       "mode": "0644"
     },
     {
@@ -529,7 +528,7 @@
     },
     {
       "path": "skills/security-review/SKILL.md",
-      "sha256": "12f892124fe8dd5fce8e5d201cbe399b52525c0f6b0319b966d05812a7129383",
+      "sha256": "002ebf7c21ffaabcc710f9866b3e87ebadacd2524a18af4c86b9a8be01457880",
       "mode": "0644"
     },
     {
@@ -654,7 +653,7 @@
     },
     {
       "path": "skills/using-truenorth/SKILL.md",
-      "sha256": "7b279eb3333e8c6cd867678135ce81028d3f71f4c50662977a09a468421a4934",
+      "sha256": "9f8b3c871f47bbaf0e05314f23954f337b1b2117f02473347236cca671c8c9e7",
       "mode": "0644"
     },
     {
@@ -663,33 +662,18 @@
       "mode": "0644"
     },
     {
-      "path": "skills/validate-fix/REFERENCE-generalize-fix.md",
-      "sha256": "f162cf9bf8c868fe840df39fcc5d4bf9523033cd2991dfbcd1e9a1aa7b5463f4",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/validate-fix/SKILL.md",
-      "sha256": "f2c5eedfff7f31b86faec41dbc599a7f4cf48f218f45271ea6fba5becc676b2a",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/validate-fix/contract.yml",
-      "sha256": "64f485485bbf59d16a80612350de67c2c4154ec57e88e65767dcf77fbf24829b",
-      "mode": "0644"
-    },
-    {
       "path": "skills/verify-work/REFERENCE.md",
-      "sha256": "57feb3b8b4149810b56587134b85b4541a264b76116eb035a0ee92916615a2ef",
+      "sha256": "f5232ae915052966b816d48b76a655588fe47f3c492ef573b2e79307ef1b79a3",
       "mode": "0644"
     },
     {
       "path": "skills/verify-work/SKILL.md",
-      "sha256": "745ba4311bc4a830cd0b020de0301644e30e60cc40f18bcb1e026fe2238cf647",
+      "sha256": "6cafc459b9397febe41f15d4089be288c4377e9f22141e0563469769ec8d774d",
       "mode": "0644"
     },
     {
       "path": "skills/verify-work/contract.yml",
-      "sha256": "943433f7531286e40052801e8120bdaf985de6ec5a6a6820e109e4431dde430c",
+      "sha256": "932e52105542d9d31bcb63efbe03a6116ef4ac57e824e5e83f23097cbdabe4b3",
       "mode": "0644"
     },
     {

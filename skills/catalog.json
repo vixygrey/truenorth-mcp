@@ -101,7 +101,6 @@
     "survey-context": "core",
     "trace-requirement": "core",
     "using-truenorth": "core",
-    "validate-fix": "core",
     "verify-work": "core",
     "wire-ci": "core"
   }

@@ -48,6 +48,5 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `survey-context`      | Read the current state, map the phase, suggest the next skill       | [Discover](Skills-Discover) |
 | `trace-requirement`   | Report and gate task-to-evidence traceability                       | [Verify](Skills-Verify)     |
 | `using-truenorth`     | The one-time bootstrap and routing entry point                      | [Discover](Skills-Discover) |
-| `validate-fix`        | Prove a fix works and harden against recurrence                     | [Verify](Skills-Verify)     |
 | `verify-work`         | The multi-phase UAT gate                                            | [Verify](Skills-Verify)     |
 | `wire-ci`             | Set up GitHub Actions CI with local validation                      | [Build](Skills-Build)       |
