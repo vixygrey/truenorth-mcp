@@ -171,6 +171,11 @@
       "mode": "0644"
     },
     {
+      "path": "skills/elaborate-spec/REFERENCE.md",
+      "sha256": "e0306aaf5785ed525e5d2669917f8c93097c7c7fe0fff02ef76f23e6f715ae6a",
+      "mode": "0644"
+    },
+    {
       "path": "skills/elaborate-spec/SKILL.md",
       "sha256": "5923631f09c2af210b8349a439590d9bb50175716bc15686fd48a3bc253ae844",
       "mode": "0644"
