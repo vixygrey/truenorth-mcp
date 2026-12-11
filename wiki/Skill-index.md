@@ -8,7 +8,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 
 | Skill                 | Purpose                                                         | Phase page                  |
 | --------------------- | --------------------------------------------------------------- | --------------------------- |
-| `align-grid`          | Build an editorial webpage on a verified Müller-Brockmann grid  | [Build](Skills-Build)       |
 | `assess-impact`       | Analyze the blast radius of a change before code                | [Plan](Skills-Plan)         |
 | `audit-code`          | Self-review checklist before dispatching a reviewer             | [Verify](Skills-Verify)     |
 | `audit-plan`          | Evaluate an incoming plan, produce a READY verdict              | [Utility](Skills-Utility)   |
@@ -29,7 +28,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `enforce-first`       | Apply the F.I.R.S.T test-quality rubric                         | [Verify](Skills-Verify)     |
 | `evolve-skill`        | Benchmark-gated skill evolution                                 | [Sustain](Skills-Sustain)   |
 | `execute-group`       | Execute active work with checkpoint or autonomous control       | [Build](Skills-Build)       |
-| `extract-design`      | Extract a DESIGN.md from an HTML prototype                      | [Utility](Skills-Utility)   |
 | `find-way`            | Map a large effort as decision tickets on a tracker             | [Utility](Skills-Utility)   |
 | `fix-bug`             | Orchestrate the bug-fix chain                                   | [Verify](Skills-Verify)     |
 | `grill-me`            | Challenge a plan in context-only or docs mode                   | [Design](Skills-Design)     |
@@ -74,7 +72,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `validate-contracts`  | Assert data-shape consistency across boundaries                 | [Build](Skills-Build)       |
 | `validate-fix`        | Prove a fix works and harden against recurrence                 | [Verify](Skills-Verify)     |
 | `verify-work`         | The multi-phase UAT gate                                        | [Verify](Skills-Verify)     |
-| `visual-dashboard`    | A read-only browser dashboard of the project status             | [Utility](Skills-Utility)   |
 | `wire-ci`             | Set up GitHub Actions CI with local validation                  | [Build](Skills-Build)       |
 | `wire-observability`  | Add logging, observability, and setup scripts scaled to risk    | [Build](Skills-Build)       |
 | `write-document`      | Create or revise a high-integrity technical document            | [Sustain](Skills-Sustain)   |

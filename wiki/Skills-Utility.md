@@ -87,18 +87,6 @@ Write or rewrite technical text with the rules of ASD-STE100 Simplified Technica
 
 ## Reporting and visualization
 
-### visual-dashboard
-
-Start a browser-based, read-only dashboard that visualizes the project status from the
-cockpit.
-
-- **What it does**: starts a local server that reads the cockpit files (state, release
-  plan, execution status) and serves a read-only PM view and a JSON status endpoint. It
-  prefers the `truenorth://` resources when driven from the MCP server.
-- **When to use it**: to visualize the architecture, the plans, and the status.
-- **Hard gate**: the dashboard is read-only. Do not use a visualization to make a decision
-  without consulting the source data.
-
 ### run-benchmark
 
 Run deterministic skill benchmarks with isolated with-skill and without-skill contexts.
@@ -129,16 +117,3 @@ Fetch current library docs through the Context7 MCP server instead of training d
 - **Hard gates**: at most three Context7 calls per question. Check the cache before an HTTP
   fetch. On a quota or rate-limit error, emit a `CONTEXT7_UNAVAILABLE` block rather than
   silently answering from training data.
-
-### extract-design
-
-Extract a `DESIGN.md` from an HTML prototype using a headless browser.
-
-- **What it does**: launches a headless browser in a light and dark dual pass, collects the
-  computed styles, classifies tokens (colors, typography, spacing, rounding, components),
-  generates the design prose, and validates with a design-token linter.
-- **When to use it**: when the user has an HTML prototype and wants a `DESIGN.md`, or right
-  after a new project is scaffolded.
-- **Hard gates**: the extraction must use a headless-browser dual pass; static-HTML tokens
-  are invalid. Flag a low-confidence assertion. Do not ship without running the linter.
-- **Handoff**: `grill-me` with the uncertain-decisions context.

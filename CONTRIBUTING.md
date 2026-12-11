@@ -30,7 +30,6 @@ verification:
 
 ```bash
 npm ci --ignore-scripts --no-audit --no-fund
-node_modules/.bin/puppeteer browsers install chrome
 npm run preflight
 ```
 
@@ -48,8 +47,8 @@ The command checks the default and `tree-sitter` Rust builds, wrapper tests,
 native and packed artifacts, formatting, documentation, shell scripts, skill
 paths, handoffs, script-bearing skills, and deterministic methodology scenarios.
 It reports missing prerequisites and unsupported artifact platforms with
-remediation. Browser-bound scripted verification reports `UNAVAILABLE` and fails
-the hard gate until the Puppeteer-pinned Chrome build is installed.
+remediation. A scripted skill whose prerequisite is missing reports `UNAVAILABLE` and
+fails the gate.
 
 The methodology suite and baseline workflow are documented in
 [`evals/methodology/README.md`](evals/methodology/README.md). Model scenarios are

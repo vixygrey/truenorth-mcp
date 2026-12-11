@@ -11,11 +11,6 @@
       "description": "Workflows that depend on externally configured documentation or issue-tracker services.",
       "prerequisites": "External MCP or issue-tracker tools must be available to the agent."
     },
-    "visual": {
-      "support": "optional",
-      "description": "Browser, design extraction, grid construction, and project visualization workflows.",
-      "prerequisites": "Individual skills may require Node.js, Python, Chrome, or Puppeteer."
-    },
     "maintainer": {
       "support": "internal",
       "description": "TrueNorth repository maintenance workflows not required by normal target projects.",
@@ -33,8 +28,7 @@
         "slice-tasks",
         "survey-context",
         "trace-requirement",
-        "using-truenorth",
-        "visual-dashboard"
+        "using-truenorth"
       ],
       "path": ".agent/tasks/release-plan.json",
       "writer": "plan-release"
@@ -50,8 +44,7 @@
         "session-state",
         "survey-context",
         "trace-requirement",
-        "using-truenorth",
-        "visual-dashboard"
+        "using-truenorth"
       ],
       "path": ".agent/tasks/<capsule>/group.yml",
       "writer": "slice-tasks"
@@ -78,7 +71,6 @@
     }
   },
   "skills": {
-    "align-grid": "visual",
     "assess-impact": "core",
     "audit-code": "core",
     "audit-plan": "core",
@@ -99,7 +91,6 @@
     "enforce-first": "core",
     "evolve-skill": "core",
     "execute-group": "core",
-    "extract-design": "visual",
     "find-way": "integrations",
     "fix-bug": "core",
     "grill-me": "core",
@@ -144,7 +135,6 @@
     "validate-contracts": "core",
     "validate-fix": "core",
     "verify-work": "core",
-    "visual-dashboard": "visual",
     "wire-ci": "core",
     "wire-observability": "core",
     "write-document": "core"

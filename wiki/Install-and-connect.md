@@ -22,11 +22,10 @@ select optional sets independently of the methodology profile:
 
 ```bash
 npx -y truenorth-mcp skills list
-npx -y truenorth-mcp init --profile generic --skill-set integrations --skill-set visual
+npx -y truenorth-mcp init --profile generic --skill-set integrations
 ```
 
-`integrations` requires configured external MCP or issue tracker services. `visual` may
-require Node.js, Python, Chrome, or Puppeteer. `maintainer` is for TrueNorth repository
+`integrations` requires configured external MCP or issue tracker services. `maintainer` is for TrueNorth repository
 maintenance and requires the versioned wiki sources.
 
 `init` creates `.agent/`, `specs/`, and `skills/` from the selected catalog. It refuses to

@@ -112,11 +112,10 @@ Inspect the catalog or add optional sets:
 
 ```bash
 npx -y truenorth-mcp skills list
-npx -y truenorth-mcp init --profile generic --skill-set integrations --skill-set visual
+npx -y truenorth-mcp init --profile generic --skill-set integrations
 ```
 
-The `integrations` set needs configured external MCP or issue tracker services. The `visual`
-set may need Node.js, Python, Chrome, or Puppeteer. The `maintainer` set is for work on the
+The `integrations` set needs configured external MCP or issue tracker services. The `maintainer` set is for work on the
 TrueNorth repository and needs its versioned wiki sources. `core` is always selected.
 
 `init` refuses to overwrite `.agent/`, `specs/`, `skills/`, or its workflow files.
@@ -133,8 +132,8 @@ npx -y truenorth-mcp upgrade
 Change the selection through the same transactional upgrade path:
 
 ```bash
-npx -y truenorth-mcp upgrade --add-skill-set visual
-npx -y truenorth-mcp upgrade --remove-skill-set visual
+npx -y truenorth-mcp upgrade --add-skill-set integrations
+npx -y truenorth-mcp upgrade --remove-skill-set integrations
 ```
 
 The check command prints a deterministic JSON plan and does not write. Apply acquires the writer
