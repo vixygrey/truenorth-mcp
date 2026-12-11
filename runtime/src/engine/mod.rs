@@ -16,6 +16,7 @@ pub mod features;
 pub mod gate_diagnostics;
 pub mod gate_runner;
 pub mod git;
+pub mod git_hooks;
 pub mod graph;
 pub mod mutation;
 pub mod ontology_scan;

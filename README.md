@@ -201,7 +201,7 @@ npx -y truenorth-mcp --check-config [--strict]
 
 `--check-config` reports the repository root, workspace layout, backlog ownership,
 enabled features, effective token caps, verify-gate readiness, allowed gate environment
-names, package version, platform, and configuration schema inspection. Pass `--strict` to
+names, git hook state, package version, platform, and configuration schema inspection. Pass `--strict` to
 enforce schema compliance and reject unknown or deprecated configuration keys.
 
 Set `runtime.token_caps.skill_lean_tokens` and `runtime.token_caps.tool_payload_tokens` in

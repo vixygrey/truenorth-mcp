@@ -16,6 +16,7 @@ use truenorth_mcp::engine::backlog;
 use truenorth_mcp::engine::cockpit_json_migration::analyze as analyze_cockpit_json_migration;
 use truenorth_mcp::engine::cockpit_json_transaction;
 use truenorth_mcp::engine::features;
+use truenorth_mcp::engine::git_hooks;
 use truenorth_mcp::engine::mutation::acquire_worktree_lease;
 use truenorth_mcp::engine::workspace_upgrade::bundle::PackageBundle;
 use truenorth_mcp::tools::scaffold::{
@@ -342,6 +343,8 @@ struct DiagnosticReport {
     token_caps: TokenCapsReport,
     verify_gate: VerifyGateReport,
     rules_config: Option<truenorth_mcp::config::rules_schema::RulesConfigInspection>,
+    /// Advisory only: hooks are optional enforcement, so this never affects readiness.
+    git_hooks: Option<git_hooks::GitHooksInspection>,
 }
 
 impl DiagnosticReport {
@@ -362,6 +365,7 @@ impl DiagnosticReport {
                     token_caps: token_caps_report(&path),
                     verify_gate,
                     rules_config: Some(rules_inspection),
+                    git_hooks: Some(git_hooks::inspect(&path)),
                 }
             }
             Err(error) => Self {
@@ -374,6 +378,7 @@ impl DiagnosticReport {
                 token_caps: TokenCapsReport::skipped("repository root could not be resolved"),
                 verify_gate,
                 rules_config: None,
+                git_hooks: None,
             },
         }
     }

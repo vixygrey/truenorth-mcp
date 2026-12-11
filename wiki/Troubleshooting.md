@@ -107,6 +107,14 @@ A parse or validation failure on a backing file returns a resource read error th
 the file and the cause. The runtime retains the last good content and keeps serving the
 other resources. Fix the YAML in the named file. The watcher revalidates on the next edit.
 
+## The git hooks do not run
+
+Git runs the scaffolded hooks only when `core.hooksPath` points at `.githooks` and each
+hook is executable. Run `truenorth-mcp --check-config` and read the `git_hooks` section.
+Each warning names the problem and its fix. The hooks are optional, so these warnings never
+fail the check. See [Install and connect](Install-and-connect#activate-the-git-hooks) to
+activate them without replacing another hook manager's path.
+
 ## A verify gate is not configured or fails
 
 `truenorth_verify_gate` accepts only a lifecycle phase. It runs the operator-configured
