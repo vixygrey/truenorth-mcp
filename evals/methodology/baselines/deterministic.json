@@ -25,10 +25,10 @@
         }
       ],
       "definition_digests": {
-        "driver": "aeb2a93ecbb28667ae4f275290137d6f57dfea16c910584bc637dc5af9b7ab5d",
+        "driver": "306b3bc588954344d9da1bf6d755431921076ce482b8dc69245c5dd1ba9e4316",
         "fixture": "74d63e2a2eb2d0dc0b5adf851bbf38fb988782c014830ec7ac964d2499e0054a",
         "grader": "f7c51fa702cd94d821df28968fe4bd739ed76f50d50d05b44f94317d5d8c817d",
-        "scenario": "60f6f82f20b56b4c88461ca2c3956bedadcea1d998eb86395783f5447f31f26a"
+        "scenario": "a0df30ebf17dd2367faeda222fe507358fa6fae49d8c1d4e377e6dc55badb03f"
       },
       "id": "bug-fix"
     },
@@ -153,10 +153,10 @@
         }
       ],
       "definition_digests": {
-        "driver": "b6fecb9204416e9ffc63d8d73d671492771c654e4d83497d3925e5bacdae4c3a",
+        "driver": "5e0ad92f11e211b97170e3cb6e438ab6e38226dce59dbc8b3640f87ae5170fd0",
         "fixture": "b87dbfc6a7f9c850ebb3d721c89e5befe0079db00af26ce557adad39385dae61",
         "grader": "8473cdb4fcaf15aa66c30f8b21e39e5a131b00aa2f6217c2f17f1ed0d7432db9",
-        "scenario": "46c56e6f5ed1825be1eb39fd8fa217d986fa229fa22171613aa0d48af631d422"
+        "scenario": "8027a4d965b9fb12cb678abbe1d8e19359615489cf7c94b779886db099687ea6"
       },
       "id": "small-feature"
     }

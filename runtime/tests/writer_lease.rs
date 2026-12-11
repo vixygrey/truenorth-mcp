@@ -177,7 +177,7 @@ fn second_process_reads_but_cannot_mutate_and_recovers_after_owner_crash() {
             "truenorth_tdd_cycle",
             json!({
                 "step": "red",
-                "failing_test_cmd": "false",
+                "test_file": "tests/feature.sh",
                 "group_id": "writer-lease",
                 "files_to_modify": ["src/lib.rs"]
             }),

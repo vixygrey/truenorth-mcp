@@ -1,27 +1,23 @@
-//! Tests for the tdd_cycle tool (task 11.2).
+//! Tests for the `truenorth_tdd_cycle` tool (issue #693).
 //!
 //! Included from `tools/tdd.rs` via `#[path]`, so `super` is the tools tdd module. The
-//! field checks and the red-stage exit-code semantics are tested directly. The ordering
-//! guarantee is tested through the cockpit state round-trip.
+//! public-cycle tests run against a real Git fixture whose committed
+//! `.agent/config/gates.yml` sets `test: sh {file}` and `verify: sh verify.sh`. Each runs
+//! in an isolated child process with a cleared environment, so no `TRUENORTH_*` override
+//! from the developer or from a parallel test can change which command runs.
 //!
-//! Requirements: 2.6, 2.8, 2.9, 2.10.
+//! Requirements: 2.6, 2.8, 2.9, 2.10. Issue #693.
 
 use super::*;
+use crate::engine::gates_config::CommandSource;
 use crate::tools::receipt::GateStatus;
-
-/// The agent-supplied red command the receipt mapping tests describe.
-fn agent_command() -> ResolvedCommand {
-    ResolvedCommand {
-        command: "false".to_string(),
-        source: CommandSource::Agent,
-        config_commit: None,
-    }
-}
+use std::ffi::OsString;
+use std::path::Path;
 use std::{fs, sync::Arc};
-use tempfile::tempdir;
+use tempfile::{TempDir, tempdir};
 
-/// Build a server rooted at a temp dir.
-fn server_at(root: &std::path::Path) -> TrueNorthServer {
+/// Build a server rooted at `root`.
+fn server_at(root: &Path) -> TrueNorthServer {
     TrueNorthServer {
         ctx: Arc::new(crate::server::ServerContext::with_features(
             root.to_path_buf(),
@@ -31,13 +27,111 @@ fn server_at(root: &std::path::Path) -> TrueNorthServer {
     }
 }
 
-#[test]
-fn failing_test_cmd_and_group_id_lengths_are_checked() {
-    assert!(check_failing_test_cmd("cargo test").is_ok());
-    assert!(check_failing_test_cmd("").is_err());
-    let long_command = "x".repeat(MAX_FAILING_TEST_CMD + 1);
-    assert!(check_failing_test_cmd(&long_command).is_err());
+/// Run the calling test body in an isolated child with only hermetic Git settings.
+fn isolated(name: &str) -> bool {
+    crate::isolated_process_tests::in_child(
+        name,
+        &[
+            ("GIT_CONFIG_GLOBAL", OsString::from("/dev/null")),
+            ("GIT_CONFIG_NOSYSTEM", OsString::from("1")),
+        ],
+    )
+}
 
+/// The test script red runs. It passes only once `impl.txt` says `done`.
+const TEST_SCRIPT: &str = "test \"$(cat impl.txt 2>/dev/null)\" = done\n";
+
+/// The test file every fixture uses.
+const TEST_FILE: &str = "tests/feature.sh";
+
+/// A Git repository with committed gates for `sh {file}` and `sh verify.sh`.
+struct Fixture {
+    dir: TempDir,
+}
+
+impl Fixture {
+    fn new() -> Self {
+        Self::with_gates("version: 1\nverify: sh verify.sh\ntest: sh {file}\n")
+    }
+
+    fn with_gates(gates: &str) -> Self {
+        let fixture = Self {
+            dir: tempdir().expect("temp repo"),
+        };
+        fixture.write(".agent/config/gates.yml", gates);
+        fixture.write(TEST_FILE, TEST_SCRIPT);
+        fixture.write("verify.sh", "exit 0\n");
+        fixture.git(&["init", "-q", "-b", "main"]);
+        fixture.git(&["add", "-A"]);
+        fixture.git(&["commit", "-q", "-m", "chore: fixture"]);
+        fixture
+    }
+
+    fn root(&self) -> &Path {
+        self.dir.path()
+    }
+
+    fn write(&self, relative: &str, body: &str) {
+        let path = self.root().join(relative);
+        fs::create_dir_all(path.parent().expect("parent")).expect("dirs");
+        fs::write(path, body).expect("write fixture file");
+    }
+
+    fn git(&self, args: &[&str]) -> String {
+        let output = std::process::Command::new("git")
+            .args(["-c", "user.email=t@e.st", "-c", "user.name=T"])
+            .args(args)
+            .current_dir(self.root())
+            .output()
+            .expect("run git");
+        assert!(output.status.success(), "git {args:?}");
+        String::from_utf8(output.stdout)
+            .expect("utf-8")
+            .trim()
+            .to_string()
+    }
+
+    fn server(&self) -> TrueNorthServer {
+        server_at(self.root())
+    }
+
+    fn state(&self) -> Option<serde_json::Value> {
+        let text = fs::read_to_string(self.root().join(".agent/tasks/state.json")).ok()?;
+        Some(serde_json::from_str(&text).expect("state JSON"))
+    }
+
+    fn state_bytes(&self) -> Option<Vec<u8>> {
+        fs::read(self.root().join(".agent/tasks/state.json")).ok()
+    }
+}
+
+fn args(step: &str, test_file: Option<&str>) -> TddCycleArgs {
+    TddCycleArgs {
+        step: step.to_string(),
+        test_file: test_file.map(str::to_string),
+        test_name: None,
+        group_id: None,
+        files_to_modify: vec!["src/lib.rs".to_string()],
+    }
+}
+
+fn request() -> RequestId {
+    rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(7))
+}
+
+async fn call(
+    server: &TrueNorthServer,
+    args: TddCycleArgs,
+) -> Result<serde_json::Value, ErrorData> {
+    let result = server
+        .truenorth_tdd_cycle(Parameters(args), request())
+        .await?;
+    let text = &result.content[0].as_text().expect("text content").text;
+    Ok(serde_json::from_str(text).expect("JSON response"))
+}
+
+#[test]
+fn group_id_lengths_are_checked() {
     assert!(check_group_id(None).is_ok());
     assert!(check_group_id(Some("552")).is_ok());
     assert!(check_group_id(Some("")).is_err());
@@ -48,11 +142,8 @@ fn failing_test_cmd_and_group_id_lengths_are_checked() {
 #[test]
 fn files_to_modify_is_checked() {
     assert!(check_files_to_modify(&["src/lib.rs".to_string()]).is_ok());
-    // Empty array.
     assert!(check_files_to_modify(&[]).is_err());
-    // An empty entry.
     assert!(check_files_to_modify(&["ok.rs".to_string(), "  ".to_string()]).is_err());
-    // Over the cap.
     let many: Vec<String> = (0..MAX_FILES_TO_MODIFY + 1)
         .map(|i| format!("f{i}.rs"))
         .collect();
@@ -60,179 +151,281 @@ fn files_to_modify_is_checked() {
 }
 
 #[test]
-fn red_stage_observes_test_exit_status() {
-    let dir = tempdir().expect("temp dir");
-    let server = server_at(dir.path());
-    let failure = server.run_red_stage("false").expect("run failing test");
-    assert!(red_expectation_met(&failure));
-    assert_eq!(failure.exit_code, Some(1));
-
-    let pass = server.run_red_stage("true").expect("run passing test");
-    assert!(!red_expectation_met(&pass));
-    assert_eq!(pass.status, GateOutcomeStatus::Pass);
+fn the_legacy_failing_test_cmd_field_is_rejected() {
+    // Issue #693: an agent can no longer choose the red command.
+    let legacy = serde_json::json!({
+        "step": "red",
+        "failing_test_cmd": "false",
+        "files_to_modify": ["src/lib.rs"],
+    });
+    let error = serde_json::from_value::<TddCycleArgs>(legacy).expect_err("unknown field");
+    assert!(error.to_string().contains("failing_test_cmd"), "{error}");
 }
 
 #[test]
-fn red_stage_timeout_does_not_satisfy_expected_failure() {
-    let timeout = GateOutcome {
-        status: GateOutcomeStatus::Timeout,
-        exit_code: None,
-        duration_ms: 5,
-        error: Some("timed out".to_string()),
+fn expectations_need_an_observed_exit() {
+    let outcome = |status, exit_code| GateOutcome {
+        status,
+        exit_code,
+        duration_ms: 1,
+        error: None,
         remediation_hints: Vec::new(),
         diagnostic: None,
     };
-    assert!(!red_expectation_met(&timeout));
-    let receipt = GateReceipt::observed(&timeout, GateExpectation::Nonzero, &agent_command());
-    assert_eq!(receipt.status, GateStatus::Timeout);
-    assert_eq!(receipt.expectation, GateExpectation::Nonzero);
+    let failed = outcome(GateOutcomeStatus::Failure, Some(1));
+    let passed = outcome(GateOutcomeStatus::Pass, Some(0));
+    let timed_out = outcome(GateOutcomeStatus::Timeout, None);
+    let killed = outcome(GateOutcomeStatus::Failure, None);
+    assert!(expectation_met(&failed, GateExpectation::Nonzero));
+    assert!(!expectation_met(&passed, GateExpectation::Nonzero));
+    assert!(!expectation_met(&timed_out, GateExpectation::Nonzero));
+    assert!(!expectation_met(&killed, GateExpectation::Nonzero));
+    assert!(expectation_met(&passed, GateExpectation::Zero));
+    assert!(!expectation_met(&failed, GateExpectation::Zero));
+    assert!(!expectation_met(&timed_out, GateExpectation::Zero));
 }
 
 #[tokio::test]
-async fn public_red_step_records_only_an_observed_failure() {
-    use crate::engine::cockpit::read_tdd_step;
-    use crate::engine::tdd::TddStep;
-
-    let failed_test_dir = tempdir().expect("temp dir");
-    let failed_test_server = server_at(failed_test_dir.path());
-    let result = failed_test_server
-        .truenorth_tdd_cycle(
-            Parameters(TddCycleArgs {
-                step: "red".to_string(),
-                failing_test_cmd: "false".to_string(),
-                group_id: None,
-                files_to_modify: vec!["src/lib.rs".to_string()],
-            }),
-            rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(1)),
-        )
+async fn red_runs_the_configured_test_and_records_the_selector() {
+    if !isolated("tools::tdd::tests::red_runs_the_configured_test_and_records_the_selector") {
+        return;
+    }
+    let fixture = Fixture::new();
+    let head = fixture.git(&["rev-parse", "HEAD"]);
+    let response = call(&fixture.server(), args("red", Some(TEST_FILE)))
         .await
         .expect("a failing test establishes red");
-    let response = result.content[0]
-        .as_text()
-        .expect("text content")
-        .text
-        .clone();
-    let response: serde_json::Value = serde_json::from_str(&response).expect("JSON response");
     assert_eq!(response["step"], "red");
-    assert_eq!(response["step_ok"], true);
-    assert_eq!(response["receipt"]["operation"], "truenorth_tdd_cycle");
-    assert_eq!(response["receipt"]["gate"]["status"], "failure");
-    assert_eq!(response["receipt"]["gate"]["expectation"], "nonzero");
-    // Issue #692: red still runs the agent's command until #693, and the receipt says so.
-    assert_eq!(response["receipt"]["gate"]["command_source"], "agent");
+    assert_eq!(response["test_file"], TEST_FILE);
+    let gate = &response["receipt"]["gate"];
+    assert_eq!(gate["status"], "failure");
+    assert_eq!(gate["expectation"], "nonzero");
+    assert_eq!(gate["command_source"], "repository");
+    assert_eq!(gate["config_commit"], head);
     assert_eq!(
-        response["receipt"]["gate"]["command_sha256"],
-        crate::engine::digest::sha256(b"false")
+        gate["command_sha256"],
+        crate::engine::digest::sha256(format!("sh '{TEST_FILE}'").as_bytes())
     );
+    let state = fixture.state().expect("state written");
+    assert_eq!(state["tdd"]["step"], "red");
+    assert_eq!(state["tdd"]["red_test"]["selector"]["file"], TEST_FILE);
     assert_eq!(
-        response["receipt"]["gate"]["config_commit"],
-        serde_json::Value::Null
-    );
-    let state =
-        fs::read(failed_test_dir.path().join(".agent/tasks/state.json")).expect("read state bytes");
-    assert_eq!(
-        response["receipt"]["changes"][0]["sha256"],
-        crate::engine::digest::sha256(&state)
-    );
-    assert_eq!(
-        read_tdd_step(failed_test_dir.path()).expect("read red state"),
-        Some(TddStep::Red)
-    );
-
-    let passing_test_dir = tempdir().expect("temp dir");
-    let passing_test_server = server_at(passing_test_dir.path());
-    let error = passing_test_server
-        .truenorth_tdd_cycle(
-            Parameters(TddCycleArgs {
-                step: "red".to_string(),
-                failing_test_cmd: "true".to_string(),
-                group_id: None,
-                files_to_modify: vec!["src/lib.rs".to_string()],
-            }),
-            rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(1)),
-        )
-        .await
-        .expect_err("a passing test cannot establish red");
-    assert!(error.message.contains("did not fail as required"));
-    assert_eq!(
-        read_tdd_step(passing_test_dir.path()).expect("read unchanged state"),
-        None
+        state["tdd"]["red_test"]["file_sha256"],
+        crate::engine::digest::sha256(TEST_SCRIPT.as_bytes())
     );
 }
 
 #[tokio::test]
-async fn scoped_cycle_starts_without_mutating_legacy_state() {
-    let dir = tempdir().expect("temp dir");
-    let state_path = dir.path().join(".agent/tasks/state.json");
-    fs::create_dir_all(state_path.parent().expect("state parent")).expect("create state parent");
-    fs::write(&state_path, r#"{"tdd": {"step": "green"}}"#).expect("seed state");
+async fn red_rejects_a_test_that_already_passes() {
+    if !isolated("tools::tdd::tests::red_rejects_a_test_that_already_passes") {
+        return;
+    }
+    let fixture = Fixture::new();
+    fixture.write("impl.txt", "done\n");
+    let error = call(&fixture.server(), args("red", Some(TEST_FILE)))
+        .await
+        .expect_err("a passing test cannot be red");
+    assert!(error.message.contains("passed"), "{}", error.message);
+    let data = error.data.expect("error data");
+    assert_eq!(data["receipt"]["gate"]["status"], "pass");
+    assert!(fixture.state().is_none(), "no state is recorded");
+}
 
-    let server = server_at(dir.path());
-    let result = server
-        .truenorth_tdd_cycle(
-            Parameters(TddCycleArgs {
-                step: "red".to_string(),
-                failing_test_cmd: "false".to_string(),
-                group_id: Some("552".to_string()),
-                files_to_modify: vec!["src/lib.rs".to_string()],
-            }),
-            rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(2)),
-        )
+#[tokio::test]
+async fn red_cannot_run_anything_but_the_configured_template() {
+    // Issue #693: a selector that tries to run its own command runs as a literal argument.
+    if !isolated("tools::tdd::tests::red_cannot_run_anything_but_the_configured_template") {
+        return;
+    }
+    let fixture = Fixture::with_gates("version: 1\nverify: sh verify.sh\ntest: sh {file} {name}\n");
+    let mut red = args("red", Some(TEST_FILE));
+    red.test_name = Some("x; touch pwned".to_string());
+    call(&fixture.server(), red).await.expect("red");
+    assert!(!fixture.root().join("pwned").exists());
+}
+
+#[tokio::test]
+async fn green_runs_the_recorded_test_and_needs_it_to_pass() {
+    if !isolated("tools::tdd::tests::green_runs_the_recorded_test_and_needs_it_to_pass") {
+        return;
+    }
+    let fixture = Fixture::new();
+    let server = fixture.server();
+    call(&server, args("red", Some(TEST_FILE)))
+        .await
+        .expect("red");
+    let red_state = fixture.state_bytes();
+
+    let error = call(&server, args("green", None))
+        .await
+        .expect_err("green fails while the test still fails");
+    assert!(error.message.contains("does not pass"), "{}", error.message);
+    assert_eq!(fixture.state_bytes(), red_state, "state stays red");
+
+    fixture.write("tests/other.sh", "exit 0\n");
+    let error = call(&server, args("green", Some("tests/other.sh")))
+        .await
+        .expect_err("green must run red's test");
+    assert!(error.message.contains(TEST_FILE), "{}", error.message);
+    assert_eq!(fixture.state_bytes(), red_state);
+
+    fixture.write("impl.txt", "done\n");
+    let response = call(&server, args("green", None)).await.expect("green");
+    assert_eq!(response["receipt"]["gate"]["status"], "pass");
+    assert_eq!(response["receipt"]["gate"]["expectation"], "zero");
+    let state = fixture.state().expect("state");
+    assert_eq!(state["tdd"]["step"], "green");
+    assert_eq!(
+        state["tdd"]["red_test"]["selector"]["file"], TEST_FILE,
+        "green keeps red's record"
+    );
+}
+
+#[tokio::test]
+async fn refactor_runs_the_full_verify_suite() {
+    if !isolated("tools::tdd::tests::refactor_runs_the_full_verify_suite") {
+        return;
+    }
+    let fixture = Fixture::new();
+    let server = fixture.server();
+    call(&server, args("red", Some(TEST_FILE)))
+        .await
+        .expect("red");
+    fixture.write("impl.txt", "done\n");
+    call(&server, args("green", None)).await.expect("green");
+
+    fixture.write("verify.sh", "exit 3\n");
+    let green_state = fixture.state_bytes();
+    let error = call(&server, args("refactor", None))
+        .await
+        .expect_err("refactor fails when the suite fails");
+    assert!(error.message.contains("verify suite"), "{}", error.message);
+    assert_eq!(fixture.state_bytes(), green_state, "state stays green");
+
+    fixture.write("verify.sh", "exit 0\n");
+    let response = call(&server, args("refactor", None))
+        .await
+        .expect("refactor");
+    assert_eq!(response["receipt"]["gate"]["status"], "pass");
+    assert_eq!(
+        response["receipt"]["gate"]["command_sha256"],
+        crate::engine::digest::sha256(b"sh verify.sh")
+    );
+    assert_eq!(fixture.state().expect("state")["tdd"]["step"], "refactor");
+
+    call(&server, args("red", Some(TEST_FILE)))
+        .await
+        .expect_err("the next red needs a failing test again");
+}
+
+#[tokio::test]
+async fn green_without_a_recorded_red_test_asks_for_red_again() {
+    // A state written before #693 has a step but no recorded test.
+    if !isolated("tools::tdd::tests::green_without_a_recorded_red_test_asks_for_red_again") {
+        return;
+    }
+    let fixture = Fixture::new();
+    fixture.write(".agent/tasks/state.json", r#"{"tdd": {"step": "red"}}"#);
+    let before = fixture.state_bytes();
+    let error = call(&fixture.server(), args("green", None))
+        .await
+        .expect_err("no recorded test");
+    assert!(
+        error.message.contains("red step again"),
+        "{}",
+        error.message
+    );
+    assert_eq!(fixture.state_bytes(), before);
+}
+
+#[tokio::test]
+async fn a_missing_test_template_names_the_setting() {
+    if !isolated("tools::tdd::tests::a_missing_test_template_names_the_setting") {
+        return;
+    }
+    let fixture = Fixture::with_gates("version: 1\nverify: sh verify.sh\n");
+    let error = call(&fixture.server(), args("red", Some(TEST_FILE)))
+        .await
+        .expect_err("no test template");
+    assert!(error.message.contains("`test`"), "{}", error.message);
+    assert!(
+        error.message.contains("TRUENORTH_TEST_CMD"),
+        "{}",
+        error.message
+    );
+    assert!(fixture.state().is_none());
+}
+
+#[tokio::test]
+async fn invalid_requests_create_no_state() {
+    if !isolated("tools::tdd::tests::invalid_requests_create_no_state") {
+        return;
+    }
+    let mut empty_files = args("red", Some(TEST_FILE));
+    empty_files.files_to_modify = vec![" ".to_string()];
+    let mut empty_group = args("red", Some(TEST_FILE));
+    empty_group.group_id = Some(String::new());
+    let cases = [
+        (args("blue", Some(TEST_FILE)), -32602),
+        (empty_files, -32602),
+        (empty_group, -32602),
+        (args("red", None), -32602),
+        (args("red", Some("tests/missing.sh")), -32602),
+        (args("red", Some("../outside.sh")), -32602),
+    ];
+    for (case, code) in cases {
+        let fixture = Fixture::new();
+        let error = call(&fixture.server(), case)
+            .await
+            .expect_err("invalid request");
+        assert_eq!(error.code.0, code, "{}", error.message);
+        assert!(fixture.state().is_none());
+    }
+}
+
+#[tokio::test]
+async fn scoped_cycles_are_independent_and_reject_skipped_steps() {
+    if !isolated("tools::tdd::tests::scoped_cycles_are_independent_and_reject_skipped_steps") {
+        return;
+    }
+    let fixture = Fixture::new();
+    fixture.write(".agent/tasks/state.json", r#"{"tdd": {"step": "green"}}"#);
+    let server = fixture.server();
+    let scoped = |step: &str, group: &str, file: Option<&str>| TddCycleArgs {
+        group_id: Some(group.to_string()),
+        ..args(step, file)
+    };
+
+    let response = call(&server, scoped("red", "552", Some(TEST_FILE)))
         .await
         .expect("a new group starts at red");
-    let response: serde_json::Value =
-        serde_json::from_str(&result.content[0].as_text().expect("text content").text)
-            .expect("JSON response");
     assert_eq!(response["group_id"], "552");
-
-    server
-        .truenorth_tdd_cycle(
-            Parameters(TddCycleArgs {
-                step: "green".to_string(),
-                failing_test_cmd: "ignored".to_string(),
-                group_id: Some("552".to_string()),
-                files_to_modify: vec!["src/lib.rs".to_string()],
-            }),
-            rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(3)),
-        )
-        .await
-        .expect("the selected group advances to green");
-    server
-        .truenorth_tdd_cycle(
-            Parameters(TddCycleArgs {
-                step: "red".to_string(),
-                failing_test_cmd: "false".to_string(),
-                group_id: Some("515".to_string()),
-                files_to_modify: vec!["src/lib.rs".to_string()],
-            }),
-            rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(4)),
-        )
+    call(&server, scoped("red", "515", Some(TEST_FILE)))
         .await
         .expect("a different group starts independently");
-    let before_rejected_transition = fs::read(&state_path).expect("read independent scopes");
-    let error = server
-        .truenorth_tdd_cycle(
-            Parameters(TddCycleArgs {
-                step: "refactor".to_string(),
-                failing_test_cmd: "ignored".to_string(),
-                group_id: Some("515".to_string()),
-                files_to_modify: vec!["src/lib.rs".to_string()],
-            }),
-            rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(5)),
-        )
+
+    let before = fixture.state_bytes();
+    let error = call(&server, scoped("refactor", "515", None))
         .await
         .expect_err("red cannot skip green");
-    assert!(error.message.contains("transition"));
-    assert_eq!(
-        fs::read(&state_path).expect("state unchanged after rejected transition"),
-        before_rejected_transition
-    );
+    assert!(error.message.contains("transition"), "{}", error.message);
+    assert_eq!(fixture.state_bytes(), before);
 
-    let state: serde_json::Value =
-        serde_json::from_str(&fs::read_to_string(&state_path).expect("read state")).expect("parse");
-    assert_eq!(state["tdd"]["step"], "green");
+    fixture.write("impl.txt", "done\n");
+    call(&server, scoped("green", "552", None))
+        .await
+        .expect("the selected group advances to green");
+    let state = fixture.state().expect("state");
+    assert_eq!(
+        state["tdd"]["step"], "green",
+        "the legacy scope is untouched"
+    );
     assert_eq!(state["tdd"]["scopes"]["552"]["step"], "green");
     assert_eq!(state["tdd"]["scopes"]["515"]["step"], "red");
+    assert_eq!(
+        state["tdd"]["scopes"]["515"]["red_test"]["selector"]["file"],
+        TEST_FILE
+    );
 }
 
 #[test]
@@ -243,18 +436,12 @@ fn ordering_persists_and_invalid_transition_leaves_state_unchanged() {
 
     let dir = tempdir().expect("temp dir");
     let root = dir.path();
-
-    // Start a cycle: none -> red.
     let step = next_step(read_tdd_step(root).unwrap(), TddStep::Red).unwrap();
     write_tdd_step(root, step).unwrap();
     assert_eq!(read_tdd_step(root).unwrap(), Some(TddStep::Red));
-
-    // An invalid request (red -> refactor) is rejected, and the recorded step stays red.
     let current = read_tdd_step(root).unwrap();
     assert!(next_step(current, TddStep::Refactor).is_err());
     assert_eq!(read_tdd_step(root).unwrap(), Some(TddStep::Red));
-
-    // A valid request (red -> green) advances and persists.
     let step = next_step(current, TddStep::Green).unwrap();
     write_tdd_step(root, step).unwrap();
     assert_eq!(read_tdd_step(root).unwrap(), Some(TddStep::Green));
@@ -269,136 +456,27 @@ fn write_tdd_step_preserves_other_state_fields() {
     let dir = tempdir().expect("temp dir");
     let root = dir.path();
     let state = state_path(root);
-    std::fs::create_dir_all(state.parent().expect("state parent")).expect("tasks dir");
-    std::fs::write(
+    fs::create_dir_all(state.parent().expect("state parent")).expect("tasks dir");
+    fs::write(
         &state,
         r#"{"active_epic": "e01", "bigpowers_version": "2.88.2"}"#,
     )
     .expect("seed state");
-
     write_tdd_step(root, TddStep::Red).expect("write step");
-
-    let written = std::fs::read_to_string(state_path(root)).expect("read state");
-    let value: serde_json::Value = serde_json::from_str(&written).expect("parse");
-    assert_eq!(
-        value.get("active_epic").and_then(|v| v.as_str()),
-        Some("e01")
-    );
-    assert_eq!(
-        value.get("bigpowers_version").and_then(|v| v.as_str()),
-        Some("2.88.2")
-    );
-    assert_eq!(
-        value
-            .get("tdd")
-            .and_then(|t| t.get("step"))
-            .and_then(|v| v.as_str()),
-        Some("red")
-    );
-}
-
-fn cycle_args(step: &str, command: &str) -> TddCycleArgs {
-    TddCycleArgs {
-        step: step.to_string(),
-        failing_test_cmd: command.to_string(),
-        group_id: None,
-        files_to_modify: vec!["src/lib.rs".to_string()],
-    }
-}
-
-#[tokio::test]
-async fn public_cycle_enforces_every_transition_and_preserves_rejected_state() {
-    use crate::engine::cockpit::read_tdd_step;
-    use crate::engine::tdd::TddStep;
-
-    let dir = tempdir().expect("temp dir");
-    let server = server_at(dir.path());
-    let request = || rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(7));
-
-    server
-        .truenorth_tdd_cycle(Parameters(cycle_args("red", "false")), request())
-        .await
-        .expect("none to red");
-    let state_path = dir.path().join(".agent/tasks/state.json");
-    let red_state = fs::read(&state_path).expect("red state");
-
-    let error = server
-        .truenorth_tdd_cycle(Parameters(cycle_args("refactor", "ignored")), request())
-        .await
-        .expect_err("red to refactor is invalid");
-    assert!(error.message.contains("transition"));
-    assert_eq!(
-        fs::read(&state_path).expect("unchanged red state"),
-        red_state
-    );
-
-    server
-        .truenorth_tdd_cycle(
-            Parameters(cycle_args("green", "command is not run")),
-            request(),
-        )
-        .await
-        .expect("red to green");
-    assert_eq!(
-        read_tdd_step(dir.path()).expect("green state"),
-        Some(TddStep::Green)
-    );
-    server
-        .truenorth_tdd_cycle(
-            Parameters(cycle_args("refactor", "command is not run")),
-            request(),
-        )
-        .await
-        .expect("green to refactor");
-    assert_eq!(
-        read_tdd_step(dir.path()).expect("refactor state"),
-        Some(TddStep::Refactor)
-    );
-    server
-        .truenorth_tdd_cycle(Parameters(cycle_args("red", "false")), request())
-        .await
-        .expect("refactor to next red");
-    assert_eq!(
-        read_tdd_step(dir.path()).expect("new red state"),
-        Some(TddStep::Red)
-    );
-}
-
-#[tokio::test]
-async fn public_cycle_rejects_invalid_fields_without_creating_state() {
-    let invalid = [
-        cycle_args("blue", "false"),
-        cycle_args("red", ""),
-        TddCycleArgs {
-            step: "red".to_string(),
-            failing_test_cmd: "false".to_string(),
-            group_id: None,
-            files_to_modify: vec![" ".to_string()],
-        },
-        TddCycleArgs {
-            step: "red".to_string(),
-            failing_test_cmd: "false".to_string(),
-            group_id: Some("".to_string()),
-            files_to_modify: vec!["src/lib.rs".to_string()],
-        },
-    ];
-
-    for args in invalid {
-        let dir = tempdir().expect("temp dir");
-        let error = server_at(dir.path())
-            .truenorth_tdd_cycle(
-                Parameters(args),
-                rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(8)),
-            )
-            .await
-            .expect_err("invalid request");
-        assert_eq!(error.code.0, -32602);
-        assert!(!dir.path().join(".agent/tasks/state.json").exists());
-    }
+    let value: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(state_path(root)).expect("read")).expect("parse");
+    assert_eq!(value["active_epic"], "e01");
+    assert_eq!(value["bigpowers_version"], "2.88.2");
+    assert_eq!(value["tdd"]["step"], "red");
 }
 
 #[test]
 fn gate_receipt_maps_pass_failure_and_both_expectations() {
+    let command = ResolvedCommand {
+        command: "sh 'tests/feature.sh'".to_string(),
+        source: CommandSource::Repository,
+        config_commit: Some("0123abcd".to_string()),
+    };
     let pass = GateOutcome {
         status: GateOutcomeStatus::Pass,
         exit_code: Some(0),
@@ -407,19 +485,17 @@ fn gate_receipt_maps_pass_failure_and_both_expectations() {
         remediation_hints: Vec::new(),
         diagnostic: None,
     };
-    let receipt = GateReceipt::observed(&pass, GateExpectation::Zero, &agent_command());
+    let receipt = GateReceipt::observed(&pass, GateExpectation::Zero, &command);
     assert_eq!(receipt.status, GateStatus::Pass);
     assert_eq!(receipt.expectation, GateExpectation::Zero);
+    assert_eq!(receipt.command_source, CommandSource::Repository);
 
     let failure = GateOutcome {
         status: GateOutcomeStatus::Failure,
         exit_code: Some(2),
-        duration_ms: 2,
-        error: None,
-        remediation_hints: Vec::new(),
-        diagnostic: None,
+        ..pass
     };
-    let receipt = GateReceipt::observed(&failure, GateExpectation::Nonzero, &agent_command());
+    let receipt = GateReceipt::observed(&failure, GateExpectation::Nonzero, &command);
     assert_eq!(receipt.status, GateStatus::Failure);
     assert_eq!(receipt.expectation, GateExpectation::Nonzero);
 }
@@ -439,7 +515,6 @@ fn cockpit_error_maps_transition_write_and_io_categories() {
         source: std::io::Error::other("read failed"),
     });
     assert_eq!(io.code.0, -32603);
-
     let write = cockpit_error(CockpitError::Write(
         crate::engine::agent_ws::WriteGuardError::OutsideAgent {
             target: "state.yml".to_string(),

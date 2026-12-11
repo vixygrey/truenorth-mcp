@@ -37,6 +37,33 @@ fn seed_repo(root: &std::path::Path) {
     .expect("plan");
 }
 
+/// Commit `.agent/config/gates.yml` with `test: sh {file}` and a failing test file.
+fn commit_tdd_fixture(root: &std::path::Path) {
+    fs::create_dir_all(root.join(".agent/config")).expect("config dir");
+    fs::write(
+        root.join(".agent/config/gates.yml"),
+        "version: 1\nverify: \"true\"\ntest: sh {file}\n",
+    )
+    .expect("gates file");
+    fs::create_dir_all(root.join("tests")).expect("tests dir");
+    fs::write(root.join("tests/feature.sh"), "exit 1\n").expect("failing test");
+    for args in [
+        &["init", "-q", "-b", "main"][..],
+        &["add", "-A"][..],
+        &["commit", "-q", "-m", "chore: tdd fixture"][..],
+    ] {
+        let status = std::process::Command::new("git")
+            .args(["-c", "user.email=t@e.st", "-c", "user.name=T"])
+            .args(args)
+            .current_dir(root)
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .status()
+            .expect("run git");
+        assert!(status.success(), "git {args:?}");
+    }
+}
+
 #[tokio::test]
 async fn full_lifecycle_over_in_process_client() -> anyhow::Result<()> {
     let dir = tempdir().expect("temp dir");
@@ -804,9 +831,12 @@ async fn concurrent_mutation_matrix_remains_serializable() -> anyhow::Result<()>
         1
     );
 
+    // Issue #693: red runs the committed test template, so the fixture commits one and a
+    // failing test. The first red call succeeds; every later one is an invalid transition.
+    commit_tdd_fixture(&root);
     let tdd_args = serde_json::json!({
         "step": "red",
-        "failing_test_cmd": "false",
+        "test_file": "tests/feature.sh",
         "group_id": "concurrency",
         "files_to_modify": ["src/lib.rs"]
     });

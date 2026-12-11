@@ -168,8 +168,8 @@ test: <your-project-test-command-for-one-test>
 
 - `verify` is the full-suite command the verify gate runs.
 - `test` is a template that runs one selected test, with `{file}` and `{name}`
-  placeholders. The TDD tool uses it once
-  [#693](https://github.com/vixygrey/truenorth-mcp/issues/693) lands.
+  placeholders. `truenorth_tdd_cycle` runs it at red and green. It must contain at least
+  one placeholder, so it runs only the selected test.
 
 The runtime reads the file from the committed tree at `HEAD`, not from the working tree, so
 commit it before you run a gate. An uncommitted edit has no effect, and `--check-config`

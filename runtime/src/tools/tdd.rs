@@ -1,10 +1,17 @@
 //! TDD tool: `truenorth_tdd_cycle`.
 //!
-//! The tool enforces the Red-Green-Refactor step order (Requirement 2.7). An out-of-order
-//! step is rejected and the recorded step is left unchanged (Requirement 2.8). The red
-//! step runs the failing test command: a non-zero exit reports red passed (Requirement
-//! 2.9), and an exit code 0 reports red failed with a "test did not fail as required"
-//! error (Requirement 2.10).
+//! The tool enforces the Red-Green-Refactor step order (Requirement 2.7), and every step
+//! passes only on a test result the server observed (issue #693):
+//!
+//! - Red runs the project's `test` template with the agent's selector and passes only on
+//!   an observed nonzero exit. It records the selector and the test file's SHA-256.
+//! - Green runs the same template with the selector red recorded and passes only on exit 0.
+//! - Refactor runs the project's full `verify` command and passes only on exit 0.
+//!
+//! The commands come from the committed `.agent/config/gates.yml` or an explicit
+//! environment override, never from the agent. The agent supplies only a test file and an
+//! optional test name, which are validated and shell-quoted. A failing step leaves the
+//! recorded step unchanged and returns its gate receipt in the error data.
 //!
 //! Requirements: 2.1, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11. Design: Part II §2.
 
@@ -15,29 +22,34 @@ use serde::Deserialize;
 
 use crate::config::GateExecutionConfig;
 use crate::config::gate_environment::{GATE_ENV_ALLOWLIST_ENV, GateEnvironmentPolicy};
-use crate::engine::cockpit::{self, CockpitError};
+use crate::engine::cockpit::{self, CockpitError, RedTest};
 use crate::engine::gate_runner::{GateOutcome, GateOutcomeStatus, SystemCommandRunner, run_gate};
-use crate::engine::gates_config::{CommandSource, ResolvedCommand};
+use crate::engine::gates_config::{self, GATES_REL_PATH, GateKind, ResolvedCommand};
 use crate::engine::tdd::{TddStep, next_step};
+use crate::engine::test_selector::TestSelector;
 use crate::server::TrueNorthServer;
 use crate::tools::mutation_error::{mutation_error, write_error};
 use crate::tools::receipt::{self, ChangedContent, GateExpectation, GateReceipt, OperationReceipt};
 use crate::tools::result;
 
-/// The maximum length of the failing test command (Requirement 2.6).
-const MAX_FAILING_TEST_CMD: usize = 1000;
 /// The maximum length of a selected TDD group (Requirement 2.6).
 const MAX_GROUP_ID: usize = 200;
 /// The maximum number of files to modify (Requirement 2.6).
 const MAX_FILES_TO_MODIFY: usize = 100;
 
-/// The `truenorth_tdd_cycle` input contract (design §2).
+/// The `truenorth_tdd_cycle` input contract (design §2, issue #693).
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct TddCycleArgs {
     /// The cycle step: `red`, `green`, or `refactor`.
     pub step: String,
-    /// The failing test command (1 to 1000 chars).
-    pub failing_test_cmd: String,
+    /// The repository-relative test file. Required for red. Green reuses red's selector,
+    /// and a supplied value must match it.
+    #[serde(default)]
+    pub test_file: Option<String>,
+    /// The optional test name. The project's `test` template decides whether it is used.
+    #[serde(default)]
+    pub test_name: Option<String>,
     /// The task-group ID whose TDD state this call owns (1 to 200 characters).
     #[serde(default)]
     pub group_id: Option<String>,
@@ -45,10 +57,19 @@ pub struct TddCycleArgs {
     pub files_to_modify: Vec<String>,
 }
 
+/// What one step will run, and what result it needs.
+struct StepPlan {
+    command: ResolvedCommand,
+    expectation: GateExpectation,
+    red_test: Option<RedTest>,
+}
+
 #[tool_router(router = tdd_router, vis = "pub")]
 impl TrueNorthServer {
     /// Drive one Red, Green, or Refactor step of the TDD cycle.
-    #[tool(description = "Enforce the Red-Green-Refactor step order and check the red-stage test.")]
+    #[tool(
+        description = "Run one Red, Green, or Refactor step. Red runs the selected test and needs it to fail; green runs it again and needs it to pass; refactor runs the full suite. The project configures the commands; the call supplies only the test selector."
+    )]
     pub async fn truenorth_tdd_cycle(
         &self,
         params: Parameters<TddCycleArgs>,
@@ -66,7 +87,6 @@ impl TrueNorthServer {
                 None,
             )
         })?;
-        check_failing_test_cmd(&args.failing_test_cmd)?;
         check_group_id(args.group_id.as_deref())?;
         check_files_to_modify(&args.files_to_modify)?;
         let permit = self.ctx.mutations.begin().await.map_err(mutation_error)?;
@@ -78,53 +98,35 @@ impl TrueNorthServer {
         let step = next_step(mutation.current(), requested)
             .map_err(|error| ErrorData::invalid_request(error.to_string(), None))?;
 
-        // Red succeeds only for an observed non-zero exit. A timeout, signal, or spawn
-        // failure cannot satisfy the expected-failure contract.
-        let gate = if step == TddStep::Red {
-            let outcome = self.run_red_stage(&args.failing_test_cmd)?;
-            let expectation_met = red_expectation_met(&outcome);
-            // The red command is still agent-supplied until #693, and the receipt says so.
-            let agent_command = ResolvedCommand {
-                command: args.failing_test_cmd.clone(),
-                source: CommandSource::Agent,
-                config_commit: None,
-            };
-            let gate = GateReceipt::observed(&outcome, GateExpectation::Nonzero, &agent_command);
-            if !expectation_met {
-                let receipt = OperationReceipt::new(
-                    "truenorth_tdd_cycle",
-                    &request_id,
-                    Vec::new(),
-                    Some(gate),
-                )
-                .map_err(receipt_error)?;
-                let message = if outcome.status == GateOutcomeStatus::Pass {
-                    "red step failed: the test did not fail as required (it exited 0). \
-                     Write a test that fails before you write the code."
-                        .to_string()
-                } else {
-                    outcome
-                        .error
-                        .unwrap_or_else(|| "red step gate failed".to_string())
-                };
-                return Err(ErrorData::invalid_request(
-                    message,
-                    Some(serde_json::json!({ "receipt": receipt })),
-                ));
-            }
-            Some(gate)
-        } else {
-            None
-        };
+        let plan = self.plan_step(step, &args, mutation.red_test())?;
+        let outcome = self.run_command(&plan.command)?;
+        let gate = GateReceipt::observed(&outcome, plan.expectation, &plan.command);
+        if !expectation_met(&outcome, plan.expectation) {
+            let receipt =
+                OperationReceipt::new("truenorth_tdd_cycle", &request_id, Vec::new(), Some(gate))
+                    .map_err(receipt_error)?;
+            return Err(ErrorData::invalid_request(
+                failure_message(step, &outcome),
+                Some(serde_json::json!({
+                    "receipt": receipt,
+                    "remediation_hints": outcome.remediation_hints,
+                })),
+            ));
+        }
 
-        let prepared = cockpit::prepare_tdd_step(mutation, step).map_err(cockpit_error)?;
+        let prepared = cockpit::prepare_tdd_transition(mutation, step, plan.red_test.as_ref())
+            .map_err(cockpit_error)?;
         let change = ChangedContent::new(prepared.repository_relative_path(), prepared.contents())
             .map_err(receipt_error)?;
-        let receipt = OperationReceipt::new("truenorth_tdd_cycle", &request_id, vec![change], gate)
-            .map_err(receipt_error)?;
+        let receipt =
+            OperationReceipt::new("truenorth_tdd_cycle", &request_id, vec![change], Some(gate))
+                .map_err(receipt_error)?;
         let mut result = serde_json::json!({ "step": step.as_str(), "step_ok": true });
         if let Some(group_id) = args.group_id {
             result["group_id"] = serde_json::Value::String(group_id);
+        }
+        if let Some(red_test) = &plan.red_test {
+            result["test_file"] = serde_json::Value::String(red_test.selector.file.clone());
         }
         let response = result::success(
             vec![ContentBlock::text(
@@ -142,9 +144,65 @@ impl TrueNorthServer {
 }
 
 impl TrueNorthServer {
-    /// Run the red-stage command through the same bounded executor as the verify gate.
-    fn run_red_stage(&self, failing_test_cmd: &str) -> Result<GateOutcome, ErrorData> {
-        let binary = failing_test_cmd
+    /// Decide the command and expectation for `step`.
+    fn plan_step(
+        &self,
+        step: TddStep,
+        args: &TddCycleArgs,
+        recorded: Option<RedTest>,
+    ) -> Result<StepPlan, ErrorData> {
+        let root = &self.ctx.repo_root;
+        match step {
+            TddStep::Red => {
+                let file = args.test_file.as_deref().ok_or_else(|| {
+                    ErrorData::invalid_params(
+                        "the red step needs `test_file`, the test that must fail".to_string(),
+                        None,
+                    )
+                })?;
+                let selector = TestSelector::validate(root, file, args.test_name.as_deref())
+                    .map_err(|message| ErrorData::invalid_params(message, None))?;
+                let command = rendered(resolve(root, GateKind::Test)?, &selector)?;
+                let file_sha256 = selector
+                    .file_sha256(root)
+                    .map_err(|message| ErrorData::internal_error(message, None))?;
+                Ok(StepPlan {
+                    command,
+                    expectation: GateExpectation::Nonzero,
+                    red_test: Some(RedTest {
+                        selector,
+                        file_sha256,
+                    }),
+                })
+            }
+            TddStep::Green => {
+                let recorded = recorded.ok_or_else(|| {
+                    ErrorData::invalid_request(
+                        "no red test is recorded for this scope, so green has nothing to run. Run the red step again."
+                            .to_string(),
+                        None,
+                    )
+                })?;
+                check_matches_recorded(args, &recorded.selector)?;
+                let command = rendered(resolve(root, GateKind::Test)?, &recorded.selector)?;
+                Ok(StepPlan {
+                    command,
+                    expectation: GateExpectation::Zero,
+                    red_test: None,
+                })
+            }
+            TddStep::Refactor => Ok(StepPlan {
+                command: resolve(root, GateKind::Verify)?,
+                expectation: GateExpectation::Zero,
+                red_test: None,
+            }),
+        }
+    }
+
+    /// Run a resolved command through the same bounded executor as the verify gate.
+    fn run_command(&self, command: &ResolvedCommand) -> Result<GateOutcome, ErrorData> {
+        let binary = command
+            .command
             .split_whitespace()
             .next()
             .map(str::to_string)
@@ -162,28 +220,94 @@ impl TrueNorthServer {
             vec![binary],
             environment.allowed_names().to_vec(),
         );
-        Ok(run_gate(failing_test_cmd, &cfg, &SystemCommandRunner))
+        Ok(run_gate(&command.command, &cfg, &SystemCommandRunner))
     }
 }
 
-fn red_expectation_met(outcome: &GateOutcome) -> bool {
-    outcome.status == GateOutcomeStatus::Failure && outcome.exit_code.is_some()
+/// Resolve a gate command, naming the gates entry and the override when it is missing.
+fn resolve(root: &std::path::Path, kind: GateKind) -> Result<ResolvedCommand, ErrorData> {
+    gates_config::resolve(root, kind).map_err(|error| {
+        ErrorData::invalid_params(
+            format!(
+                "the TDD cycle cannot run: {} Add `{}: <command>` to {GATES_REL_PATH} and commit it, or set {}.",
+                error.describe(kind),
+                kind.entry(),
+                kind.env_name()
+            ),
+            None,
+        )
+    })
 }
 
-fn receipt_error(error: String) -> ErrorData {
-    ErrorData::internal_error(format!("could not build mutation receipt: {error}"), None)
+/// Render the test template for `selector`, keeping the template's provenance.
+fn rendered(
+    template: ResolvedCommand,
+    selector: &TestSelector,
+) -> Result<ResolvedCommand, ErrorData> {
+    let command = selector
+        .render(&template.command)
+        .map_err(|message| ErrorData::invalid_params(message, None))?;
+    Ok(ResolvedCommand {
+        command,
+        ..template
+    })
 }
 
-/// Check the failing test command length (Requirement 2.6).
-fn check_failing_test_cmd(value: &str) -> Result<(), ErrorData> {
-    let len = value.chars().count();
-    if !(1..=MAX_FAILING_TEST_CMD).contains(&len) {
+/// Reject a green call that names a different test from the one red recorded.
+fn check_matches_recorded(args: &TddCycleArgs, recorded: &TestSelector) -> Result<(), ErrorData> {
+    let file_differs = args
+        .test_file
+        .as_deref()
+        .is_some_and(|file| file != recorded.file);
+    let name_differs = args.test_name.is_some() && args.test_name != recorded.name;
+    if file_differs || name_differs {
         return Err(ErrorData::invalid_params(
-            format!("`failing_test_cmd` must be 1 to {MAX_FAILING_TEST_CMD} characters"),
+            format!(
+                "green must run the test red recorded (`{}`). Omit the selector, or send the same one.",
+                recorded.file
+            ),
             None,
         ));
     }
     Ok(())
+}
+
+/// Whether an outcome satisfies the step's required result.
+///
+/// Red needs an observed nonzero exit. A timeout, signal, or spawn failure cannot satisfy
+/// it. Green and refactor need an observed exit 0.
+fn expectation_met(outcome: &GateOutcome, expectation: GateExpectation) -> bool {
+    match expectation {
+        GateExpectation::Nonzero => {
+            outcome.status == GateOutcomeStatus::Failure && outcome.exit_code.is_some()
+        }
+        GateExpectation::Zero => outcome.passed(),
+    }
+}
+
+/// The error message for a step whose command did not give the required result.
+fn failure_message(step: TddStep, outcome: &GateOutcome) -> String {
+    let detail = outcome
+        .error
+        .clone()
+        .unwrap_or_else(|| "the gate failed".to_string());
+    match (step, outcome.status) {
+        (TddStep::Red, GateOutcomeStatus::Pass) => {
+            "red step failed: the selected test passed (it exited 0). Write a test that fails before you write the code."
+                .to_string()
+        }
+        (TddStep::Red, _) => format!("red step failed: {detail}"),
+        (TddStep::Green, _) => {
+            format!("green step failed: the selected test does not pass yet. {detail}")
+        }
+        (TddStep::Refactor, _) => {
+            format!("refactor step failed: the full verify suite does not pass. {detail}")
+        }
+    }
+}
+
+fn receipt_error(error: String) -> ErrorData {
+    ErrorData::internal_error(format!("could not build mutation receipt: {error}"), None)
 }
 
 /// Check an optional group ID before reading or mutating state.

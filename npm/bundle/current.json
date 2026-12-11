@@ -301,12 +301,12 @@
     },
     {
       "path": "skills/develop-tdd/REFERENCE.md",
-      "sha256": "96c84a0e9b9d06b58b0ec406f47c0d471bf18601630d075d26744ca8752d72ff",
+      "sha256": "7c5b0d863a03312918b9437fb6c23c4e1611726755aa0f45041036dea94af611",
       "mode": "0644"
     },
     {
       "path": "skills/develop-tdd/SKILL.md",
-      "sha256": "17b46ad1083737515618a4eaf29dfc36fb8fe679a795e61dfda58332a2725184",
+      "sha256": "a5bfe2c5aec9f956753e1965307467c08fc3f4beb7571c1bdde2241aab66647d",
       "mode": "0644"
     },
     {
@@ -1236,7 +1236,7 @@
     },
     {
       "path": "skills/validate-fix/SKILL.md",
-      "sha256": "b52969463d2a56607cfa1e70880b5bcd2a46251a967df3ec8f8118579399c89f",
+      "sha256": "f2c5eedfff7f31b86faec41dbc599a7f4cf48f218f45271ea6fba5becc676b2a",
       "mode": "0644"
     },
     {
