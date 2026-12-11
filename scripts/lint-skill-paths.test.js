@@ -84,3 +84,30 @@ test('checks in-repo wiki pages', () => {
   assert.notStrictEqual(result.status, 0);
   assert.match(result.stderr, /wiki\/Skills-Plan\.md:1/);
 });
+
+test('rejects an ADR directory outside specs/adr/ (#653)', () => {
+  const root = fixture(
+    'skills/model-domain/ADR-FORMAT.md',
+    'ADRs live in `docs/adr/` and use sequential numbering.\n',
+  );
+  const result = run(root);
+  assert.notStrictEqual(result.status, 0);
+  assert.match(result.stderr, /ADR path outside specs\/adr\//);
+  assert.match(result.stderr, /skills\/model-domain\/ADR-FORMAT\.md:1/);
+});
+
+test('rejects an ADR file example outside specs/adr/', () => {
+  const root = fixture('skills/commit-message/REFERENCE.md', '- `See-also: docs/ADR-001.md`\n');
+  const result = run(root);
+  assert.notStrictEqual(result.status, 0);
+  assert.match(result.stderr, /ADR path outside specs\/adr\//);
+});
+
+test('accepts specs/adr/ paths, including a per-context specs/adr/', () => {
+  const root = fixture(
+    'skills/model-domain/SKILL.md',
+    'Write `specs/adr/0001-orders.md`. A context keeps `src/ordering/specs/adr/`.\n',
+  );
+  const result = run(root);
+  assert.strictEqual(result.status, 0, result.stderr);
+});
