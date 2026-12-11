@@ -4,6 +4,7 @@
 **Date:** 2026-12-11
 **Supersedes:** ADR-0003, ADR-0005, ADR-0006, ADR-0008, ADR-0009, ADR-0012, and ADR-0013, each when the cleanup step that removes its subject lands
 **Amends:** ADR-0019
+**Amended:** 2026-12-11 (remove skill tiers, #743)
 **Related:** ADR-0018, ADR-0022
 
 ## Context
@@ -68,6 +69,13 @@ next starts:
 
 - **Ontology.** Verification and provenance do not need it. The ontology tools and
   resource, `ontology_scan`, and the optional `tree-sitter` build are removed.
+- **Skill tiers.** `get_skill` rendered a skill at a `full`, `reasoning`, or `lean` tier.
+  Measured across the 17 kept skills with the runtime's characters-per-4 estimate,
+  `reasoning` matched `full` and `lean` came to 92.9% of it, and no evaluation showed
+  equal quality at `lean`. The tier module, the `tier` argument, `TRUENORTH_TIER`, and the
+  `skill_lean_tokens` cap are removed, and the project no longer claims to be token-lean.
+  Short skills come from the writing rules instead. The `tool_payload_tokens` response cap
+  stays.
 - **Methodology profiles.** One workflow remains: today's default, `issue-per-task`. The
   profile engine and `.agent/profile.yml` selection are removed.
 - **The `specs/` narrative layer.** Spec Kit writes features under `specs/`, so TrueNorth
@@ -104,8 +112,8 @@ seeded.
 - Each superseded ADR keeps its text and gains a superseded status when the cleanup step
   that removes its subject lands. Until then, the runtime still behaves as that ADR
   describes.
-- Users of the ontology, a non-default profile, optional skill sets, or the `specs/`
-  layout must change their setup at 3.0.0. The Compatibility page lists each change.
+- Users of the ontology, a non-default profile, optional skill sets, skill tiers, or the
+  `specs/` layout must change their setup at 3.0.0. The Compatibility page lists each change.
 - The skill library becomes mostly original work, which reduces the inherited portion
   under the MIT notice. The credit stays regardless.
 - If external interest is weak about two months after launch, the provenance direction is
