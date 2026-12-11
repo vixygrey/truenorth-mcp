@@ -1,6 +1,6 @@
 schema_version: 1
 name: develop-tdd
-description: Deliver a planned behavior through a verified red-green-refactor cycle.
+description: Deliver a planned behavior through server-observed red, green, and refactor steps.
 scale: workflow
 side_effects: true
 risks: false
@@ -11,4 +11,4 @@ handoffs:
   - skill: verify-work
     when: development-complete
     required: true
-outputs: [verified_behavior_slice, verification_evidence]
+outputs: [verified_behavior_slice, verification_evidence, test_quality_verdict]

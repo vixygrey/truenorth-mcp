@@ -20,7 +20,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `diagnose-stall`      | Diagnose why agent orchestration stopped                            | [Utility](Skills-Utility)   |
 | `dispatch-agents`     | Dispatch multiple subagents in parallel                             | [Sustain](Skills-Sustain)   |
 | `elaborate-spec`      | Refine a rough idea into a clear specification                      | [Discover](Skills-Discover) |
-| `enforce-first`       | Apply the F.I.R.S.T test-quality rubric                             | [Verify](Skills-Verify)     |
 | `execute-group`       | Execute active work with checkpoint or autonomous control           | [Build](Skills-Build)       |
 | `fix-bug`             | Take a defect from report to merged fix, with intake and fast modes | [Verify](Skills-Verify)     |
 | `grill-me`            | Challenge a plan in context-only or docs mode                       | [Design](Skills-Design)     |

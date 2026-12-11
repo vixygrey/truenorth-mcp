@@ -87,8 +87,7 @@ commits but a large diff still gets reviewed.
 - [ ] Every bug fix has regression evidence.
 - [ ] Tests verify behavior through the public interface, not an implementation
       detail.
-- [ ] Tests follow the project's quality rules. Use `enforce-first` when the
-      project adopts the F.I.R.S.T rubric.
+- [ ] Tests meet the F.I.R.S.T rubric in `develop-tdd`'s reference.
 
 ### Design and maintainability
 
@@ -134,8 +133,8 @@ blocking defect remains, and write the full report for the story.
 
 ## Verify
 
-Confirm the project conventions are present and the sibling skills (enforce-first,
-request-review) exist.
+Confirm the project conventions are present and the sibling skills (`develop-tdd`,
+`request-review`) exist.
 
 ## Handoff
 

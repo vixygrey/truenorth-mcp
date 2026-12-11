@@ -77,7 +77,7 @@ DISCOVER    survey-context, research-first, elaborate-spec
 DESIGN      model-domain, define-language, grill-me
 PLAN        scope-work, slice-tasks, plan-work
 INITIATE    kickoff-branch, guard-git, seed-conventions
-EXECUTE     execute-group, develop-tdd + enforce-first, delegate-task, dispatch-agents
+EXECUTE     execute-group, develop-tdd, delegate-task, dispatch-agents
 VERIFY      verify-work
 BUG?        fix-bug, verify-work
 REVIEW      audit-code, request-review, respond-review

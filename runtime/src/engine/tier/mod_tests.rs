@@ -420,11 +420,12 @@ fn lean_keeps_every_structural_invariant() {
 }
 
 #[test]
-fn real_skill_lean_compresses_when_present() {
-    // Acceptance criterion against a real skill, in estimated tokens (#83). `develop-tdd`
-    // has a table and several drop-body sections, so the lean tier has real material to
-    // remove. It measures near 0.71 tokens today. The bound is 0.80. Skip when absent, so
-    // the test stays portable.
+fn real_skill_lean_never_exceeds_full_when_present() {
+    // Checked against a real skill, in estimated tokens (#83). Skills written in the agent
+    // register (CONVENTIONS.md) have no rationale, red-flag, or reference sections for the
+    // lean tier to drop, so lean and full are now close for `develop-tdd`: the rewrite cut
+    // its full text below what its lean tier used to be. The synthetic tests above cover
+    // compression itself. Skip when absent, so the test stays portable.
     let Some(path) = repo_root_file("skills/develop-tdd/SKILL.md") else {
         return;
     };
@@ -432,8 +433,8 @@ fn real_skill_lean_compresses_when_present() {
     let full = estimate_tokens(&render_skill(&md, Tier::Full, TIER_LEAN_TOKEN_BUDGET));
     let lean = estimate_tokens(&render_skill(&md, Tier::Lean, TIER_LEAN_TOKEN_BUDGET));
     assert!(
-        (lean as f64) < 0.80 * (full as f64),
-        "lean did not compress the real skill: {lean} lean vs {full} full tokens"
+        lean <= full,
+        "lean is larger than full for the real skill: {lean} lean vs {full} full tokens"
     );
 }
 

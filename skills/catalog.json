@@ -73,7 +73,6 @@
     "diagnose-stall": "core",
     "dispatch-agents": "core",
     "elaborate-spec": "core",
-    "enforce-first": "core",
     "execute-group": "core",
     "fix-bug": "core",
     "grill-me": "core",
