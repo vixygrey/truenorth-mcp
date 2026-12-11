@@ -50,5 +50,5 @@ Explicit handler for silent stalls in long-running agent workflows (`/loop`, `di
 
 ## Handoff
 
-Gate: READY → next: survey-context (if state unclear) or resume the prior skill from `.agent/tasks/state.json`
+Gate: READY → next: using-truenorth (if state unclear) or resume the prior skill from `.agent/tasks/state.json`
 Writes: the verification note

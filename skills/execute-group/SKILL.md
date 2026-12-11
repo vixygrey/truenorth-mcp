@@ -68,7 +68,7 @@ ledger. Reject a missing required group, a `group_kind` that conflicts with the
 profile, or an ambiguous active task. Parse declared dependencies and preserve
 the plan's order when no dependency changes it.
 
-Run `survey-context` to confirm the active task and optional group. Run
+Run `using-truenorth` to confirm the active task and optional group. Run
 `security-review` against the selected scope. Run `assess-impact` before work on
 a shared module; risk above 7 requires `grill-me`. Run `plan-work` only when the
 selected work item lacks runnable detail.

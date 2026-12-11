@@ -121,7 +121,7 @@ Transform — populate `handoff` in `.agent/tasks/state.json`:
 
 ```yaml
 handoff:
-  next_skill: survey-context
+  next_skill: using-truenorth
   last_step_completed: "<phase/plan from HANDOFF>"
   context: "Migrated from a GSD workspace."
   open_decisions:

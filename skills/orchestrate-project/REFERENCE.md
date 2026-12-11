@@ -9,7 +9,7 @@ Detailed documentation for the `orchestrate-project` meta-skill.
 - **Goal**: Understand the problem completely, research existing art, and establish shared boundaries.
 - **Deliverables**: `.agent/product/vision.yml`, the project tech-stack note, and transient `.agent/tasks/planning-context.yml`.
 - **Sequence**:
-  1. `survey-context` — map current lifecycle phase, active work, and repository state.
+  1. `using-truenorth` — map current lifecycle phase, active work, and repository state.
   2. `research-first` — verify dependencies, investigate prior art, and prevent duplicate work.
   3. `elaborate-spec` — refine user needs into a specification and write transient `.agent/tasks/planning-context.yml`.
   4. `grill-me` — stress-test assumptions and resolve ambiguities before design.
@@ -43,7 +43,7 @@ Detailed documentation for the `orchestrate-project` meta-skill.
 - **Goal**: Execute the plan through the profile-aware `execute-group` conductor
   with TDD and vertical slices.
 - **Deliverables**: Code and `.agent/tasks/execution-status.yml` updates per task.
-- **Skills**: `execute-group` runs `survey-context`, `plan-work`,
+- **Skills**: `execute-group` runs `using-truenorth`, `plan-work`,
   `kickoff-branch`, `develop-tdd`, `verify-work`, `audit-code`,
   and `release-branch`.
 - **Estimation**: `slice-tasks` records BCP only when project policy selects it.

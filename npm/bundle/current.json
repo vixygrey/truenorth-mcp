@@ -26,7 +26,6 @@
         "grill-me",
         "guard-git",
         "kickoff-branch",
-        "map-codebase",
         "migrate-spec",
         "model-domain",
         "orchestrate-project",
@@ -41,9 +40,7 @@
         "security-review",
         "seed-conventions",
         "senior-developer",
-        "session-state",
         "slice-tasks",
-        "survey-context",
         "trace-requirement",
         "using-truenorth",
         "verify-work",
@@ -79,12 +76,12 @@
     },
     {
       "path": "skills/audit-plan/SKILL.md",
-      "sha256": "6a3ca97fcd63fd4e4a895f19d6343a4b84838fdf8f8e392e7774048f2238d0b2",
+      "sha256": "a15b7b6002223d19ad336049cc604973dfd61d92772f41d773ff13fdf720ca56",
       "mode": "0644"
     },
     {
       "path": "skills/audit-plan/contract.yml",
-      "sha256": "2e8d85b1658d44772acb4e51a0d11a4ef4dafde04c6430945b7a6d7dbba0b549",
+      "sha256": "04317c2db115bd8145c76cda47011d63945ecf6140cfcdc1b57beacb455de474",
       "mode": "0644"
     },
     {
@@ -104,12 +101,12 @@
     },
     {
       "path": "skills/compose-workflow/REFERENCE.md",
-      "sha256": "75b2d71265ef30da84df276236427ef1e87619df6a1260c476aa71b648e1d8d3",
+      "sha256": "eb308fe5a72d1ada51a03aca80d7b4bdbfe9b87cc32c882cd030fbd12e76d64a",
       "mode": "0644"
     },
     {
       "path": "skills/compose-workflow/SKILL.md",
-      "sha256": "e2b1811050455a1b0d7f91b71de32d8f03080db451e32ce1b30faf9539418e86",
+      "sha256": "bd313fe1a56a9cbef40836ae13670e4d1d9f35e125374152639f12fdb1f99d3b",
       "mode": "0644"
     },
     {
@@ -179,12 +176,12 @@
     },
     {
       "path": "skills/diagnose-stall/SKILL.md",
-      "sha256": "5ca7b35ac7a86d6e7306b7ce7e432d97afc5121c243746d4cb1a37aa818aa94a",
+      "sha256": "b13de35a32c9444d0d2aacf36fa29cb8f2f56c1f552622b76a3e4f8a00dfc4fd",
       "mode": "0644"
     },
     {
       "path": "skills/diagnose-stall/contract.yml",
-      "sha256": "b4867fafefa325fdf988c0597eac1f3b2303f38ac204ff3ac3f8006465242dad",
+      "sha256": "90cf691a667827d28d6be8307821be953f4cdf3fcc46079216242560c20948e2",
       "mode": "0644"
     },
     {
@@ -209,7 +206,7 @@
     },
     {
       "path": "skills/execute-group/SKILL.md",
-      "sha256": "19cd3e2b4fac2e0bcb32265792cf2dc3b4c4f37d4afdf9c458ad38d552e9b819",
+      "sha256": "d7254a61798a905cbf5c28d3b0ca859a268e3d32397a481742d7d927a79cd0e0",
       "mode": "0644"
     },
     {
@@ -288,23 +285,13 @@
       "mode": "0644"
     },
     {
-      "path": "skills/map-codebase/SKILL.md",
-      "sha256": "28a57f69cd0573a56c2727ce2f9ad180ee9fab1dc816a452582539d2284112d3",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/map-codebase/contract.yml",
-      "sha256": "415fc92c2bf8519359dfb7e928679adbae63756882feede660ede0e0a84e74b4",
-      "mode": "0644"
-    },
-    {
       "path": "skills/migrate-spec/REFERENCE-GSD.md",
-      "sha256": "2ace3ce337599ec96584c7d170dee051cf9881c856d2ce2516dec85ff710ab15",
+      "sha256": "bdb35500316ab9e71e3e5ee9c5f6d454199d88aab96c045c5fe0789dce53dcec",
       "mode": "0644"
     },
     {
       "path": "skills/migrate-spec/REFERENCE.md",
-      "sha256": "4a11493e04833dd6dc78b38c1983afd36ccfadb37f82c35ea52e167653c35a9e",
+      "sha256": "ebb74ea787e8ef134081e3c546728137a45be38b53148d60f099ee43d990a53a",
       "mode": "0644"
     },
     {
@@ -349,7 +336,7 @@
     },
     {
       "path": "skills/orchestrate-project/REFERENCE.md",
-      "sha256": "6a95ce594d3efb87dad6490574936899f4786e6d3c3654fd50bb8fc612a73fb1",
+      "sha256": "eb4e1cec11794664e46d3310ef4890368e961d68653347f32e3a4659ca120e6d",
       "mode": "0644"
     },
     {
@@ -409,7 +396,7 @@
     },
     {
       "path": "skills/release-branch/SKILL.md",
-      "sha256": "fe4f6d8356068a1b3d0ad2860fbed189fea39748f86095bd6fa75909f47848f2",
+      "sha256": "9611b4f7eaf57bc85609b0e5557e12f7b6dc51facf69245671dcb1580eb2ecea",
       "mode": "0644"
     },
     {
@@ -444,7 +431,7 @@
     },
     {
       "path": "skills/research-first/SKILL.md",
-      "sha256": "8bf0e5c1425bd3345d57ee46256b57b677937ff680f4207dc8edb1f7f60672d5",
+      "sha256": "262f1874ed01277f11715670d57d4e8ba2e70ee1afd8afd1996ebe6ffcaaabfc",
       "mode": "0644"
     },
     {
@@ -544,7 +531,7 @@
     },
     {
       "path": "skills/seed-conventions/SKILL.md",
-      "sha256": "4dbca65558e5c4cd75c8fde0c8bfdb6acec7c27ff1ccc18dcfe08e1f908a9be2",
+      "sha256": "df6694ff60cbb9c37adfde93529fbd63238517e305d8352f3a47afaefd8de208",
       "mode": "0644"
     },
     {
@@ -563,16 +550,6 @@
       "mode": "0644"
     },
     {
-      "path": "skills/session-state/SKILL.md",
-      "sha256": "b8058fd095b1e14acfe564bdb1aa3d122d3d9272b8a544d1dfcf227e2bf90b7d",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/session-state/contract.yml",
-      "sha256": "fbbcebb72e75131189ea9f821dfbfddc2adb86cb980ceb6857915e850d6b9c14",
-      "mode": "0644"
-    },
-    {
       "path": "skills/slice-tasks/SKILL.md",
       "sha256": "7f7473331326f85ff649a0506c846e8c8f21d87f99f5b9123966dc9957ad8921",
       "mode": "0644"
@@ -580,16 +557,6 @@
     {
       "path": "skills/slice-tasks/contract.yml",
       "sha256": "99917a983c740b359d80d08d1d8836d62631688d6966492b5a83a045afcaf689",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/survey-context/SKILL.md",
-      "sha256": "08c3e4d0fed1a5c56b16fd716d0d08c60fba1583a4fb2816bca120748bcc8a7c",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/survey-context/contract.yml",
-      "sha256": "f916428043da4283095d4b0db56ff196d0686377da89a1a87ed3ee9eeb1fc2cd",
       "mode": "0644"
     },
     {
@@ -604,12 +571,12 @@
     },
     {
       "path": "skills/using-truenorth/SKILL.md",
-      "sha256": "26247b7f7b44fb3af0aedb2bf742fd1cf7ee594b739c6f723c21ac9f7c4a4bab",
+      "sha256": "d7179556fb1b1e1584a9cb5c976b63101a105bb804df350a91f4db43c344198c",
       "mode": "0644"
     },
     {
       "path": "skills/using-truenorth/contract.yml",
-      "sha256": "30d923e6dca51be1d209cdb631a485bfda4091e6dedbd3b31fb17d89e31ce4c7",
+      "sha256": "37259a855d0a5225821fe3abbb85dc99e50bbaaee07fce18a6f57878e9583c0d",
       "mode": "0644"
     },
     {

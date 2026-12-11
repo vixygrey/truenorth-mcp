@@ -86,4 +86,4 @@ the default branch. Force deletion needs its own approval. See
 `bash skills/release-branch/scripts/tests/run.sh` passes, and `truenorth_verify_gate`
 passed before landing.
 
-Next: survey-context
+Next: using-truenorth
