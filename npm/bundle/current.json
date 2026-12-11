@@ -421,7 +421,7 @@
     },
     {
       "path": "skills/release-branch/scripts/check-route.sh",
-      "sha256": "db084e4be20d8d4f013a5cc44e98630a3ba9e08c84d58d4c84d37892d3dad31b",
+      "sha256": "8256f7a29951ec1d3f26b193620918ab9d0949a6ea3587203eaad87e2cf6c126",
       "mode": "0755"
     },
     {

@@ -38,7 +38,7 @@ done
 case "$mode" in
   solo-git | team-pr) ;;
   "")
-    printf 'release route error: the integration mode is missing. Pass --mode solo-git or --mode team-pr, as the project's AGENTS.md names.\n' >&2
+    printf 'release route error: the integration mode is missing. Pass --mode solo-git or --mode team-pr, as named in AGENTS.md.\n' >&2
     exit 2
     ;;
   *)
