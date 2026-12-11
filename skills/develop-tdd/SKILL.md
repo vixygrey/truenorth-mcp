@@ -8,7 +8,7 @@ kind: prose
 
 > **HARD GATE**: Do NOT proceed on `main` or `master`. Run `kickoff-branch` first to create a feature branch or worktree.
 >
-> **HARD GATE**: Do NOT write code before you have a plan. New feature: use `plan-work` for task-group tasks. Bug: use the TDD plan in the external issue prepared by `investigate-bug`, or use the `fix-bug` orchestrator.
+> **HARD GATE**: Do NOT write code before you have a plan. New feature: use `plan-work` for task-group tasks. Bug: use the TDD plan that `fix-bug` posts to the external issue.
 >
 > **RECURSIVE DISCIPLINE**: this lifecycle applies to every task, including updating these skills. Never skip planning because a task is meta or documentation.
 
@@ -23,16 +23,16 @@ for the horizontal-slice anti-pattern and the TDD phase detail.
 When you catch yourself thinking one of these, stop and reconsider. You are likely
 deviating from production-grade craft.
 
-| Red flag                                 | Reality                                                                                        |
-| :--------------------------------------- | :--------------------------------------------------------------------------------------------- |
-| "This is too simple to need a test."     | Simple code is where a bug hides. When it is simple, the test is cheap.                        |
-| "I will refactor this later."            | Later is when technical debt becomes bankruptcy. Refactor while green.                         |
-| "The tests are already comprehensive."   | When you add behavior, you need a new test. Coverage is not correctness.                       |
-| "I am just fixing a small bug."          | A small bug often indicates a deep interface flaw. Investigate the root cause.                 |
-| "I need to mock this internal class."    | Mocking an internal couples the test to the implementation. Mock only I/O.                     |
-| "This refactor is out of scope."         | Leave the code cleaner than you found it.                                                      |
-| "Preflight failed but it is unrelated."  | Always green: any reproducible gate failure routes quick-fix then fix-bug before forward work. |
-| "I will note the red gate and continue." | Narrating a failure is banned. Fix-or-log is mandatory.                                        |
+| Red flag                                 | Reality                                                                                 |
+| :--------------------------------------- | :-------------------------------------------------------------------------------------- |
+| "This is too simple to need a test."     | Simple code is where a bug hides. When it is simple, the test is cheap.                 |
+| "I will refactor this later."            | Later is when technical debt becomes bankruptcy. Refactor while green.                  |
+| "The tests are already comprehensive."   | When you add behavior, you need a new test. Coverage is not correctness.                |
+| "I am just fixing a small bug."          | A small bug often indicates a deep interface flaw. Investigate the root cause.          |
+| "I need to mock this internal class."    | Mocking an internal couples the test to the implementation. Mock only I/O.              |
+| "This refactor is out of scope."         | Leave the code cleaner than you found it.                                               |
+| "Preflight failed but it is unrelated."  | Always green: any reproducible gate failure goes through `fix-bug` before forward work. |
+| "I will note the red gate and continue." | Narrating a failure is banned. Fix-or-log is mandatory.                                 |
 
 ## Workflow
 

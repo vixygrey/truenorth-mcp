@@ -27,8 +27,8 @@
       "definition_digests": {
         "driver": "306b3bc588954344d9da1bf6d755431921076ce482b8dc69245c5dd1ba9e4316",
         "fixture": "74d63e2a2eb2d0dc0b5adf851bbf38fb988782c014830ec7ac964d2499e0054a",
-        "grader": "f7c51fa702cd94d821df28968fe4bd739ed76f50d50d05b44f94317d5d8c817d",
-        "scenario": "a0df30ebf17dd2367faeda222fe507358fa6fae49d8c1d4e377e6dc55badb03f"
+        "grader": "57a2206c1f8b35a1021d87b074d9ac53c36513ffe9063053bee5c1e82cf96104",
+        "scenario": "0d042965b05e5a634e6cdde4bb49bef6699e6e3b398fa05fc4a312bdb488baff"
       },
       "id": "bug-fix"
     },

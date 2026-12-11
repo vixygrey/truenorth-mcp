@@ -13,9 +13,9 @@ function grade({ evidence, mode }) {
     const modelPassed = events.some((event) => event.type === 'model' && event.result.code === 0);
     return [
       result(
-        'bug-fix-model-bug-cycle',
-        /"bug_cycle":|"active_flow":\s*"fix_bug"/.test(state),
-        'bug flow state is recorded',
+        'bug-fix-model-tdd-green',
+        /"step":\s*"(green|refactor)"/.test(state),
+        'a TDD cycle reached green',
       ),
       result('bug-fix-model-resolution', /resolved|closed/.test(bugs), 'bug reference is resolved'),
       result('bug-fix-model-verification', modelPassed, 'configured agent command exited zero'),

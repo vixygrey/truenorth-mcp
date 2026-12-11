@@ -20,7 +20,7 @@ PLAN        scope-work, slice-tasks, plan-work, plan-tests, plan-release,
 INITIATE    kickoff-branch, guard-git, setup-environment
 EXECUTE     execute-group, develop-tdd + enforce-first, delegate-task, dispatch-agents
 VERIFY      verify-work
-BUG?        investigate-bug, fix-bug, validate-fix
+BUG?        fix-bug, validate-fix
 REVIEW      audit-code, request-review, respond-review, security-review,
             trace-requirement (report and gate modes)
 INTEGRATE   commit-message, release-branch
@@ -45,7 +45,7 @@ flowchart TD
     Commit --> Release[release-branch]
     Release --> Done([merged])
 
-    TDD -.bug found.-> FixBug[fix-bug: investigate-bug, validate-fix]
+    TDD -.bug found.-> FixBug[fix-bug: validate-fix]
     FixBug -.-> Verify
     Audit -.audit fails.-> TDD
     Review -.blocking finding.-> TDD
@@ -61,7 +61,7 @@ The `using-truenorth` bootstrap routes you from your situation to the first acti
 | An existing project, a new task      | Call `survey-context`                        |
 | A vague idea that needs shaping      | Call `elaborate-spec`                        |
 | A plan exists, ready to implement    | Call `kickoff-branch`, then `develop-tdd`    |
-| A bug to fix                         | Call `investigate-bug`                       |
+| A bug to fix                         | Call `fix-bug`                               |
 | Code ready for review                | Call `audit-code`                            |
 | Shipping a feature                   | Call `commit-message`, then `release-branch` |
 | Unsure which skill fits              | Call the `search_skills` tool directly       |
@@ -81,11 +81,11 @@ scope-work  ->  slice-tasks  ->  plan-work
 ## The bug-fix chain
 
 ```text
-investigate-bug  ->  develop-tdd  ->  validate-fix  ->  release-branch
+fix-bug  ->  develop-tdd  ->  validate-fix  ->  release-branch
 ```
 
-`investigate-bug` owns the four-phase root-cause analysis.
-`fix-bug` orchestrates the whole chain and sets the `fix_bug` flow.
+`fix-bug` owns intake and the four-phase root-cause analysis, then hands the fix to
+`develop-tdd`. Its fast mode covers a guarded data-only fix.
 
 ## The review and integrate arc
 
@@ -109,7 +109,7 @@ chains skills into a named recipe. The Standard Recipe Library maps a command to
 | `/check-stack` | survey-context, assess-impact, setup-environment |
 | `/plan`        | survey-context, research-first, plan-work        |
 | `/tdd`         | develop-tdd, enforce-first                       |
-| `/build-fix`   | investigate-bug, develop-tdd, validate-fix       |
+| `/build-fix`   | fix-bug, develop-tdd, validate-fix               |
 | `/code-review` | audit-code, request-review, respond-review       |
 | `/ship`        | audit-code, commit-message, release-branch       |
 
@@ -117,7 +117,7 @@ chains skills into a named recipe. The Standard Recipe Library maps a command to
 
 `security-review` is a cross-phase skill. It integrates at nine touchpoints: `execute-group`
 threat modeling, `plan-work` (the `security:` field), conditional release prioritization,
-`audit-code`, `request-review`, `investigate-bug`, `validate-fix`, `verify-work` phase 5,
+`audit-code`, `request-review`, `fix-bug`, `validate-fix`, `verify-work` phase 5,
 and `release-branch` (the merge gate).
 
 ## A note on phase names

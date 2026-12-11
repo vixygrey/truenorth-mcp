@@ -18,6 +18,6 @@
       "bug-fix-regression-pass",
       "bug-fix-tdd-order"
     ],
-    "model": ["bug-fix-model-bug-cycle", "bug-fix-model-resolution", "bug-fix-model-verification"]
+    "model": ["bug-fix-model-tdd-green", "bug-fix-model-resolution", "bug-fix-model-verification"]
   }
 }

@@ -28,15 +28,13 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
         "develop-tdd"
         | "kickoff-branch"
         | "execute-group"
-        | "quick-fix"
         | "setup-environment"
         | "wire-ci"
         | "orchestrate-project"
         | "guard-git" => "Build",
 
-        "verify-work" | "validate-fix" | "audit-code" | "enforce-first" | "investigate-bug"
-        | "fix-bug" | "inspect-quality" | "request-review" | "respond-review"
-        | "trace-requirement" | "security-review" => "Verify",
+        "verify-work" | "validate-fix" | "audit-code" | "enforce-first" | "fix-bug"
+        | "request-review" | "respond-review" | "trace-requirement" | "security-review" => "Verify",
 
         "release-branch" | "commit-message" => "Release",
 

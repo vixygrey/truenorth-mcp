@@ -46,7 +46,7 @@ Reference them in AGENTS.md so `/command` directly invokes the matching recipe.
 | `/code-review` | code-review | audit-code → request-review → respond-review       |
 | `/security`    | security    | audit-code → request-review                        |
 | `/plan`        | plan        | survey-context → research-first → plan-work        |
-| `/build-fix`   | build-fix   | investigate-bug → develop-tdd → validate-fix       |
+| `/build-fix`   | build-fix   | fix-bug → develop-tdd → validate-fix               |
 
 Add to `AGENTS.md`:
 

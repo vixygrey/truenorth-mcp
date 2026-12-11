@@ -27,8 +27,6 @@
         "fix-bug",
         "grill-me",
         "guard-git",
-        "inspect-quality",
-        "investigate-bug",
         "kickoff-branch",
         "map-codebase",
         "migrate-spec",
@@ -37,7 +35,6 @@
         "plan-release",
         "plan-tests",
         "plan-work",
-        "quick-fix",
         "release-branch",
         "request-review",
         "research-first",
@@ -77,7 +74,7 @@
     },
     {
       "path": "skills/audit-code/SKILL.md",
-      "sha256": "ccc2a8602aaf2ac870daf135404ba264f083e794693f5d2a7223be60c87e16e5",
+      "sha256": "9bcc16f3582da503855dd41d9c36a04329a6916046bfbf020a4392e08e950ff6",
       "mode": "0644"
     },
     {
@@ -132,7 +129,7 @@
     },
     {
       "path": "skills/compose-workflow/SKILL.md",
-      "sha256": "0c298c2f62e64b6d7147b563f20485240058c968b0a35242dae43d34c44dd062",
+      "sha256": "b3cfda8688b537b4bfc11fa69ecfc83c0314a19e4ba2bec4513ecb8bbf1e68a8",
       "mode": "0644"
     },
     {
@@ -167,7 +164,7 @@
     },
     {
       "path": "skills/develop-tdd/SKILL.md",
-      "sha256": "a5bfe2c5aec9f956753e1965307467c08fc3f4beb7571c1bdde2241aab66647d",
+      "sha256": "b551a0c66397c8b90f7227b333a1339dbc708a62fdb39d70ce0d0ca52eefbada",
       "mode": "0644"
     },
     {
@@ -252,12 +249,12 @@
     },
     {
       "path": "skills/fix-bug/SKILL.md",
-      "sha256": "0a1d4193c8996e20dbf02eee7e92f04082549812c76ae410e035c6e8102cec44",
+      "sha256": "865f4014b893a99a98c1069c04df6b0dd1a0b491fcba778c74e068abc3632e38",
       "mode": "0644"
     },
     {
       "path": "skills/fix-bug/contract.yml",
-      "sha256": "97428d9334d140ec5d38f71b46223f80363dde6f106609d3249bbd4bacfd26d3",
+      "sha256": "24085ac2f6dc7ff2a0cd26f5b2cba1413e0c6c9560e517098279e0dadb648d14",
       "mode": "0644"
     },
     {
@@ -311,28 +308,8 @@
       "mode": "0755"
     },
     {
-      "path": "skills/inspect-quality/SKILL.md",
-      "sha256": "560e6ae828ba0bee9962507c03a4cea13840f685fbac00ceab733da8b99c3ab6",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/inspect-quality/contract.yml",
-      "sha256": "8822f2f414984fa61b9cfd297815bdcf120f1a06f7336f69938758b317a9fe7a",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/investigate-bug/SKILL.md",
-      "sha256": "dc3125ef22054d368e361713e99e234a8a5e7777b4a8fef7b4b463e6482a5c18",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/investigate-bug/contract.yml",
-      "sha256": "a70fc4355941e9a8813985b8f55ad92e8a1c1e0758775ba7cd219ea11afaa139",
-      "mode": "0644"
-    },
-    {
       "path": "skills/kickoff-branch/SKILL.md",
-      "sha256": "f5a1d81861ae3f0cf4fb06dd358f3a5aaf7e3eb6b8ca284f4082746823335786",
+      "sha256": "9550d956ae68f96d412adbedefafd4357bfbba533134566a6f12a890b2780d51",
       "mode": "0644"
     },
     {
@@ -456,16 +433,6 @@
       "mode": "0644"
     },
     {
-      "path": "skills/quick-fix/SKILL.md",
-      "sha256": "552b3182a7576538b46ba2da06c3a5fc69a0a2447e3ba5b7c0ae65c313283930",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/quick-fix/contract.yml",
-      "sha256": "d18f257328c5e28944498752c10783056b756474a4fdf2e4b7c1563c4a15e723",
-      "mode": "0644"
-    },
-    {
       "path": "skills/release-branch/REFERENCE.md",
       "sha256": "2adc25b3a0f68e2363ee7d405f5732a57187a4c7c9de9def8e9a7f63483ea578",
       "mode": "0644"
@@ -562,7 +529,7 @@
     },
     {
       "path": "skills/security-review/SKILL.md",
-      "sha256": "04728b3076b079672b8af6e194cd935398e8df501cecdb8a371bff659d589c86",
+      "sha256": "12f892124fe8dd5fce8e5d201cbe399b52525c0f6b0319b966d05812a7129383",
       "mode": "0644"
     },
     {
@@ -612,7 +579,7 @@
     },
     {
       "path": "skills/seed-conventions/REFERENCE.md",
-      "sha256": "eb54c271fa85197e4f89c624d531985a0ebf3fba02a3e0596e3b9f50ba882e33",
+      "sha256": "c6ade2b836a6b3817bb04136239e4591a8a262901f7d84904531532a4486f5d1",
       "mode": "0644"
     },
     {
@@ -687,7 +654,7 @@
     },
     {
       "path": "skills/using-truenorth/SKILL.md",
-      "sha256": "6d343b35ea6d68f473282a0e6b06da3ab6a5e797f8608e79db4c23da047509f0",
+      "sha256": "7b279eb3333e8c6cd867678135ce81028d3f71f4c50662977a09a468421a4934",
       "mode": "0644"
     },
     {

@@ -105,31 +105,20 @@ Act on reviewer feedback systematically.
 
 ## The bug-fix chain
 
-### investigate-bug
-
-The end-to-end bug entry point: history check, RCA, fix approach, TDD plan, and tracker update.
-
-- **What it does**: reads lean local references and prior external issue history, captures
-  the problem with a security-impact assessment, and runs four ordered RCA phases:
-  reproduce the failure with evidence, isolate the responsible boundary, rank hypotheses
-  with falsification tests, and verify one root cause. It posts the detailed RCA and TDD
-  plan to the same external issue and records or updates only the lean local reference
-  through `truenorth_record_bug`.
-- **When to use it**: when the user reports a bug, mentions triage, or wants to plan a fix.
-- **Hard gate**: do not propose a fix, implementation change, or TDD plan until the Verify
-  phase confirms one root cause with reproducible evidence.
-- **Handoff**: `kickoff-branch` to create a fix branch.
-
 ### fix-bug
 
-The bug-fix orchestrator. Sets the fix_bug flow and chains the bug-fix skills.
+The one path for a defect, from report to merged fix. It brings intake, root-cause
+analysis, and the data-only fast path together in a single skill.
 
-- **What it does**: sets `active_flow: fix_bug`, then runs the chain: `investigate-bug`
-  (which owns the complete four-phase RCA), `develop-tdd`, `validate-fix`, and
-  `release-branch`. It supports entry without a user-reported bug for a red baseline or CI failure.
-- **When to use it**: when the user reports a defect.
-- **Hard gate**: set the fix_bug flow and step before starting.
-- **Handoff**: resumes from `bug_cycle.current_step`.
+- **Intake mode**: a QA conversation that logs each bug in the external tracker and
+  records a lean reference through `truenorth_record_bug`.
+- **Investigate mode**: a four-phase root-cause analysis (reproduce, isolate,
+  hypothesize, verify), a red-green fix plan posted to the issue, then `kickoff-branch`,
+  `develop-tdd`, `validate-fix`, and `release-branch`.
+- **Fast mode**: a guarded one-file, five-line data fix. A change in source code still
+  runs one `truenorth_tdd_cycle` slice, because the commit check requires it.
+- **When to use it**: someone reports a defect, wants a QA session, or a gate turns red
+  during other work.
 
 ### validate-fix
 
@@ -164,20 +153,8 @@ Security analysis of code changes, tracing data flow across files.
   under `Needs investigation` and requires explicit disposition before release.
   Confidence alone never suppresses either class.
 - **Integration**: it touches `execute-group`, `plan-work`, `plan-release`,
-  `audit-code`, `request-review`, `investigate-bug`, `validate-fix`,
+  `audit-code`, `request-review`, `fix-bug`, `validate-fix`,
   `verify-work`, and `release-branch`.
-
-### inspect-quality
-
-An interactive QA session that creates external issues and lean local references.
-
-- **What it does**: listens to the user's problem, clarifies lightly, explores the codebase
-  in the background for context and domain language, decides single-issue versus breakdown,
-  creates or updates the external issue, and records only its canonical id, URL, status,
-  linked task or group, and tags through `truenorth_record_bug`.
-- **When to use it**: to report bugs, do QA, or run a QA session.
-- **Hard gate**: quality metrics must be monitored. Surface a degrading metric as a
-  blocker; do not accept a regression.
 
 ### trace-requirement
 
