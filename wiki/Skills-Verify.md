@@ -91,10 +91,11 @@ Build and gate one versioned traceability report from durable project evidence.
   comments are optional legacy hints, never required proof.
 - **When to use it**: report mode after `verify-work`; gate mode before
   `release-branch`.
-- **Hard gates**: a missing, unreadable, unsupported, stale, or materially
+- **Blocking rules**: a missing, unreadable, unsupported, stale, or materially
   incomplete report fails. A failed receipt remains authoritative.
 - **Waivers**: WAIVED requires an explicit approval with owner, rationale, scope,
-  and timestamp. Missing evidence is not a waiver.
+  and timestamp. A waiver covers only non-blocking concerns, never a FAIL, and missing
+  evidence is not a waiver.
 - **Handoff**: route evidence gaps to their planning, implementation, or
   verification owner. A passing or validly waived gate hands off to
   `release-branch`.
