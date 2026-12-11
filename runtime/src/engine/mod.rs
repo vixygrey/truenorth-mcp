@@ -1,4 +1,4 @@
-//! Engine layer: YAML spec parsing and validation, gate execution, tier transforms,
+//! Engine layer: YAML spec parsing and validation, gate execution,
 //! the file watcher, git context, and ontology scanning.
 //!
 //! Each submodule is a skeleton stub for the crate scaffold (task 1). The real logic
@@ -38,7 +38,6 @@ pub mod spec;
 pub mod tdd;
 pub mod test_integrity;
 pub mod test_selector;
-pub mod tier;
 pub mod validate;
 pub mod watcher;
 pub mod workspace_upgrade;

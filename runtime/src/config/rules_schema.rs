@@ -251,7 +251,10 @@ fn validate_token_caps_block(
         for (k, v) in map {
             if let Some(k_str) = k.as_str() {
                 match k_str {
-                    "skill_lean_tokens" | "tool_payload_tokens" => {
+                    "skill_lean_tokens" => warnings.push(format!(
+                        "`{prefix}.skill_lean_tokens` has no effect since 3.0.0 removed skill tiers; delete it"
+                    )),
+                    "tool_payload_tokens" => {
                         if let Some(n) = v.as_u64() {
                             if n == 0 {
                                 errors
@@ -262,9 +265,7 @@ fn validate_token_caps_block(
                         }
                     }
                     unknown => {
-                        let sug = if unknown.contains("lean") {
-                            Some("skill_lean_tokens")
-                        } else if unknown.contains("payload") {
+                        let sug = if unknown.contains("payload") {
                             Some("tool_payload_tokens")
                         } else {
                             None

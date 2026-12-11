@@ -47,11 +47,9 @@ impl Default for Features {
     }
 }
 
-/// The resolved token budgets for skill rendering and tool responses.
+/// The resolved token budget for tool responses.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TokenCaps {
-    /// The estimated-token budget for a Lean skill body.
-    pub skill_lean_tokens: usize,
     /// The estimated-token budget for all text blocks in one tool response.
     pub tool_payload_tokens: usize,
 }
@@ -59,7 +57,6 @@ pub struct TokenCaps {
 impl Default for TokenCaps {
     fn default() -> Self {
         Self {
-            skill_lean_tokens: 1_500,
             tool_payload_tokens: 4_000,
         }
     }
@@ -123,8 +120,6 @@ struct RuntimeBlock {
 /// The `token_caps` block. Missing fields preserve the documented defaults.
 #[derive(Debug, Deserialize)]
 struct TokenCapsBlock {
-    #[serde(default = "default_skill_lean_tokens")]
-    skill_lean_tokens: usize,
     #[serde(default = "default_tool_payload_tokens")]
     tool_payload_tokens: usize,
 }
@@ -132,14 +127,9 @@ struct TokenCapsBlock {
 impl Default for TokenCapsBlock {
     fn default() -> Self {
         Self {
-            skill_lean_tokens: default_skill_lean_tokens(),
             tool_payload_tokens: default_tool_payload_tokens(),
         }
     }
-}
-
-fn default_skill_lean_tokens() -> usize {
-    TokenCaps::default().skill_lean_tokens
 }
 
 fn default_tool_payload_tokens() -> usize {
@@ -249,18 +239,8 @@ pub fn resolve_token_caps(repo_root: &Path) -> Result<TokenCaps, FeaturesError> 
     };
 
     let caps = TokenCaps {
-        skill_lean_tokens: caps_block.skill_lean_tokens,
         tool_payload_tokens: caps_block.tool_payload_tokens,
     };
-    if caps.skill_lean_tokens == 0 {
-        return Err(FeaturesError::InvalidTokenCap {
-            key: if prefix == "token_caps" {
-                "token_caps.skill_lean_tokens"
-            } else {
-                "runtime.token_caps.skill_lean_tokens"
-            },
-        });
-    }
     if caps.tool_payload_tokens == 0 {
         return Err(FeaturesError::InvalidTokenCap {
             key: if prefix == "token_caps" {

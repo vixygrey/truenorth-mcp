@@ -2,8 +2,8 @@
 //!
 //! A skill lives at `skills/<name>/SKILL.md` under the repository root. This module
 //! discovers skills, resolves a skill name to its file under a path guard, and reads a
-//! skill's raw markdown with a byte cap. The tier transforms and the parser build on the
-//! raw markdown this module returns.
+//! skill's raw markdown with a byte cap. `get_skill` and the parser build on the raw
+//! markdown this module returns.
 //!
 //! Requirements: 6.1, 6.3, 7.1. Design: Part II §1.
 

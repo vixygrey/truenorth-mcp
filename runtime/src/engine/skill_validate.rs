@@ -1,6 +1,6 @@
 //! SKILL.md convention checks (ports `validate-skill.ts`).
 //!
-//! `validate_skill` enforces the two-tier skill schema. Every skill declares `name`,
+//! `validate_skill` enforces the skill schema. Every skill declares `name`,
 //! `description`, and `kind`, where `kind` is `prose` or `scripted`. Scripted skills
 //! also declare a nonempty `verify` command. A nonempty `name_exception` permits a
 //! documented exception to verb-noun naming. The validator also caps the complete

@@ -4,7 +4,9 @@ use rmcp::ErrorData;
 use rmcp::model::{CallToolResult, ContentBlock};
 
 use crate::engine::features::TokenCaps;
-use crate::engine::tier::estimate_tokens_from_chars;
+/// The number of characters that approximate one model token. It needs no tokenizer
+/// and no model-specific vocabulary.
+const CHARS_PER_TOKEN: usize = 4;
 
 /// Build a successful tool result only when its text payload fits the configured budget.
 pub fn success(content: Vec<ContentBlock>, caps: TokenCaps) -> Result<CallToolResult, ErrorData> {
@@ -15,11 +17,11 @@ pub fn success(content: Vec<ContentBlock>, caps: TokenCaps) -> Result<CallToolRe
             _ => None,
         })
         .sum();
-    let tokens = estimate_tokens_from_chars(chars);
+    let tokens = chars.div_ceil(CHARS_PER_TOKEN);
     if tokens > caps.tool_payload_tokens {
         return Err(ErrorData::invalid_params(
             format!(
-                "tool response estimates {tokens} tokens, exceeding the configured {}-token cap; request a lean tier, reduce the input, or raise token_caps.tool_payload_tokens",
+                "tool response estimates {tokens} tokens, exceeding the configured {}-token cap; reduce the input or raise token_caps.tool_payload_tokens",
                 caps.tool_payload_tokens
             ),
             None,
@@ -35,7 +37,6 @@ mod tests {
     #[test]
     fn cap_counts_all_text_blocks_and_preserves_under_cap_content() {
         let caps = TokenCaps {
-            skill_lean_tokens: 1200,
             tool_payload_tokens: 2,
         };
         let content = vec![ContentBlock::text("éééé"), ContentBlock::text("test")];

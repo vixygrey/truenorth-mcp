@@ -114,7 +114,7 @@ test('watcher measurement preserves the JSON cockpit document', async (t) => {
   });
 });
 
-test('renderMarkdown publishes environment, spread, payloads, and non-gating policy', () => {
+test('renderMarkdown publishes environment, spread, payload, and non-gating policy', () => {
   const metrics = { min: 1, median: 2, mean: 2, stddev: 1, p95: 3, max: 3 };
   const report = {
     source: { commit: 'abc123', runtime_version: 'truenorth-mcp 1.0.1' },
@@ -130,19 +130,13 @@ test('renderMarkdown publishes environment, spread, payloads, and non-gating pol
     },
     configuration: { skill: 'using-truenorth' },
     catalog: { skill_count: 2, skill_files: 2, input_bytes: 100 },
-    payloads: {
-      full: payload(100, 1),
-      reasoning: payload(80, 0.8),
-      lean: payload(50, 0.5),
-    },
+    payload: { content_bytes: 50, response_bytes: 60, estimated_tokens: 13 },
     summary: {
       startup_initialize_ms: metrics,
       idle_rss_kib: metrics,
       tools_list_ms: metrics,
       index_skills_ms: metrics,
-      get_skill_full_ms: metrics,
-      get_skill_reasoning_ms: metrics,
-      get_skill_lean_ms: metrics,
+      get_skill_ms: metrics,
       build_skill_graph_ms: metrics,
       verify_gate_round_trip_ms: metrics,
       watcher_response_ms: metrics,
@@ -155,15 +149,7 @@ test('renderMarkdown publishes environment, spread, payloads, and non-gating pol
   assert.match(markdown, /Fixture CPU/);
   assert.match(markdown, /\| Operation \| Median \| Mean \| p95/);
   assert.match(markdown, /Estimated verify-gate runtime overhead/);
-  assert.match(markdown, /\| lean \| 50 \| 60 \| 13 \| 0.5 \|/);
+  assert.match(markdown, /\| 50 \| 60 \| 13 \|/);
+  assert.doesNotMatch(markdown, /Tier|lean|Ratio to full/);
   assert.match(markdown, /defines no regression threshold/);
 });
-
-function payload(contentBytes, ratio) {
-  return {
-    content_bytes: contentBytes,
-    response_bytes: contentBytes + 10,
-    estimated_tokens: Math.ceil(contentBytes / 4),
-    compression_ratio_to_full: ratio,
-  };
-}

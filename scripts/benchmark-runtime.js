@@ -57,18 +57,15 @@ async function main() {
         options.requestSamples,
       );
 
-      const tiers = {};
-      for (const tier of ['full', 'reasoning', 'lean']) {
-        const measured = await measureToolWithPayload(
-          session,
-          'get_skill',
-          { name: options.skill, tier },
-          options.requestWarmups,
-          options.requestSamples,
-        );
-        raw[`get_skill_${tier}_ms`] = measured.samples;
-        tiers[tier] = skillPayloadMetrics(measured.result);
-      }
+      const measured = await measureToolWithPayload(
+        session,
+        'get_skill',
+        { name: options.skill },
+        options.requestWarmups,
+        options.requestSamples,
+      );
+      raw.get_skill_ms = measured.samples;
+      const skillPayload = skillPayloadMetrics(measured.result);
 
       raw.build_skill_graph_ms = await measureTool(
         session,
@@ -87,7 +84,7 @@ async function main() {
       raw.configured_command_baseline_ms = measureShellTrue(options.requestSamples);
       raw.watcher_response_ms = await measureWatcher(session, workspace, options.watcherSamples);
 
-      const report = buildReport(binary, options, catalog, raw, tiers);
+      const report = buildReport(binary, options, catalog, raw, skillPayload);
       const output =
         options.output ?? fs.mkdtempSync(path.join(os.tmpdir(), 'tn-runtime-results-'));
       writeReports(output, report);
@@ -351,18 +348,13 @@ function walk(directory, visit) {
   }
 }
 
-function buildReport(binary, options, catalog, raw, tiers) {
+function buildReport(binary, options, catalog, raw, skillPayload) {
   const summaries = Object.fromEntries(
     Object.entries(raw).map(([name, samples]) => [name, summarize(samples)]),
   );
   const gateMedian = summaries.verify_gate_round_trip_ms.median;
   const commandMedian = summaries.configured_command_baseline_ms.median;
   summaries.verify_gate_estimated_runtime_overhead_ms = Math.max(0, gateMedian - commandMedian);
-
-  const fullBytes = tiers.full.content_bytes;
-  for (const metrics of Object.values(tiers)) {
-    metrics.compression_ratio_to_full = metrics.content_bytes / fullBytes;
-  }
 
   return roundMetrics({
     schema_version: 1,
@@ -394,7 +386,7 @@ function buildReport(binary, options, catalog, raw, tiers) {
         'median MCP gate round trip minus median direct /bin/sh -c true execution',
     },
     catalog,
-    payloads: tiers,
+    payload: skillPayload,
     raw,
     summary: summaries,
   });
@@ -419,9 +411,7 @@ function renderMarkdown(report) {
     ['Idle resident memory', report.summary.idle_rss_kib, 'KiB'],
     ['tools/list', report.summary.tools_list_ms, 'ms'],
     ['index_skills', report.summary.index_skills_ms, 'ms'],
-    ['get_skill full', report.summary.get_skill_full_ms, 'ms'],
-    ['get_skill reasoning', report.summary.get_skill_reasoning_ms, 'ms'],
-    ['get_skill lean', report.summary.get_skill_lean_ms, 'ms'],
+    ['get_skill', report.summary.get_skill_ms, 'ms'],
     ['build_skill_graph', report.summary.build_skill_graph_ms, 'ms'],
     ['verify gate round trip', report.summary.verify_gate_round_trip_ms, 'ms'],
     ['Watcher response', report.summary.watcher_response_ms, 'ms'],
@@ -432,14 +422,10 @@ function renderMarkdown(report) {
         `| ${name} | ${metrics.median} | ${metrics.mean} | ${metrics.p95} | ${metrics.min} | ${metrics.max} | ${unit} |`,
     )
     .join('\n');
-  const payloadRows = ['full', 'reasoning', 'lean']
-    .map((tier) => {
-      const value = report.payloads[tier];
-      return `| ${tier} | ${value.content_bytes} | ${value.response_bytes} | ${value.estimated_tokens} | ${value.compression_ratio_to_full} |`;
-    })
-    .join('\n');
+  const value = report.payload;
+  const payloadRow = `| ${value.content_bytes} | ${value.response_bytes} | ${value.estimated_tokens} |`;
 
-  return `# Runtime performance baseline\n\nInformational, non-gating measurements for TrueNorth-MCP. Fresh-process startup does not clear operating-system filesystem caches. Raw samples and full environment metadata are in [runtime-baseline.json](runtime-baseline.json).\n\n## Environment\n\n- Commit: \`${report.source.commit}\`\n- Runtime: \`${report.source.runtime_version}\`\n- Platform: \`${report.environment.os} ${report.environment.architecture} ${report.environment.os_version}\`\n- CPU: ${report.environment.cpu}\n- Logical CPUs: ${report.environment.logical_cpus}\n- Memory: ${report.environment.memory_bytes} bytes\n- Node: \`${report.environment.node_version}\`\n- Rust: \`${report.environment.rust_version}\`\n- Build profile: release\n\n## Timing summary\n\n| Operation | Median | Mean | p95 | Min | Max | Unit |\n| --- | ---: | ---: | ---: | ---: | ---: | --- |\n${table}\n\nEstimated verify-gate runtime overhead, excluding the calibrated \`/bin/sh -c true\` command: **${report.summary.verify_gate_estimated_runtime_overhead_ms} ms**.\n\n## Skill payloads\n\nCanonical skill: \`${report.configuration.skill}\`. Token estimates use \`ceil(Unicode characters / 4)\`.\n\n| Tier | Content bytes | MCP result bytes | Estimated tokens | Ratio to full |\n| --- | ---: | ---: | ---: | ---: |\n${payloadRows}\n\n## Catalog input\n\n- Skills: ${report.catalog.skill_count}\n- Skill files: ${report.catalog.skill_files}\n- Input bytes: ${report.catalog.input_bytes}\n\n## Reproduce\n\n\`\`\`bash\nnode scripts/benchmark-runtime.js --output benchmarks\n\`\`\`\n\nThe suite records raw samples and spread. It defines no regression threshold. Run measurements on an otherwise idle machine and compare only equivalent environments.\n`;
+  return `# Runtime performance baseline\n\nInformational, non-gating measurements for TrueNorth-MCP. Fresh-process startup does not clear operating-system filesystem caches. Raw samples and full environment metadata are in [runtime-baseline.json](runtime-baseline.json).\n\n## Environment\n\n- Commit: \`${report.source.commit}\`\n- Runtime: \`${report.source.runtime_version}\`\n- Platform: \`${report.environment.os} ${report.environment.architecture} ${report.environment.os_version}\`\n- CPU: ${report.environment.cpu}\n- Logical CPUs: ${report.environment.logical_cpus}\n- Memory: ${report.environment.memory_bytes} bytes\n- Node: \`${report.environment.node_version}\`\n- Rust: \`${report.environment.rust_version}\`\n- Build profile: release\n\n## Timing summary\n\n| Operation | Median | Mean | p95 | Min | Max | Unit |\n| --- | ---: | ---: | ---: | ---: | ---: | --- |\n${table}\n\nEstimated verify-gate runtime overhead, excluding the calibrated \`/bin/sh -c true\` command: **${report.summary.verify_gate_estimated_runtime_overhead_ms} ms**.\n\n## Skill payload\n\nCanonical skill: \`${report.configuration.skill}\`. Token estimates use \`ceil(Unicode characters / 4)\`.\n\n| Content bytes | MCP result bytes | Estimated tokens |\n| ---: | ---: | ---: |\n${payloadRow}\n\n## Catalog input\n\n- Skills: ${report.catalog.skill_count}\n- Skill files: ${report.catalog.skill_files}\n- Input bytes: ${report.catalog.input_bytes}\n\n## Reproduce\n\n\`\`\`bash\nnode scripts/benchmark-runtime.js --output benchmarks\n\`\`\`\n\nThe suite records raw samples and spread. It defines no regression threshold. Run measurements on an otherwise idle machine and compare only equivalent environments.\n`;
 }
 
 function renderSummary(report) {

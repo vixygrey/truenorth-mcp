@@ -157,7 +157,7 @@ fn resolves_existing_skill_link() {
 }
 
 #[test]
-fn checked_in_skill_catalog_matches_the_two_tier_contract() {
+fn checked_in_skill_catalog_matches_the_skill_contract() {
     let repo_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("repository root");

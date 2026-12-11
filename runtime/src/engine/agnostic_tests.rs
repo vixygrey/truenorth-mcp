@@ -5,21 +5,6 @@
 //! Requirements: 11.1, 11.2, 11.3, 11.5.
 
 use super::*;
-use crate::engine::tier::{TIER_LEAN_TOKEN_BUDGET, Tier, render_skill};
-
-/// A skill with Anthropic-style scaffolding and vendor-directed meta, to strip.
-const SCAFFOLDED_SKILL: &str = r#"# Skill
-
-<thinking>
-You are Claude. Think step by step.
-</thinking>
-
-## Workflow
-
-- [ ] Do the work.
-
-verify: `cargo test`
-"#;
 
 #[test]
 fn detects_anthropic_xml_wrappers() {
@@ -42,31 +27,23 @@ fn plain_skill_content_has_no_scaffolding() {
 }
 
 #[test]
-fn reasoning_tier_output_is_agnostic() {
-    // Requirement 11.1: the reasoning tier strips the Anthropic XML wrapper, so the
-    // emitted payload carries no vendor scaffolding.
-    let out = render_skill(SCAFFOLDED_SKILL, Tier::Reasoning, TIER_LEAN_TOKEN_BUDGET);
-    assert!(
-        !has_vendor_scaffolding(&out),
-        "reasoning payload still carries vendor scaffolding: {out}"
-    );
-}
-
-#[test]
-fn lean_tier_output_is_agnostic() {
-    let out = render_skill(SCAFFOLDED_SKILL, Tier::Lean, TIER_LEAN_TOKEN_BUDGET);
-    assert!(!has_vendor_scaffolding(&out));
-}
-
-#[test]
-fn rendering_ignores_any_client_notion() {
-    // Requirements 11.2, 11.3: rendering is a pure function of the markdown and tier. It
-    // takes no client identity, so the output is identical for every model and harness.
-    // Rendering the same input twice yields identical output, which stands in for
-    // rendering it for two different clients.
-    let a = render_skill(SCAFFOLDED_SKILL, Tier::Lean, TIER_LEAN_TOKEN_BUDGET);
-    let b = render_skill(SCAFFOLDED_SKILL, Tier::Lean, TIER_LEAN_TOKEN_BUDGET);
-    assert_eq!(a, b);
+fn shipped_skills_carry_no_vendor_scaffolding() {
+    // Requirement 11.1: get_skill returns a skill as written, so the source must be
+    // agnostic.
+    let skills = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../skills");
+    let mut checked = 0;
+    for entry in std::fs::read_dir(&skills).expect("read skills") {
+        let path = entry.expect("skill entry").path().join("SKILL.md");
+        if let Ok(text) = std::fs::read_to_string(&path) {
+            assert!(
+                !has_vendor_scaffolding(&text),
+                "{} carries vendor scaffolding",
+                path.display()
+            );
+            checked += 1;
+        }
+    }
+    assert!(checked > 0, "no skills found under {}", skills.display());
 }
 
 #[test]

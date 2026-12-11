@@ -33,9 +33,9 @@ pub const ADAPTATION_NOTE: &str = "No model-specific or harness-specific adaptat
 /// vendor-directed meta-instructions that name a specific model vendor (for example
 /// "you are Claude" or "as ChatGPT"). A payload that matches is not agnostic.
 ///
-/// The agnosticism tests use it to assert emitted payloads carry no vendor scaffolding
-/// (Requirement 11.1). The transforms produce agnostic output by construction, so no tool
-/// calls this at runtime; it is compiled for tests only.
+/// `get_skill` returns each skill as written, so the agnosticism tests use it to assert
+/// the shipped skills carry no vendor scaffolding (Requirement 11.1). No tool calls it at
+/// runtime; it is compiled for tests only.
 #[cfg(test)]
 pub fn has_vendor_scaffolding(text: &str) -> bool {
     vendor_pattern().is_match(text)
