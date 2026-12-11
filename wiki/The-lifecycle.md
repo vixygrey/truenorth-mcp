@@ -93,7 +93,9 @@ green slice.
 When the git hooks are active, the `commit-msg` hook blocks a commit that changes
 implementation files unless a green or refactor step passed since the last commit. A
 commit that changes only test or build files also accepts a verify gate pass. See
-[The commit evidence check](Install-and-connect#the-commit-evidence-check).
+[The commit evidence check](Install-and-connect#the-commit-evidence-check). With a harness
+adapter, edits to implementation files are also blocked until the cycle reaches red. See
+[Add the edit check to an agent harness](Install-and-connect#add-the-edit-check-to-an-agent-harness).
 
 ## Review
 

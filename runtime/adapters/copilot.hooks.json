@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "matcher": "edit|create|apply_patch",
+        "bash": "truenorth-mcp check-edit --payload copilot; status=$?; if [ \"$status\" -eq 2 ]; then exit 2; fi; exit 0",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}

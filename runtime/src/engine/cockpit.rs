@@ -231,6 +231,36 @@ pub fn read_tdd_step(repo_root: &Path) -> Result<Option<TddStep>, CockpitError> 
     Ok(read_tdd_mutation(repo_root, None)?.current())
 }
 
+/// Read the recorded step of every TDD scope: the unscoped cycle and each group's cycle.
+///
+/// The edit check (issue #695) allows an implementation edit while any cycle is at red or
+/// green. A scope with no step, or an unknown step, is omitted.
+///
+/// # Errors
+///
+/// Returns [`CockpitError`] when the file exists but fails validation.
+pub fn read_tdd_steps(repo_root: &Path) -> Result<Vec<TddStep>, CockpitError> {
+    let state = read_state(repo_root)?;
+    let Some(tdd) = state.get("tdd") else {
+        return Ok(Vec::new());
+    };
+    let step = |scope: &Value| {
+        scope
+            .get("step")
+            .and_then(Value::as_str)
+            .and_then(TddStep::parse)
+    };
+    let scoped = tdd
+        .get("scopes")
+        .and_then(Value::as_object)
+        .into_iter()
+        .flat_map(|scopes| scopes.values());
+    Ok(std::iter::once(tdd)
+        .chain(scoped)
+        .filter_map(step)
+        .collect())
+}
+
 /// A TDD state read retained until the requested transition commits.
 pub struct TddMutation {
     state: StateFile,
