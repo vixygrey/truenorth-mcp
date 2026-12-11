@@ -14,7 +14,7 @@ build/
 # Reformatting them here would fight the runtime and the round-trip preservation.
 .agent/
 
-# HTML templates. Prettier's HTML parser rejects the visual-dashboard templates (inline
+# HTML templates. Prettier's HTML parser rejected the former dashboard templates (inline
 # script and template markup), and its opinionated HTML reflow could break the rendered
 # dashboard. Leave HTML to hand-editing.
 **/*.html

@@ -39,7 +39,6 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
         | "wire-observability"
         | "wire-ci"
         | "publish-package"
-        | "align-grid"
         | "orchestrate-project"
         | "guard-git"
         | "hook-commits"

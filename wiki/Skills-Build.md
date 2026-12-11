@@ -275,17 +275,3 @@ resources.
 - **Size discipline**: the complete SKILL.md, including frontmatter, is 150 lines or fewer.
 - **Hard gate**: `validate_skill` must pass before merge. Scripted skills must also execute
   their declared `verify` command; prose skills need no synthetic command.
-
-### align-grid
-
-Build an editorial webpage on a genuine Müller-Brockmann modular grid, and prove it with a
-harness.
-
-- **What it does**: encodes the International Typographic Style discipline (columns,
-  modules, an 8px baseline, grotesque type, a restrained palette) plus the front-end
-  engineering to make the grid load-bearing (one CSS-variable source of truth, a grid-toggle
-  overlay, subgrid bands, a baseline lock, runtime optical alignment). It ships a scaffold
-  generator (`grid_tokens.py`) and a verification harness (`verify_grid.js`).
-- **When to use it**: to build a grid-disciplined editorial or report page.
-- **Hard gate**: do not ship a grid page without running `verify_grid.js`. Zero failing
-  assertions is the only passing bar, because a visually plausible layout is not evidence.
