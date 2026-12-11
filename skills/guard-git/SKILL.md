@@ -7,89 +7,48 @@ verify: bash skills/guard-git/scripts/tests/run.sh
 
 # Guard Git
 
-> **HARD GATE**: this hook blocks dangerous git commands. Branch protection and
-> Conventional Commits are opt-in and off by default. Secret scanning is a separate
-> pre-commit hook. Before you rely on any check, run the test harness and confirm the
-> author and the git user are configured. A bad commit is hard to fix.
+Use this skill to install a pre-command hook that blocks a destructive git command before
+an agent runs it. The hook needs `jq` on the `PATH`. Run the test harness before relying
+on it.
 
-Install a shared hook that blocks a destructive git command before an agent runs it.
-The hook needs `jq` on the PATH when it runs.
+## What the hook blocks
 
-## What gets blocked
+It always blocks `git reset --hard`, `git clean -f` and `-fd`, `git branch -D`,
+`git checkout .`, `git restore .`, and `git push --force`. It allows every other command
+unless an opt-in policy blocks it.
 
-The hook always blocks a command that matches a dangerous pattern:
+Two policies are off by default, each enabled by one environment variable:
 
-- `git reset --hard`
-- `git clean -fd`, `git clean -f`
-- `git branch -D`
-- `git checkout .`
-- `git restore .`
-- `git push --force`
+- **Branch protection** (`GIT_GUARDRAILS_PROTECT_BRANCH=1`) blocks a direct commit or push
+  to `main` or `master`. `GIT_GUARDRAILS_LAND=1` bypasses it for a deliberate land. Outside
+  a git repository the check allows the command.
+- **Conventional Commits** (`GIT_GUARDRAILS_CONVENTIONAL=1`) rejects a `git commit -m`
+  whose subject isn't `type(scope): description` with an approved type. It skips `-F`,
+  `--file`, and heredoc messages, because the subject isn't on the command line. The
+  `commit-msg` hook checks those.
 
-The hook adds two opt-in policies, off by default. Each policy is a single environment
-flag:
+The pre-command hook sees only the command, not the staged diff. Secret scanning is a
+separate `pre-commit` hook, `scripts/pre-commit-secret-scan.sh`, which blocks a commit
+when `git diff --cached` contains a common secret pattern. `review-change` covers deeper
+supply-chain review.
 
-- **Branch protection** (`GIT_GUARDRAILS_PROTECT_BRANCH=1`): block a direct commit or push
-  to `main` or `master`. Set `GIT_GUARDRAILS_LAND=1` to bypass it for the deliberate land
-  flow. The hook reads the current branch for a commit or a push only. Outside a git repo
-  the check fails open, so the hook never hard-fails on a state read.
-- **Conventional Commits** (`GIT_GUARDRAILS_CONVENTIONAL=1`): reject a `git commit -m`
-  whose subject does not match `type(scope): description` with an approved type. A
-  `-F`/`--file` or heredoc message is skipped, because the subject is not on the command
-  line. The `commit-msg` git hook validates those.
+## Install
 
-Any command the three checks do not block is allowed.
+1. Ask whether to install for this project only or globally. The paths differ per tool.
+2. Copy `scripts/block-dangerous-git.sh` and `scripts/lib/git-guardrails-core.sh` into the
+   harness hooks directory, keeping `lib/` next to the script, and `chmod +x` the script.
+3. Merge the harness's hook snippet from [REFERENCE.md](REFERENCE.md) into its settings
+   file. Keep every unrelated key.
+4. Set `GIT_GUARDRAILS_MODE` to the harness contract: `claude`, the default, or `cursor`
+   for a stderr message and exit `2`, or `gemini` for a JSON decision on stdout.
+5. Add a policy variable to the hook command if the user wants it.
+6. For staged-diff secret scanning, copy `scripts/pre-commit-secret-scan.sh` to the
+   project's `pre-commit` hook.
+7. Run `bash skills/guard-git/scripts/tests/run.sh`.
 
-## Secret scanning (pre-commit)
+## Customize
 
-The pre-command hook sees the command string only, not the staged diff, so secret
-scanning lives in a separate `pre-commit` hook, `scripts/pre-commit-secret-scan.sh`. It
-scans `git diff --cached` for a common secret and blocks the commit. The `review-change`
-skill owns deeper supply-chain review. See [REFERENCE.md](REFERENCE.md) for install and
-verify steps.
-
-## Quick start
-
-1. **Scope**: ask project-only versus global. The paths differ per tool.
-2. **Copy** `scripts/block-dangerous-git.sh` and `scripts/lib/git-guardrails-core.sh` into
-   the harness hooks directory, keeping the `lib/` subdirectory next to the script.
-3. **Make it executable** with `chmod +x` on `block-dangerous-git.sh`.
-4. **Merge** the hook snippet from [REFERENCE.md](REFERENCE.md) into the correct settings
-   file. Do not wipe an unrelated key.
-5. **Enable a policy** by setting `GIT_GUARDRAILS_PROTECT_BRANCH=1` or
-   `GIT_GUARDRAILS_CONVENTIONAL=1` in the hook command, when you want it.
-6. **Install the secret scanner** by copying `scripts/pre-commit-secret-scan.sh` to the
-   project `pre-commit` hook, when you want staged-diff secret scanning.
-7. **Verify** by running the test harness:
-
-   ```bash
-   bash skills/guard-git/scripts/tests/run.sh
-   ```
-
-The hook mechanism is harness-specific. The policy is identical across harnesses.
-This table records the pre-command hook point for common harnesses, as reference.
-The skill does not depend on any one harness.
-
-| Harness                             | Mechanism                                               | Config                             |
-| ----------------------------------- | ------------------------------------------------------- | ---------------------------------- |
-| Pre-command hook (generic)          | A before-shell-execution hook that inspects the command | The harness hooks or settings file |
-| A hook that blocks on non-zero exit | stderr plus exit `2` on a block                         | The harness hooks file             |
-| A hook that reads a JSON decision   | A `decision` object on stdout                           | The harness settings file          |
-
-Set the hook mode to match the harness contract: a stderr-plus-exit-2 block, or a
-JSON decision on stdout.
-
-## Customization
-
-The policy data lives in `scripts/lib/git-guardrails-core.sh`:
-
-- Add or remove a dangerous pattern in `GIT_GUARDRAILS_PATTERNS`.
-- Change the protected branch names in `GIT_GUARDRAILS_PROTECTED_BRANCHES`.
-- Change the approved commit types in `GIT_GUARDRAILS_CC_TYPES`.
-
-The secret patterns live in `scripts/pre-commit-secret-scan.sh` in `SECRET_PATTERNS` and
-their labels in `SECRET_LABELS`.
-
-## Advanced
-
-Full JSON examples, merge rules, and test commands: [REFERENCE.md](REFERENCE.md).
+`scripts/lib/git-guardrails-core.sh` holds the policy data: `GIT_GUARDRAILS_PATTERNS`,
+`GIT_GUARDRAILS_PROTECTED_BRANCHES`, and `GIT_GUARDRAILS_CC_TYPES`. The secret patterns
+are `SECRET_PATTERNS` and `SECRET_LABELS` in `scripts/pre-commit-secret-scan.sh`.
+[REFERENCE.md](REFERENCE.md) has the full JSON examples, merge rules, and test commands.

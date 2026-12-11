@@ -113,12 +113,12 @@
     },
     {
       "path": "skills/guard-git/REFERENCE.md",
-      "sha256": "d772d0637ea1f088cd3ec249369706142450db94811b0d657cc9ced7b993d4d0",
+      "sha256": "c24d6e7662f7f844efb52d502d14bbef023fe59c73443a754c7cc4c0da1aba72",
       "mode": "0644"
     },
     {
       "path": "skills/guard-git/SKILL.md",
-      "sha256": "11946a6925c5954f5a26f74356417950937db3de4e15dfa34cb332ee2071a5a8",
+      "sha256": "1f58db335c10bd47618855f982981c965df69a41a49c502e3cd38b9509b4ca95",
       "mode": "0644"
     },
     {

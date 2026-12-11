@@ -185,7 +185,7 @@ shipped scripts and reports pass or fail:
 
 ```bash
 bash skills/guard-git/scripts/tests/run.sh
-# Expected: "23 passed, 0 failed", exit 0
+# Expected: every test passes, "N passed, 0 failed", exit 0
 ```
 
 The examples below run individual checks by hand. Run them from the directory that holds
