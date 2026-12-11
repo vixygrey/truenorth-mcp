@@ -1,87 +1,62 @@
-# Docs Mode: Full Process
+# Grill Me Reference
 
-Use docs mode when the user asks to “grill me with docs” or when a plan depends on a
-specific external library, framework, or API.
+## Docs mode
 
-The purpose is to prevent invented API methods, signatures, versions, and behavior.
-Validate every external factual assumption before code is written.
+1. List the external libraries, APIs, and framework behaviors, and the version of each.
+2. Fetch official, version-matched sources, in this order: the API reference for the exact
+   method, versioned docs and changelogs, migration guides, then official limits and error
+   guidance.
+3. For each assumption, record the plan's claim, the source URL, a quoted detail such as
+   a signature, version, deprecation, quota, timeout, or documented error, and whether the
+   source confirms it.
+4. State each mismatch precisely, and don't soften it into a suggestion:
 
-## Step 1: Identify dependencies
+   > The plan calls `library.doThing(a, b)`. The [API reference](https://example.com)
+   > documents `doThing(config: {a, b})`, so the positional call fails.
 
-From the plan and repository, list:
+5. Apply each correction after the user confirms the decision it implies. Record a fact
+   that no official source settles as an open question.
 
-- Every external library being used
-- Every third-party API being called
-- Every framework behavior being relied upon
-- The installed or targeted version of each dependency
+| Assumption     | Official source | Quoted detail    | Verdict                             | Correction         |
+| -------------- | --------------- | ---------------- | ----------------------------------- | ------------------ |
+| `<plan claim>` | `<URL>`         | `<exact detail>` | confirmed, corrected, or unresolved | `<change or none>` |
 
-Do not ask the user to confirm facts that the repository or official documentation can
-establish.
+## Glossary
 
-## Step 2: Fetch official documentation
+```md
+# Glossary
 
-For each dependency, use official, version-matched sources. Prioritize:
+## Orders
 
-1. The official API reference for the exact method
-2. Versioned documentation and changelogs
-3. Official migration guides
-4. Official limits, error, and operational guidance
+| Term        | Definition                                              | Avoid                 |
+| ----------- | ------------------------------------------------------- | --------------------- |
+| **Order**   | A customer's request to purchase one or more items      | Purchase, transaction |
+| **Invoice** | A request for payment sent to a customer after delivery | Bill                  |
 
-A blog post, generated summary, or search-result excerpt is insufficient when an
-official source exists.
+## Relationships
 
-## Step 3: Challenge each assumption
+- An **Order** produces one or more **Invoices**.
 
-For every external factual assumption, capture:
+## Flagged ambiguities
 
-- The plan claim
-- The official source URL
-- A quoted API detail: signature, parameter, version, deprecation, quota, timeout, or
-  documented error
-- Whether the source confirms or contradicts the claim
+- "account" meant both **Customer** and **User**. They are separate concepts.
+```
 
-Ask one decision question at a time only when the evidence exposes a genuine tradeoff.
-Include a recommended answer.
+Group terms under headings when they cluster. Leave out general programming terms, such
+as timeouts and error types, even when the project uses them a lot.
 
-## Step 4: Surface discrepancies
+## ADR
 
-When a plan assumption does not match the documentation, state the mismatch precisely:
+Write ADRs in the project's ADR directory, numbered in sequence: `0001-slug.md`. Number a
+new one after the highest existing number. An ADR can be one paragraph:
 
-> The plan uses `library.doThing(a, b)`. The
-> [official API reference](https://example.com/api-reference) says
-> “`doThing(config: {a, b})`,” so the positional call will fail.
+```md
+# Short title of the decision
 
-Do not soften a documented contradiction into an optional suggestion.
+The context, what was decided, and why, in one to three sentences.
+```
 
-## Step 5: Correct the plan
-
-For each confirmed discrepancy, recommend and apply the correction after the user
-confirms the resulting decision. Corrections can include:
-
-- Method signature or argument order
-- Supported version or replacement for a deprecated API
-- Rate-limit, timeout, retry, or documented error handling
-- An alternative approach supported by the official API
-
-Record a fact that official sources cannot settle as an open question.
-
-## Step 6: Report and confirm
-
-Use this result format:
-
-| Assumption     | Official source | Quoted detail             | Verdict                             | Plan correction    |
-| -------------- | --------------- | ------------------------- | ----------------------------------- | ------------------ |
-| `<plan claim>` | `<URL>`         | `<exact relevant detail>` | confirmed, corrected, or unresolved | `<change or none>` |
-
-Report which assumptions were confirmed, corrected, or remain unresolved. The
-confirmation gate in `SKILL.md` still applies before implementation, specification
-writing, or task slicing.
-
-## Question templates
-
-- “The official docs at [URL] show signature `foo(bar?: Baz)`, while the plan calls
-  `foo(bar, baz)`. Which supported design should replace the plan call?”
-- “The official changelog at [URL] says ‘X is deprecated in v3.’ Should the plan migrate
-  to the documented replacement or pin the supported older version?”
-- “The official error reference at [URL] says ‘throws `NetworkError`.’ Which documented
-  recovery behavior should the plan adopt?”
+Add a status, the considered options, or the consequences only when they help a future
+reader. Good candidates are an architectural shape, an integration pattern between
+contexts, a technology choice with lock-in, a scope boundary, a deliberate deviation from
+the obvious path, or a constraint the code doesn't show.

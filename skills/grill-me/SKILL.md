@@ -1,61 +1,71 @@
 ---
 name: grill-me
-description: "Stress-test a plan through relentless questioning until every decision is resolved. Use context-only mode for conversation and repository evidence, or doc-grounded mode when external library, framework, or API behavior requires official-source validation."
+description: "Stress-test a design or plan with the user one question at a time: resolve the hard decisions, check external APIs against official docs, pin down the domain model, and settle the glossary. Use it before building something with open design questions."
 kind: prose
 ---
 
 # Grill Me
 
-Use one of two modes. Default to **context-only mode**. Use **docs mode** when the
-user asks to “grill me with docs” or when correctness depends on an external library,
-framework, or API. State the selected mode before questioning begins.
+Use this skill when a design has open decisions, depends on an external API, or uses
+domain terms people read differently. Say which mode you're using before you start. The
+default is Design.
 
-> **HARD GATE**: Do NOT accept a design until every hard decision has been
-> stress-tested. “Seems right” is not a decision. Grilling must identify and resolve
-> tensions before build begins.
+| Mode     | Use it when                                                     |
+| -------- | --------------------------------------------------------------- |
+| Design   | The plan has hard decisions to settle                           |
+| Docs     | The plan relies on an external library, framework, or API       |
+| Domain   | Core entities need invariants, legal transitions, and scenarios |
+| Glossary | Terms are ambiguous, overloaded, or have competing synonyms     |
 
-## Common process
+## In every mode
 
-Interview relentlessly about every aspect of the plan until reaching shared
-understanding. Walk each branch of the design tree, resolving dependencies between
-decisions one by one. Ask one question at a time and provide a recommended answer.
+- Walk the design tree one branch at a time, and settle dependent decisions in order.
+- Ask one question at a time, with your recommended answer.
+- Find facts yourself: from the code, the official docs, or the API. Ask the user only for
+  decisions, which are trade-offs, preferences, and priorities.
+- Don't act on the plan, write specs, or slice tasks until the user confirms you share
+  the same understanding.
 
-### Facts vs. decisions boundary
+## Design
 
-- **Facts** are discoverable by exploring the repository, reading official
-  documentation, or checking an API. Find them without asking the user to confirm them.
-- **Decisions** require user judgment about tradeoffs, preferences, or priorities.
-  Present concrete options and ask the user to choose.
+Challenge each hard decision until it holds. "Seems right" isn't a decision. Name the
+tensions and resolve them before build starts.
 
-Never “grill yourself.” Research an answerable fact. Ask only when user judgment is
-required.
+## Docs
 
-## Context-only mode
+List every external library, API, and framework behavior the plan relies on, with the
+version. Check each against the official, version-matched reference, changelog, or
+migration guide. A blog post or search summary doesn't count when an official source
+exists. Record each assumption with its source URL, a quoted detail, and a verdict:
+confirmed, corrected, or unresolved. See [REFERENCE.md](REFERENCE.md#docs-mode).
 
-Use the conversation, plan, repository, and existing local artifacts. Explore the
-codebase for answerable facts. Do not fetch external documentation. Surface only the
-unresolved choices that require user judgment.
+## Domain
 
-## Docs mode
+- Capture each core entity's invariants, what must always hold, and its legal state
+  transitions.
+- Test relationships with concrete scenarios that probe the edge cases.
+- When the user says how something works, check the code. Raise any contradiction.
+- When the plan touches shared state or concurrency, list each shared mutable location,
+  who reads and writes it, and how access is synchronized. Flag check-then-act and
+  non-atomic read-modify-write races with a severity.
+- Offer an ADR only for a decision that's hard to reverse, surprising without context, and
+  the result of a real trade-off. See [REFERENCE.md](REFERENCE.md#adr).
 
-List every external library, API, and framework behavior that the plan relies on.
-Validate each assumption against an official API reference, versioned documentation,
-changelog, or migration guide.
+## Glossary
 
-> **HARD GATE**: Every external factual challenge must cite the official source URL
-> and quote the relevant API detail, such as a method signature, parameter, supported
-> version, deprecation, quota, timeout, or documented error. A blog post or search-result
-> summary is insufficient when an official source exists.
+1. Find the domain terms in the conversation and the code.
+2. Flag one word used for two concepts, two words for one concept, and vague terms.
+3. Pick one canonical term for each concept, with aliases to avoid. Keep each definition
+   to one sentence that says what the term is.
+4. Write the glossary to `.agent/memories/glossary.md` as terms resolve, not in one batch.
+   Include only terms a domain expert would use. See
+   [REFERENCE.md](REFERENCE.md#glossary).
+5. On a later run, read the glossary first and challenge any term the user uses against
+   it.
 
-For each assumption, record the plan claim, source URL, quoted detail, and a verdict:
-confirmed, corrected, or unresolved. Correct the plan when official documentation
-contradicts it. Record unresolved empirical uncertainty as an open question; do not ask
-the user to decide a fact.
+## Verify
 
-See [REFERENCE.md](REFERENCE.md) for the full docs-mode process and result format.
+Every hard decision has a recorded answer, every external assumption has a verdict with an
+official source, and the user confirmed the shared understanding.
 
-## Confirmation gate
-
-> **HARD GATE**: Do NOT enact the plan or generate specifications until the user
-> explicitly confirms shared understanding. Wait for explicit approval before any
-> implementation, specification-writing, or task-slicing step.
+Next: plan-work

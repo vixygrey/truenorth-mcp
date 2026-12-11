@@ -13,7 +13,6 @@
         "audit-code",
         "change-request",
         "compose-workflow",
-        "define-language",
         "delegate-task",
         "develop-tdd",
         "diagnose-stall",
@@ -25,7 +24,6 @@
         "guard-git",
         "kickoff-branch",
         "migrate-spec",
-        "model-domain",
         "orchestrate-project",
         "plan-release",
         "plan-tests",
@@ -88,16 +86,6 @@
     {
       "path": "skills/compose-workflow/contract.yml",
       "sha256": "e00c200f746ff3de483b2927f810d35f8c8d67b8482900c350612451cf0be11e",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/define-language/SKILL.md",
-      "sha256": "2e4a8e18b1a620920a86a159afa942a7b75e3b0a4b32ee17a3157723d887ffa7",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/define-language/contract.yml",
-      "sha256": "ff07842f63cc12681e36d934d48435650c8cb13ff22d1daa9ce687b54c195aff",
       "mode": "0644"
     },
     {
@@ -207,17 +195,17 @@
     },
     {
       "path": "skills/grill-me/REFERENCE.md",
-      "sha256": "ced8881c68f5f65f0bff97321a96533d476072a43697636a154446cd5d54746a",
+      "sha256": "d30c836c1dd6a94e1e2c5f1679ec5bc788c87fe55e800880442f4052ccd4f9f2",
       "mode": "0644"
     },
     {
       "path": "skills/grill-me/SKILL.md",
-      "sha256": "212a36a1c2e9e4b77dacd63a101da7d3d78735b0bb6d7c157bb1b0731f8bf0f3",
+      "sha256": "aae16016abc9c359a71c466b520c5849f35a9f2bcde0077dd656fe2b6b06f359",
       "mode": "0644"
     },
     {
       "path": "skills/grill-me/contract.yml",
-      "sha256": "2de8aad46ca2ff347972296f2a86e76607a751887424c7476c6a3ed8f37b21ef",
+      "sha256": "34e018c6fb9e87b50c36143d728c9f7f4fb0a5bd35421095eab3c093e092da62",
       "mode": "0644"
     },
     {
@@ -272,7 +260,7 @@
     },
     {
       "path": "skills/migrate-spec/REFERENCE.md",
-      "sha256": "ebb74ea787e8ef134081e3c546728137a45be38b53148d60f099ee43d990a53a",
+      "sha256": "b4a3a941af246dd33571233270dbd5109370e0b76408e41f8ea46ec1f9388ba4",
       "mode": "0644"
     },
     {
@@ -296,28 +284,8 @@
       "mode": "0644"
     },
     {
-      "path": "skills/model-domain/ADR-FORMAT.md",
-      "sha256": "a16db1de5f8c8208fc07f652b6259ff48893c941004323224787dd6a167b3961",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/model-domain/CONTEXT-FORMAT.md",
-      "sha256": "7790ab7b94e32ba6008e83e6faae5e6707dfca70f51b9439dfba70640b594bed",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/model-domain/SKILL.md",
-      "sha256": "ab4f9513ef930dce4a98980a414c77dfe1a806bc417b51939e697f5a120adfcc",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/model-domain/contract.yml",
-      "sha256": "f93379fba31dd69073c23607c73bf46ab69bfded218e9653712b8bd1f41cf493",
-      "mode": "0644"
-    },
-    {
       "path": "skills/orchestrate-project/REFERENCE.md",
-      "sha256": "1b730fd4cbfa5078cd1eded93e2aac68085fd402054ba99d5fad3ea7714c7b56",
+      "sha256": "a248e704ecdf709392127cc21c9ace30fbd5b180720b6bf500812f9ca3edb2cf",
       "mode": "0644"
     },
     {
