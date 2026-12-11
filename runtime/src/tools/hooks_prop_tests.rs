@@ -37,19 +37,44 @@ fn write_script(path: &Path, body: &str) {
 }
 
 /// Run the commit-msg hook against a message, returning true when it exits 0.
+///
+/// A `truenorth-mcp` stub that allows every commit stands in for the evidence check, so
+/// the result reflects only the message format rules.
 fn run_commit_msg(profile: crate::engine::profile::Profile, message: &str) -> bool {
+    run_commit_msg_with(profile, message, Some(0))
+        .status
+        .success()
+}
+
+/// Run the commit-msg hook with a `truenorth-mcp` stub that exits `stub_exit`, or with no
+/// `truenorth-mcp` on `PATH` when it is `None`.
+fn run_commit_msg_with(
+    profile: crate::engine::profile::Profile,
+    message: &str,
+    stub_exit: Option<i32>,
+) -> std::process::Output {
     let dir = TempDir::new().expect("temp dir");
     let hook = dir.path().join("commit-msg");
     write_script(&hook, &commit_msg_hook(profile));
     let msg_file = dir.path().join("COMMIT_EDITMSG");
     fs::write(&msg_file, message).expect("write message");
+    let bin = dir.path().join("bin");
+    fs::create_dir(&bin).expect("stub dir");
+    if let Some(code) = stub_exit {
+        write_script(
+            &bin.join("truenorth-mcp"),
+            &format!(
+                "#!/bin/sh\n[ \"$1\" = check-commit ] || exit 9\n[ -f \"$2\" ] || exit 9\nexit {code}\n"
+            ),
+        );
+    }
 
     Command::new("/bin/sh")
         .arg(&hook)
         .arg(&msg_file)
-        .status()
+        .env("PATH", format!("{}:/usr/bin:/bin", bin.display()))
+        .output()
         .expect("run commit-msg")
-        .success()
 }
 
 /// The five profiles, indexed for generation.
@@ -394,4 +419,47 @@ fn post_merge_falls_back_when_merge_tree_write_tree_is_unavailable() {
         branch_exists(p, "feat/a"),
         "without the proof the branch is retained"
     );
+}
+
+#[test]
+fn commit_msg_blocks_when_the_evidence_check_blocks() {
+    // Issue #695: exit 2 from `check-commit` is a block, even for a valid message.
+    let output = run_commit_msg_with(GENERIC, "feat: add f\n", Some(2));
+    assert!(!output.status.success());
+}
+
+#[test]
+fn commit_msg_runs_the_evidence_check_for_fixup_and_revert_subjects() {
+    // A fixup label must not skip the evidence check; `check-commit` judges reverts itself.
+    for subject in [
+        "fixup! feat: add f\n",
+        "Revert \"feat: add f\"\n",
+        "Merge branch x\n",
+    ] {
+        let output = run_commit_msg_with(GENERIC, subject, Some(2));
+        assert!(!output.status.success(), "{subject}");
+    }
+}
+
+#[test]
+fn commit_msg_skips_the_evidence_check_with_a_warning_for_an_older_binary() {
+    // A binary without `check-commit` answers with a usage error, exit 1.
+    let output = run_commit_msg_with(GENERIC, "feat: add f\n", Some(1));
+    assert!(output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("check-commit exited 1"), "{stderr}");
+}
+
+#[test]
+fn commit_msg_skips_the_evidence_check_with_a_warning_without_the_binary() {
+    let output = run_commit_msg_with(GENERIC, "feat: add f\n", None);
+    assert!(output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("not on PATH"), "{stderr}");
+}
+
+#[test]
+fn commit_msg_still_checks_the_format_after_the_evidence_check_allows() {
+    let output = run_commit_msg_with(GENERIC, "not conventional\n", Some(0));
+    assert!(!output.status.success());
 }

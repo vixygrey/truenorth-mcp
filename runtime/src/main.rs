@@ -56,6 +56,7 @@ fn main() -> ExitCode {
         Ok(cli::Mode::MigrateCockpitJsonResume) => cli::recover_cockpit_json_migration(false),
         Ok(cli::Mode::MigrateCockpitJsonRollback) => cli::recover_cockpit_json_migration(true),
         Ok(cli::Mode::SkillsList { bundle_dir }) => cli::list_skills(bundle_dir),
+        Ok(cli::Mode::CheckCommit { message_file }) => cli::check_commit(message_file),
         Err(usage) => {
             eprintln!("truenorth-mcp: {usage}");
             ExitCode::FAILURE

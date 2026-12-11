@@ -170,6 +170,8 @@ test: <your-project-test-command-for-one-test>
 - `test` is a template that runs one selected test, with `{file}` and `{name}`
   placeholders. `truenorth_tdd_cycle` runs it at red and green. It must contain at least
   one placeholder, so it runs only the selected test.
+- `test_paths` is optional. It replaces the default test-file patterns that the commit
+  evidence check uses. See [The commit evidence check](#the-commit-evidence-check).
 
 The runtime reads the file from the committed tree at `HEAD`, not from the working tree, so
 commit it before you run a gate. An uncommitted edit has no effect, and `--check-config`
@@ -275,10 +277,45 @@ use `npx -y truenorth-mcp init [--profile <name>]` before connecting an MCP clie
 
 ## Activate the git hooks
 
-The scaffold writes two hooks to `.githooks/`. The `commit-msg` hook checks the
-Conventional Commits subject and, when the profile requires one, an issue id. The
-`post-merge` hook deletes local topic branches that are already on `main`. Git runs
-them only after `core.hooksPath` points at `.githooks`.
+The scaffold writes two hooks to `.githooks/`. The `commit-msg` hook runs the commit
+evidence check, then checks the Conventional Commits subject and, when the profile requires
+one, an issue id. The `post-merge` hook deletes local topic branches that are already on
+`main`. Git runs them only after `core.hooksPath` points at `.githooks`.
+
+### The commit evidence check
+
+The `commit-msg` hook runs `truenorth-mcp check-commit` on the message file. The check
+decides by the staged files, not by the commit type, because the agent writes the type:
+
+| The commit changes          | It needs, since the last commit                                |
+| --------------------------- | -------------------------------------------------------------- |
+| Implementation files        | A passing `truenorth_tdd_cycle` green or refactor step         |
+| Only test or build files    | A passing `truenorth_verify_gate`, or a green or refactor step |
+| Anything else, such as docs | Nothing                                                        |
+
+A test file matches a common test convention, such as `tests/`, `*_test.go`, or
+`*.test.ts`. A build file is a manifest, lockfile, or build script, such as `Cargo.toml`,
+`package-lock.json`, or a `Makefile`. An implementation file has a source-code extension,
+such as `.rs`, `.py`, or `.ts`. The first match in that order wins. To replace the default
+test patterns, list globs as `test_paths` in `.agent/config/gates.yml`:
+
+```yaml
+test_paths:
+  - "checks/**"
+  - "**/*.check.ts"
+```
+
+Merges, reverts, the first commit, commits on `main`, and commits on a detached `HEAD`
+(as during a rebase) are not checked. A blocked commit exits with a message that names the
+files and the missing step. A Rust unit test inside a `src/` file counts as
+implementation, so drive it through the TDD cycle.
+
+The server records each passing step in `.agent/runtime/evidence.json`, which is not
+committed. The record is unsigned, and `git commit --no-verify` skips every hook, so the
+check catches mistakes rather than a determined bypass. When `truenorth-mcp` is not on
+`PATH`, or is a version without `check-commit`, the hook prints a warning and skips the
+check. Install the package globally, for example with `npm install -g truenorth-mcp`, so
+the hook can find it.
 
 The hooks are optional. The verify gate, CI, and the MCP tools do not depend on them,
 and the scaffold never changes your Git configuration. To check their state, run

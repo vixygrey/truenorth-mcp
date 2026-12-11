@@ -651,3 +651,39 @@ async fn refactor_fails_when_a_skip_marker_was_added() {
     );
     assert_eq!(fixture.state_bytes(), before, "state stays green");
 }
+
+#[tokio::test]
+async fn green_and_refactor_record_commit_evidence_but_red_does_not() {
+    // Issue #695: the commit check accepts implementation changes after a passing step.
+    if !isolated("tools::tdd::tests::green_and_refactor_record_commit_evidence_but_red_does_not") {
+        return;
+    }
+    let fixture = Fixture::new();
+    let head = fixture.git(&["rev-parse", "HEAD"]);
+    let server = fixture.server();
+    red_then_implement(&fixture, &server).await;
+    assert_eq!(
+        crate::engine::evidence::read(fixture.root()),
+        crate::engine::evidence::Evidence::default(),
+        "red records nothing"
+    );
+
+    call(&server, args("green", None)).await.expect("green");
+    let recorded = crate::engine::evidence::read(fixture.root());
+    assert_eq!(recorded.tdd_head.as_deref(), Some(head.as_str()));
+    assert_eq!(
+        recorded.verify_head, None,
+        "a TDD step is not a verify pass"
+    );
+
+    fs::remove_file(fixture.root().join(".agent/runtime/evidence.json")).expect("clear");
+    call(&server, args("refactor", None))
+        .await
+        .expect("refactor");
+    assert_eq!(
+        crate::engine::evidence::read(fixture.root())
+            .tdd_head
+            .as_deref(),
+        Some(head.as_str())
+    );
+}

@@ -23,6 +23,7 @@ use serde::Deserialize;
 use crate::config::GateExecutionConfig;
 use crate::config::gate_environment::{GATE_ENV_ALLOWLIST_ENV, GateEnvironmentPolicy};
 use crate::engine::cockpit::{self, CockpitError, RedTest};
+use crate::engine::evidence::{self, EvidenceKind};
 use crate::engine::gate_runner::{GateOutcome, GateOutcomeStatus, SystemCommandRunner, run_gate};
 use crate::engine::gates_config::{self, GATES_REL_PATH, GateKind, ResolvedCommand};
 use crate::engine::tdd::{TddStep, next_step};
@@ -142,6 +143,11 @@ impl TrueNorthServer {
         prepared
             .commit(&self.ctx.repo_root)
             .map_err(cockpit_error)?;
+        if matches!(step, TddStep::Green | TddStep::Refactor) {
+            // The commit check accepts an implementation change only after a passing
+            // green or refactor step since the last commit (#695).
+            evidence::record_current(&self.ctx.repo_root, EvidenceKind::Tdd);
+        }
         drop(permit);
         Ok(response)
     }

@@ -90,6 +90,11 @@ local working tree. Do not commit or push a deliberately failing tree. After GRE
 optional refactoring, commit the behavior test and implementation together as one atomic
 green slice.
 
+When the git hooks are active, the `commit-msg` hook blocks a commit that changes
+implementation files unless a green or refactor step passed since the last commit. A
+commit that changes only test or build files also accepts a verify gate pass. See
+[The commit evidence check](Install-and-connect#the-commit-evidence-check).
+
 ## Review
 
 Run the quality gate with `truenorth_verify_gate`. It takes only the `phase` and runs the

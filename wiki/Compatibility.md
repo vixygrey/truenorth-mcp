@@ -193,6 +193,13 @@ and an optional `test_name` instead, and commit a `test` template in
 used to only record. A cycle recorded before the change has no recorded test, so its next
 green asks for red again.
 
+The generated `commit-msg` hook gained the commit evidence check in the same release
+([#695](https://github.com/vixygrey/truenorth-mcp/issues/695)). Run `truenorth-mcp upgrade`
+to regenerate it. The hook calls the new `truenorth-mcp check-commit` command, which exits
+`2` for a blocked commit. Fixup and squash subjects still skip the format check, but they
+no longer skip the evidence check. With an older `truenorth-mcp` on `PATH`, the hook warns
+and skips the evidence check.
+
 ### Operation receipts
 
 Successful repository mutations retain their existing result fields and add a

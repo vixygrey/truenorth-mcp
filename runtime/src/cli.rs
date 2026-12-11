@@ -15,6 +15,7 @@ use truenorth_mcp::engine::agent_ws::read_layout;
 use truenorth_mcp::engine::backlog;
 use truenorth_mcp::engine::cockpit_json_migration::analyze as analyze_cockpit_json_migration;
 use truenorth_mcp::engine::cockpit_json_transaction;
+use truenorth_mcp::engine::commit_check;
 use truenorth_mcp::engine::features;
 use truenorth_mcp::engine::gates_config::{
     self, CommandSource, GateKind, GatesError, ResolvedCommand,
@@ -28,7 +29,7 @@ use truenorth_mcp::tools::scaffold::{
     apply_workspace_upgrade, bootstrap_project, plan_workspace_upgrade, profile_templated_paths,
 };
 
-const USAGE: &str = "usage: truenorth-mcp [--version | --check-config [--strict] | init --bundle-dir <path> [--profile <name>] [--skill-set <name>]... | upgrade [--check] --bundle-dir <path> [--add-skill-set <name>]... [--remove-skill-set <name>]... | migrate-cockpit-json (--check | --resume | --rollback) | skills list --bundle-dir <path>]";
+const USAGE: &str = "usage: truenorth-mcp [--version | --check-config [--strict] | init --bundle-dir <path> [--profile <name>] [--skill-set <name>]... | upgrade [--check] --bundle-dir <path> [--add-skill-set <name>]... [--remove-skill-set <name>]... | migrate-cockpit-json (--check | --resume | --rollback) | skills list --bundle-dir <path> | check-commit [<message-file>]]";
 
 /// The operation requested by the process arguments.
 #[derive(Debug, PartialEq, Eq)]
@@ -73,6 +74,11 @@ pub enum Mode {
         /// Root of the installed package, containing `bundle/` and `skills/`.
         bundle_dir: PathBuf,
     },
+    /// Check the staged commit against the commit evidence rule (issue #695).
+    CheckCommit {
+        /// The commit message file Git passes to the `commit-msg` hook.
+        message_file: Option<PathBuf>,
+    },
 }
 
 /// Parse the supported command-line modes.
@@ -98,6 +104,12 @@ pub fn parse_args(args: impl IntoIterator<Item = String>) -> Result<Mode, String
         }
         [skills, list, rest @ ..] if skills == "skills" && list == "list" => {
             parse_skills_list(rest)
+        }
+        [command] if command == "check-commit" => Ok(Mode::CheckCommit { message_file: None }),
+        [command, file] if command == "check-commit" && !file.starts_with('-') => {
+            Ok(Mode::CheckCommit {
+                message_file: Some(PathBuf::from(file)),
+            })
         }
         _ => Err(USAGE.to_string()),
     }
@@ -318,6 +330,44 @@ pub fn list_skills(bundle_dir: PathBuf) -> ExitCode {
         Err(error) => {
             eprintln!("truenorth-mcp: {error}");
             ExitCode::FAILURE
+        }
+    }
+}
+
+/// The `check-commit` exit status for a blocked or uncheckable commit.
+pub const CHECK_COMMIT_BLOCKED: u8 = 2;
+
+/// Check the staged commit in the current directory against the commit evidence rule.
+///
+/// Exits 0 when the commit may proceed and [`CHECK_COMMIT_BLOCKED`] when it is blocked or
+/// cannot be checked. The block message goes to stderr, so Git shows it when the
+/// `commit-msg` hook fails. A usage error exits 1, which is how a binary older than this
+/// mode answers, so the hook can tell a block from a version skew.
+pub fn check_commit(message_file: Option<PathBuf>) -> ExitCode {
+    let blocked = ExitCode::from(CHECK_COMMIT_BLOCKED);
+    let repo_root = match std::env::current_dir() {
+        Ok(path) => path,
+        Err(error) => {
+            eprintln!("truenorth-mcp: could not resolve the current directory: {error}");
+            return blocked;
+        }
+    };
+    let message = match message_file.map(std::fs::read_to_string).transpose() {
+        Ok(message) => message,
+        Err(error) => {
+            eprintln!("truenorth-mcp: could not read the commit message: {error}");
+            return blocked;
+        }
+    };
+    match commit_check::check(&repo_root, message.as_deref()) {
+        Ok(commit_check::Verdict::Allowed(_)) => ExitCode::SUCCESS,
+        Ok(commit_check::Verdict::Blocked(reason)) => {
+            eprintln!("truenorth-mcp: commit blocked: {reason}");
+            blocked
+        }
+        Err(error) => {
+            eprintln!("truenorth-mcp: could not check the commit: {error}");
+            blocked
         }
     }
 }

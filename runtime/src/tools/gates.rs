@@ -19,6 +19,7 @@ use serde::Deserialize;
 
 use crate::config::GateExecutionConfig;
 use crate::config::gate_environment::{GATE_ENV_ALLOWLIST_ENV, GateEnvironmentPolicy};
+use crate::engine::evidence::{self, EvidenceKind};
 use crate::engine::gate_runner::{GateOutcome, SystemCommandRunner, run_gate};
 use crate::engine::gates_config::{self, GATES_REL_PATH, GateKind, ResolvedCommand};
 use crate::server::TrueNorthServer;
@@ -76,13 +77,17 @@ impl TrueNorthServer {
             environment.allowed_names().to_vec(),
         );
         let outcome = run_gate(&command, &cfg, &SystemCommandRunner);
-        gate_result(
+        let result = gate_result(
             &outcome,
             &resolved,
             &args.phase,
             &request_id,
             self.ctx.token_caps,
-        )
+        )?;
+        // The commit check accepts a change to only test or build files after a verify
+        // pass since the last commit (#695).
+        evidence::record_current(&self.ctx.repo_root, EvidenceKind::Verify);
+        Ok(result)
     }
 }
 
