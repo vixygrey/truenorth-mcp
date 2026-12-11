@@ -276,3 +276,26 @@ fn fresh_target_validation_names_every_conflicting_owned_path() {
     assert!(error.contains("skills"));
     assert!(error.contains("CONVENTIONS.md"));
 }
+
+#[cfg(unix)]
+#[test]
+fn bootstrap_emits_executable_git_hooks_and_records_their_mode() {
+    // Issue #679: the hooks must be executable on disk and recorded as 0755.
+    use crate::engine::workspace_upgrade::manifest::WorkspaceManifest;
+    use std::os::unix::fs::PermissionsExt;
+    let repo = TempDir::new().expect("project");
+    let bundle = skill_bundle();
+    bootstrap_project(repo.path(), Some("generic"), bundle.path(), &[]).expect("bootstrap");
+    let manifest = WorkspaceManifest::read_optional(repo.path())
+        .expect("read manifest")
+        .expect("manifest");
+    for hook in [".githooks/commit-msg", ".githooks/post-merge"] {
+        let mode = fs::metadata(repo.path().join(hook))
+            .expect("hook metadata")
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o777, 0o755, "{hook} must be executable");
+        assert_eq!(manifest.managed[hook].mode, "0755", "{hook} manifest mode");
+    }
+    assert_eq!(manifest.managed["AGENTS.md"].mode, "0644");
+}

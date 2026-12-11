@@ -138,6 +138,9 @@ pub(super) fn resolve_scaffold_profile(name: Option<&str>) -> Result<Profile, Er
 pub struct ScaffoldSource {
     pub path: String,
     pub body: String,
+    /// The emitted file mode, `"0644"` or `"0755"`. Git ignores a hook that is not
+    /// executable, so the generated hooks carry `"0755"` (issue #679).
+    pub mode: &'static str,
 }
 
 /// Build the complete profile-specific generated workspace file set.
@@ -165,8 +168,8 @@ pub fn scaffold_sources(profile: Profile) -> Vec<ScaffoldSource> {
     files.extend([
         source("AGENTS.md", agents_md(profile)),
         source("CONVENTIONS.md", conventions_md(profile)),
-        source(".githooks/commit-msg", commit_msg_hook(profile)),
-        source(".githooks/post-merge", post_merge_hook(profile)),
+        executable_source(".githooks/commit-msg", commit_msg_hook(profile)),
+        executable_source(".githooks/post-merge", post_merge_hook(profile)),
         source(".github/commit-template.md", COMMIT_TEMPLATE),
         source(".github/pull-request-template.md", PULL_REQUEST_TEMPLATE),
         source(".github/ISSUE_TEMPLATE/bug.md", bug_form(profile)),
@@ -180,7 +183,33 @@ fn source(path: impl Into<String>, body: impl Into<String>) -> ScaffoldSource {
     ScaffoldSource {
         path: path.into(),
         body: body.into(),
+        mode: "0644",
     }
+}
+
+fn executable_source(path: impl Into<String>, body: impl Into<String>) -> ScaffoldSource {
+    ScaffoldSource {
+        mode: "0755",
+        ..source(path, body)
+    }
+}
+
+/// Apply a recorded `"0644"` or `"0755"` mode to an emitted file.
+#[cfg(unix)]
+pub(super) fn set_mode(target: &Path, mode: &str) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+    let value = if mode == "0755" { 0o755 } else { 0o644 };
+    std::fs::set_permissions(target, std::fs::Permissions::from_mode(value)).map_err(|error| {
+        format!(
+            "could not set permissions for `{}`: {error}",
+            target.display()
+        )
+    })
+}
+
+#[cfg(not(unix))]
+pub(super) fn set_mode(_target: &Path, _mode: &str) -> Result<(), String> {
+    Ok(())
 }
 
 #[derive(Debug)]
@@ -250,6 +279,8 @@ impl ScaffoldPlan {
                             None,
                         )
                     })?;
+                    set_mode(&repo_root.join(&entry.source.path), entry.source.mode)
+                        .map_err(|error| ErrorData::internal_error(error, None))?;
                 }
                 PlannedDestination::Skip => {}
             }

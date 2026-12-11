@@ -4,7 +4,9 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-use super::{Emission, resolve_scaffold_profile, result_json, scaffold_project, scaffold_sources};
+use super::{
+    Emission, resolve_scaffold_profile, result_json, scaffold_project, scaffold_sources, set_mode,
+};
 use crate::engine::agent_ws::{write_repo_seed, write_repo_seed_bytes, write_under_agent};
 use crate::engine::workspace_upgrade::bundle::{DesiredFile, PackageBundle};
 use crate::engine::workspace_upgrade::manifest::{
@@ -46,7 +48,7 @@ pub fn bootstrap_project(
                 file.path,
                 ManagedFile {
                     source_sha256: sha256(file.body.as_bytes()),
-                    mode: "0644".to_string(),
+                    mode: file.mode.to_string(),
                 },
             )
         })
@@ -128,23 +130,5 @@ fn copy_bundle_files(
         set_mode(&repo_root.join(relative), &file.mode)?;
         out.push(Emission::Wrote(file.path.clone()));
     }
-    Ok(())
-}
-
-#[cfg(unix)]
-fn set_mode(target: &Path, mode: &str) -> Result<(), String> {
-    use std::os::unix::fs::PermissionsExt;
-
-    let value = if mode == "0755" { 0o755 } else { 0o644 };
-    fs::set_permissions(target, fs::Permissions::from_mode(value)).map_err(|error| {
-        format!(
-            "could not preserve permissions for bundled file `{}`: {error}",
-            target.display()
-        )
-    })
-}
-
-#[cfg(not(unix))]
-fn set_mode(_target: &Path, _mode: &str) -> Result<(), String> {
     Ok(())
 }
