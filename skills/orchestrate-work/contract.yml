@@ -1,5 +1,5 @@
 schema_version: 1
-name: orchestrate
+name: orchestrate-work
 description: Run a planned scope from branch to release, coordinate subagents, and diagnose a stalled run.
 scale: workflow
 side_effects: true
@@ -23,7 +23,7 @@ handoffs:
   - skill: trace-requirement
     when: scope-verified
     required: true
-  - skill: review
+  - skill: review-change
     when: evidence-complete
     required: true
   - skill: release-branch

@@ -1,6 +1,6 @@
 ---
 name: security-review
-description: 'Security analysis of code changes. Traces data flow and detects injection, auth bypass, secrets exposure, and unsafe deserialization across files. Use it when reviewing pending changes, before release-branch, during verify-work, during orchestrate threat modeling, or when the user says "security review".'
+description: 'Security analysis of code changes. Traces data flow and detects injection, auth bypass, secrets exposure, and unsafe deserialization across files. Use it when reviewing pending changes, before release-branch, during verify-work, during orchestrate-work threat modeling, or when the user says "security review".'
 kind: prose
 ---
 
@@ -10,7 +10,7 @@ kind: prose
 
 ## Parallel mode
 
-When running alongside `review`, use isolated git worktrees so the scans do
+When running alongside `review-change`, use isolated git worktrees so the scans do
 not race on the same index. Each check gets a detached worktree, and the reports
 still write only to the security review report.
 
@@ -63,16 +63,16 @@ Formal rule for SQL injection classification:
 
 ## Integration points
 
-| Skill            | Touchpoint                                                                                                          |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `orchestrate`    | Threat-model the selected scope → the security review report                                                        |
-| `plan-work`      | `security:` field (none/low/medium/high) on tasks; feed risk into the selected prioritization policy when supported |
-| `review`         | Checklist: "diff scanned — no unaddressed HIGH findings"                                                            |
-| `review`         | Inject threat model categories + false-positive rules into reviewer prompt                                          |
-| `fix-bug`        | Security-impact assessment in RCA (NONE→CRITICAL)                                                                   |
-| `verify-work`    | Recurrence hardening check for security bugs                                                                        |
-| `verify-work`    | Phase 5 — blocks on unresolved confirmed HIGH/CRITICAL findings or undispositioned high-impact investigation items  |
-| `release-branch` | Hard gate — applies the same unresolved-finding rule                                                                |
+| Skill              | Touchpoint                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `orchestrate-work` | Threat-model the selected scope → the security review report                                                        |
+| `plan-work`        | `security:` field (none/low/medium/high) on tasks; feed risk into the selected prioritization policy when supported |
+| `review-change`    | Checklist: "diff scanned — no unaddressed HIGH findings"                                                            |
+| `review-change`    | Inject threat model categories + false-positive rules into reviewer prompt                                          |
+| `fix-bug`          | Security-impact assessment in RCA (NONE→CRITICAL)                                                                   |
+| `verify-work`      | Recurrence hardening check for security bugs                                                                        |
+| `verify-work`      | Phase 5 — blocks on unresolved confirmed HIGH/CRITICAL findings or undispositioned high-impact investigation items  |
+| `release-branch`   | Hard gate — applies the same unresolved-finding rule                                                                |
 
 ## Report format
 

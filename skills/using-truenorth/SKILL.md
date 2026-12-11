@@ -23,15 +23,15 @@ it.
    tree. When the state contradicts the code, ask before you assume either is right.
 5. Name the phase and recommend one next skill, with why. List others in priority order.
 
-| You find                                  | Next skill                      |
-| ----------------------------------------- | ------------------------------- |
-| A rough idea, or no product scope         | `elaborate-spec`                |
-| Scope but no plan                         | `plan-work`                     |
-| A plan, on the default branch             | `kickoff-branch`                |
-| A feature branch, the TDD cycle in motion | `develop-tdd` or `orchestrate`  |
-| Implementation done                       | `verify-work`                   |
-| A defect, or a red gate                   | `fix-bug`                       |
-| Verified work, not yet landed             | `review`, then `release-branch` |
+| You find                                  | Next skill                             |
+| ----------------------------------------- | -------------------------------------- |
+| A rough idea, or no product scope         | `elaborate-spec`                       |
+| Scope but no plan                         | `plan-work`                            |
+| A plan, on the default branch             | `kickoff-branch`                       |
+| A feature branch, the TDD cycle in motion | `develop-tdd` or `orchestrate-work`    |
+| Implementation done                       | `verify-work`                          |
+| A defect, or a red gate                   | `fix-bug`                              |
+| Verified work, not yet landed             | `review-change`, then `release-branch` |
 
 When no row fits, call `search_skills` with terms from the user's intent and pick the
 best match by its description. Use `index_skills` only when you need the whole catalog.

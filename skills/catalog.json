@@ -14,18 +14,18 @@
         "trace-requirement",
         "using-truenorth",
         "elaborate-spec",
-        "orchestrate"
+        "orchestrate-work"
       ],
       "path": ".agent/tasks/release-plan.json",
       "writer": "plan-work"
     },
     "group-manifest": {
-      "readers": ["trace-requirement", "using-truenorth", "elaborate-spec", "orchestrate"],
+      "readers": ["trace-requirement", "using-truenorth", "elaborate-spec", "orchestrate-work"],
       "path": ".agent/tasks/<capsule>/group.yml",
       "writer": "plan-work"
     },
     "group-test-plan": {
-      "readers": ["verify-work", "orchestrate"],
+      "readers": ["verify-work", "orchestrate-work"],
       "path": ".agent/tasks/<capsule>/test-plan.md",
       "writer": "plan-work"
     },
@@ -35,12 +35,12 @@
       "writer": "plan-work"
     },
     "work-item-task-ledger": {
-      "readers": ["develop-tdd", "trace-requirement", "verify-work", "orchestrate"],
+      "readers": ["develop-tdd", "trace-requirement", "verify-work", "orchestrate-work"],
       "path": ".agent/tasks/<capsule>/<task-id>-tasks.yml",
       "writer": "plan-work"
     },
     "traceability-report": {
-      "readers": ["release-branch", "verify-work", "orchestrate"],
+      "readers": ["release-branch", "verify-work", "orchestrate-work"],
       "path": ".agent/tasks/traceability.yml",
       "writer": "trace-requirement"
     }
@@ -53,10 +53,10 @@
     "guard-git": "core",
     "kickoff-branch": "core",
     "migrate-spec": "core",
-    "orchestrate": "core",
+    "orchestrate-work": "core",
     "plan-work": "core",
     "release-branch": "core",
-    "review": "core",
+    "review-change": "core",
     "security-review": "core",
     "senior-developer": "core",
     "trace-requirement": "core",

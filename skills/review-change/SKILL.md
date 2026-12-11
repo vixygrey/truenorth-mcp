@@ -1,11 +1,10 @@
 ---
-name: review
+name: review-change
 description: "Review a verified change before it lands: audit it yourself, send it to independent reviewers scaled to its risk, and resolve every finding. Use it after verify-work and before release-branch."
 kind: prose
-name_exception: "The strategy review (ADR-0023) names this skill. A verb-noun name such as review-change is the alternative."
 ---
 
-# Review
+# Review change
 
 Use this skill after `verify-work` and before `release-branch`. Audit the change yourself
 first, so independent reviewers can spend their attention on correctness and design. A

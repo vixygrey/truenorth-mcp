@@ -9,7 +9,7 @@ effect_categories:
 risk_categories: []
 preconditions: [feature_branch, implementation_complete]
 handoffs:
-  - skill: orchestrate
+  - skill: orchestrate-work
     when: more-work-remains
     required: false
   - skill: release-branch

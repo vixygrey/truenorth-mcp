@@ -1,5 +1,5 @@
 schema_version: 1
-name: review
+name: review-change
 description: Self-audit a verified change, send it to risk-scaled independent reviewers, and resolve every finding.
 scale: workflow
 side_effects: true

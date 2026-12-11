@@ -61,4 +61,4 @@ fix it and run every check again from the top.
 `truenorth_verify_gate` passed after the last change, at least one real-surface check
 matches its promise, every required risk scenario passed, and the evidence is recorded.
 
-Next: orchestrate when tasks remain in the selected scope, otherwise release-branch.
+Next: orchestrate-work when tasks remain in the selected scope, otherwise release-branch.
