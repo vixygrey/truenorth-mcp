@@ -37,7 +37,7 @@ Never infer or switch it.
 | Mode       | Route                                   |
 | ---------- | --------------------------------------- |
 | `solo-git` | Fast-forward the default branch locally |
-| `team-pr`  | Push, open a PR, then squash-merge it   |
+| `team-pr`  | Push, open a PR, then rebase-merge it   |
 
 Check the route without side effects first:
 
@@ -65,8 +65,10 @@ bash skills/release-branch/scripts/check-route.sh --mode "$MODE" --action inspec
   push. See [REFERENCE.md](REFERENCE.md#solo-git).
 - **`team-pr`:** push, open the PR with a Conventional Commits title, and wait for every
   required check. Ask for merge approval, run
-  `check-route.sh --mode team-pr --action merge --approved`, then `gh pr merge --squash`.
-  Approval to open a PR doesn't approve its merge.
+  `check-route.sh --mode team-pr --action merge --approved`, then `gh pr merge --rebase`.
+  Each commit lands unchanged, so each must build on its own. If the repository
+  disallows rebase-merge, ask the user which method to use. Approval to open a PR
+  doesn't approve its merge.
 - **Tag or publish:** ask separately for each, then run the guard with `--action tag` or
   `--action publish`. A `v*` tag starts the release workflow, so confirm the exact tag.
 

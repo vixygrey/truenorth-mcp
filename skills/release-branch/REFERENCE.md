@@ -18,8 +18,8 @@ From [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/
   `This reverts commit <hash>.`
 - Footers use the Git trailer form `Token: value`, such as `Refs: #123`. Indent each
   continuation line of a multi-line footer.
-- With a squash merge, the PR title becomes the commit subject, so it follows the same
-  format.
+- A rebase-merge lands every commit on the default branch as written, so each one follows
+  the format and builds on its own. The PR title follows the same format.
 
 | Commit                                             | Release with the default Angular preset |
 | -------------------------------------------------- | --------------------------------------- |

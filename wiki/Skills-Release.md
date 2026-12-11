@@ -20,4 +20,5 @@ Writes the commit messages and lands a finished branch through the project's rou
 - **Approval**: every merge, push, tag, publish, and cleanup asks first, and
   `scripts/check-route.sh` checks that approval immediately before the action.
 - **Route**: the mode comes from the project's `AGENTS.md`, or from the user. It's never
-  inferred.
+  inferred. `team-pr` rebase-merges the PR, so each atomic commit lands on `main`
+  unchanged.
