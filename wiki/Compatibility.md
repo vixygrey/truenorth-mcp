@@ -236,9 +236,19 @@ the command's provenance:
 - `command_source`: `repository`, `environment`, or `agent`
 - `command_sha256`: the SHA-256 of the exact command
 - `config_commit`: the `HEAD` commit of the repository command, or `null`
-  Gate failures carry the same receipt in MCP error data beside `remediation_hints`.
-  The configured command is never returned. Mutation failures remain MCP errors and do
-  not return a success receipt.
+
+TDD green and refactor receipts also carry `receipt.gate.test_file`, which describes the
+test that red recorded:
+
+- `path`: the test file
+- `exists`: whether it still exists
+- `changed`: whether its content differs from red
+- `shrank`: whether it is smaller than at red
+- `red_bytes` and `current_bytes`: its size at red and now
+
+Gate failures carry the same receipt in MCP error data beside `remediation_hints`.
+The configured command is never returned. Mutation failures remain MCP errors and do
+not return a success receipt.
 
 A deprecation must identify its replacement, removal version, and migration action.
 A release that contains a breaking change must include the migration notes in its

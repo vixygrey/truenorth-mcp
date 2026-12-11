@@ -30,6 +30,7 @@ pub mod skill_parser;
 pub mod skill_validate;
 pub mod spec;
 pub mod tdd;
+pub mod test_integrity;
 pub mod test_selector;
 pub mod tier;
 pub mod validate;

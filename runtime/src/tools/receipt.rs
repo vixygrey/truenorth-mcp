@@ -9,6 +9,7 @@ use serde::Serialize;
 use crate::engine::digest::sha256;
 use crate::engine::gate_runner::{GateOutcome, GateOutcomeStatus};
 use crate::engine::gates_config::{CommandSource, ResolvedCommand};
+use crate::engine::test_integrity::TestFileEvidence;
 
 /// The first version of the additive tool-receipt contract.
 pub const RECEIPT_SCHEMA_VERSION: u32 = 1;
@@ -61,6 +62,9 @@ pub struct GateReceipt {
     pub command_sha256: String,
     /// The `HEAD` commit a repository command was read from, or `null`.
     pub config_commit: Option<String>,
+    /// What green or refactor observed about red's test file (issue #694).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub test_file: Option<TestFileEvidence>,
 }
 
 impl GateReceipt {
@@ -82,6 +86,7 @@ impl GateReceipt {
             command_source: command.source,
             command_sha256: command.command_sha256(),
             config_commit: command.config_commit.clone(),
+            test_file: None,
         }
     }
 }
