@@ -6,25 +6,20 @@ kind: prose
 
 # Trace Requirement
 
-**Boundary**: Single owner of traceability reporting and release gating. `report`
-mode writes the matrix; `gate` mode reads that exact matrix and records a verdict.
+Use this skill to build the traceability report for planned work, or to gate a release on
+it. Run `trace-requirement report` after `verify-work` and `trace-requirement gate` before
+`release-branch`. Both modes own `.agent/tasks/traceability.yml`, and no other skill
+writes it.
 
-## Modes and artifact
-
-Invoke `trace-requirement report` after `verify-work`. Invoke
-`trace-requirement gate` before `release-branch`.
-
-Both modes own `.agent/tasks/traceability.yml`. No other skill writes it.
-
-> **HARD GATE**: `.agent/tasks/release-plan.json` must exist. Missing, unreadable,
-> unsupported, or stale traceability evidence is a failure, never a waiver.
+`.agent/tasks/release-plan.json` must exist. Missing, unreadable, unsupported, or stale
+evidence is a failure, never a waiver.
 
 ## Report mode
 
-Read the active profile, release plan, selected work-item manifest, work-item
-specification and task ledger, optional test plan, execution status, verification
-evidence, and Git branch, changed paths, and commits. Resolve the manifest by the
-`plan-work` contract for grouped or ungrouped work. Write schema version 1:
+Read the profile, the release plan, the work-item manifest, specification, and task
+ledger, any test plan, the execution status, the verification evidence, and the Git
+branch, changed paths, and commits. Resolve the manifest by the `plan-work` contract.
+Write schema version 1:
 
 ```yaml
 schema_version: 1
@@ -65,44 +60,41 @@ gate:
   waiver: null
 ```
 
-Include every release-plan task exactly once. Link implementation through Git
-changes and commits, tests through scenarios and runnable commands, and
-verification through real receipts and behavior-smoke evidence. Record absent
-evidence in `gaps`; do not infer it.
+Include every release-plan task exactly once. Link implementation through Git changes and
+commits, tests through scenarios and runnable commands, and verification through real
+receipts and behavior-smoke evidence. Record missing evidence in `gaps`. Never infer it.
 
-Source comments such as `task:` or `story:` are optional legacy hints. They never
-determine coverage and are not required in implementation or test files.
+Source comments such as `task:` or `story:` are optional hints and never decide coverage.
 
 ## Gate mode
 
-Read only the report-mode artifact and an optional explicit waiver record. Reject
-the artifact when its schema is unsupported or `source.git_head` differs from the
-evaluated branch head. Apply the first matching rule:
+Read only the report and an explicit waiver record, if one exists. Reject the report when
+its schema is unsupported or `source.git_head` differs from the branch head being
+evaluated. Apply the first rule that matches:
 
-| Condition                                                                         | Verdict  |
-| --------------------------------------------------------------------------------- | -------- |
-| Report missing, unreadable, unsupported, or stale                                 | FAIL     |
-| Active or done task lacks required implementation, test, or verification evidence | FAIL     |
-| Any real verification receipt failed                                              | FAIL     |
-| Deferred or out-of-scope row lacks owner or rationale                             | FAIL     |
-| Highest-priority task lacks test or acceptance coverage                           | FAIL     |
-| Non-blocking drift or incomplete lower-priority evidence remains                  | CONCERNS |
-| Every required record is present and passing                                      | PASS     |
-| Explicit approved waiver supplies owner, rationale, scope, and timestamp          | WAIVED   |
+| Condition                                                                   | Verdict  |
+| --------------------------------------------------------------------------- | -------- |
+| The report is missing, unreadable, unsupported, or stale                    | FAIL     |
+| An active or done task lacks implementation, test, or verification evidence | FAIL     |
+| A real verification receipt failed                                          | FAIL     |
+| A deferred or out-of-scope row has no owner or rationale                    | FAIL     |
+| The top-priority task has no test or acceptance coverage                    | FAIL     |
+| A waiver with owner, rationale, scope, and timestamp covers every concern   | WAIVED   |
+| Non-blocking drift or lower-priority gaps remain                            | CONCERNS |
+| Every required record is present and passing                                | PASS     |
 
-A failed code grader or verification receipt is authoritative and cannot be
-overridden by model judgment. Missing evidence never produces `WAIVED`. Write the
-verdict, evaluation time, and rationale only under `gate`; do not manufacture
-evidence, rerun tests, or rewrite planning records.
+A failed grader or receipt is final, whatever model judgment says. A waiver never covers a
+`FAIL`. Write the verdict, time, and rationale only under `gate`. Don't create evidence,
+rerun tests, or rewrite planning records.
 
 ## Routing
 
-- Report gaps route to the artifact owner: planning gaps to `plan-work`,
+- Send each report gap to the artifact's owner: planning gaps to `plan-work`,
   implementation gaps to `develop-tdd`, and verification gaps to `verify-work`.
-- A `FAIL` blocks release. `CONCERNS` requires the configured explicit override.
-- After `PASS` or a valid `WAIVED`, set next_skill: release-branch.
+- `FAIL` blocks the release. `CONCERNS` needs the configured explicit override.
+- Next, after `PASS` or a valid `WAIVED`: `release-branch`.
 
 ## Verify
 
-Confirm every planned task appears once, all links cite durable evidence, the Git
-head is current, and gate mode consumed the report generated by report mode.
+Every planned task appears once, every link cites durable evidence, the Git head is
+current, and gate mode read the report that report mode wrote.
