@@ -26,6 +26,7 @@ use crate::engine::cockpit::{self, CockpitError, RedTest};
 use crate::engine::gate_runner::{GateOutcome, GateOutcomeStatus, SystemCommandRunner, run_gate};
 use crate::engine::gates_config::{self, GATES_REL_PATH, GateKind, ResolvedCommand};
 use crate::engine::tdd::{TddStep, next_step};
+use crate::engine::test_integrity::{self, TestFileEvidence};
 use crate::engine::test_selector::TestSelector;
 use crate::server::TrueNorthServer;
 use crate::tools::mutation_error::{mutation_error, write_error};
@@ -62,6 +63,8 @@ struct StepPlan {
     command: ResolvedCommand,
     expectation: GateExpectation,
     red_test: Option<RedTest>,
+    /// What this step observed about red's test file, for the receipt (issue #694).
+    test_file: Option<TestFileEvidence>,
 }
 
 #[tool_router(router = tdd_router, vis = "pub")]
@@ -100,7 +103,8 @@ impl TrueNorthServer {
 
         let plan = self.plan_step(step, &args, mutation.red_test())?;
         let outcome = self.run_command(&plan.command)?;
-        let gate = GateReceipt::observed(&outcome, plan.expectation, &plan.command);
+        let mut gate = GateReceipt::observed(&outcome, plan.expectation, &plan.command);
+        gate.test_file = plan.test_file.clone();
         if !expectation_met(&outcome, plan.expectation) {
             let receipt =
                 OperationReceipt::new("truenorth_tdd_cycle", &request_id, Vec::new(), Some(gate))
@@ -166,13 +170,21 @@ impl TrueNorthServer {
                 let file_sha256 = selector
                     .file_sha256(root)
                     .map_err(|message| ErrorData::internal_error(message, None))?;
+                let file_bytes = std::fs::metadata(root.join(&selector.file))
+                    .map(|metadata| metadata.len())
+                    .ok();
+                let skip_markers =
+                    test_integrity::snapshot(root, &watched_paths(args, &selector), git_command);
                 Ok(StepPlan {
                     command,
                     expectation: GateExpectation::Nonzero,
                     red_test: Some(RedTest {
                         selector,
                         file_sha256,
+                        file_bytes,
+                        skip_markers,
                     }),
+                    test_file: None,
                 })
             }
             TddStep::Green => {
@@ -184,18 +196,27 @@ impl TrueNorthServer {
                     )
                 })?;
                 check_matches_recorded(args, &recorded.selector)?;
+                let test_file = check_integrity(root, args, &recorded, TddStep::Green)?;
                 let command = rendered(resolve(root, GateKind::Test)?, &recorded.selector)?;
                 Ok(StepPlan {
                     command,
                     expectation: GateExpectation::Zero,
                     red_test: None,
+                    test_file: Some(test_file),
                 })
             }
-            TddStep::Refactor => Ok(StepPlan {
-                command: resolve(root, GateKind::Verify)?,
-                expectation: GateExpectation::Zero,
-                red_test: None,
-            }),
+            TddStep::Refactor => {
+                // A cycle recorded before #694 has no red test; the suite still must pass.
+                let test_file = recorded
+                    .map(|recorded| check_integrity(root, args, &recorded, TddStep::Refactor))
+                    .transpose()?;
+                Ok(StepPlan {
+                    command: resolve(root, GateKind::Verify)?,
+                    expectation: GateExpectation::Zero,
+                    red_test: None,
+                    test_file,
+                })
+            }
         }
     }
 
@@ -251,6 +272,77 @@ fn rendered(
         command,
         ..template
     })
+}
+
+/// The `git` command the integrity checks run.
+fn git_command() -> std::process::Command {
+    std::process::Command::new("git")
+}
+
+/// The files whose skip markers a step checks beyond Git's changed files: red's test file
+/// and the step's declared `files_to_modify`.
+fn watched_paths(args: &TddCycleArgs, selector: &TestSelector) -> Vec<String> {
+    let mut paths = vec![selector.file.clone()];
+    paths.extend(
+        args.files_to_modify
+            .iter()
+            .map(|path| path.trim().to_string()),
+    );
+    paths
+}
+
+/// Reject a deleted test file or newly added skip markers, then describe the test file.
+///
+/// The checks run before the step's command, so a tampered test never runs (issue #694).
+fn check_integrity(
+    root: &std::path::Path,
+    args: &TddCycleArgs,
+    recorded: &RedTest,
+    step: TddStep,
+) -> Result<TestFileEvidence, ErrorData> {
+    let file = &recorded.selector.file;
+    let current = std::fs::read(root.join(file)).ok().map(|bytes| {
+        (
+            crate::engine::digest::sha256(&bytes),
+            u64::try_from(bytes.len()).unwrap_or(u64::MAX),
+        )
+    });
+    let evidence = TestFileEvidence::compare(
+        file,
+        &recorded.file_sha256,
+        recorded.file_bytes,
+        current.as_ref().map(|(sha, bytes)| (sha.as_str(), *bytes)),
+    );
+    if !evidence.exists {
+        return Err(ErrorData::invalid_request(
+            format!(
+                "{} step failed: the test red recorded, `{file}`, no longer exists. Restore it, or run red again with a new test.",
+                step.as_str()
+            ),
+            Some(serde_json::json!({ "test_file": evidence })),
+        ));
+    }
+    let added = test_integrity::added_markers(
+        root,
+        &recorded.skip_markers,
+        &watched_paths(args, &recorded.selector),
+        git_command,
+    );
+    if !added.is_empty() {
+        let files: Vec<String> = added
+            .iter()
+            .map(|added| format!("`{}` ({} to {})", added.path, added.before, added.after))
+            .collect();
+        return Err(ErrorData::invalid_request(
+            format!(
+                "{} step failed: skip markers were added since red in {}. Remove them so the tests run.",
+                step.as_str(),
+                files.join(", ")
+            ),
+            Some(serde_json::json!({ "added_skip_markers": added, "test_file": evidence })),
+        ));
+    }
+    Ok(evidence)
 }
 
 /// Reject a green call that names a different test from the one red recorded.

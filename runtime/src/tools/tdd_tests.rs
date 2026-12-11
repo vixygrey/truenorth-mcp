@@ -522,3 +522,132 @@ fn cockpit_error_maps_transition_write_and_io_categories() {
     ));
     assert_eq!(write.code.0, -32603);
 }
+
+/// Reach green's precondition: red recorded, implementation written.
+async fn red_then_implement(fixture: &Fixture, server: &TrueNorthServer) {
+    call(server, args("red", Some(TEST_FILE)))
+        .await
+        .expect("red");
+    fixture.write("impl.txt", "done\n");
+}
+
+#[tokio::test]
+async fn green_fails_when_the_test_file_was_deleted() {
+    // Issue #694: deleting the test cannot make green pass.
+    if !isolated("tools::tdd::tests::green_fails_when_the_test_file_was_deleted") {
+        return;
+    }
+    let fixture = Fixture::new();
+    let server = fixture.server();
+    red_then_implement(&fixture, &server).await;
+    fs::remove_file(fixture.root().join(TEST_FILE)).expect("delete the test");
+    let before = fixture.state_bytes();
+    let error = call(&server, args("green", None))
+        .await
+        .expect_err("a deleted test cannot pass green");
+    assert!(
+        error.message.contains("no longer exists"),
+        "{}",
+        error.message
+    );
+    assert_eq!(error.data.expect("data")["test_file"]["exists"], false);
+    assert_eq!(fixture.state_bytes(), before, "state stays red");
+}
+
+#[tokio::test]
+async fn green_fails_when_a_skip_marker_was_added_since_red() {
+    if !isolated("tools::tdd::tests::green_fails_when_a_skip_marker_was_added_since_red") {
+        return;
+    }
+    let fixture = Fixture::new();
+    let server = fixture.server();
+    red_then_implement(&fixture, &server).await;
+    fixture.write("src/lib.rs", "#[test]\n#[ignore]\nfn covered() {}\n");
+    let before = fixture.state_bytes();
+    let error = call(&server, args("green", None))
+        .await
+        .expect_err("an added skip marker blocks green");
+    assert!(
+        error.message.contains("`src/lib.rs` (0 to 1)"),
+        "{}",
+        error.message
+    );
+    let data = error.data.expect("data");
+    assert_eq!(data["added_skip_markers"][0]["path"], "src/lib.rs");
+    assert_eq!(fixture.state_bytes(), before, "state stays red");
+}
+
+#[tokio::test]
+async fn a_skip_marker_present_at_red_is_not_reported() {
+    if !isolated("tools::tdd::tests::a_skip_marker_present_at_red_is_not_reported") {
+        return;
+    }
+    let fixture = Fixture::new();
+    fixture.write("src/lib.rs", "#[test]\n#[ignore]\nfn slow() {}\n");
+    let server = fixture.server();
+    red_then_implement(&fixture, &server).await;
+    call(&server, args("green", None))
+        .await
+        .expect("a marker that existed at red does not block green");
+}
+
+#[tokio::test]
+async fn green_reports_a_test_file_that_changed_or_shrank() {
+    // Shrinking a test can be legitimate, so it is flagged for a reviewer, not blocked.
+    if !isolated("tools::tdd::tests::green_reports_a_test_file_that_changed_or_shrank") {
+        return;
+    }
+    let fixture = Fixture::new();
+    let server = fixture.server();
+    call(&server, args("red", Some(TEST_FILE)))
+        .await
+        .expect("red");
+    fixture.write(TEST_FILE, "exit 0\n");
+    let response = call(&server, args("green", None)).await.expect("green");
+    let evidence = &response["receipt"]["gate"]["test_file"];
+    assert_eq!(evidence["path"], TEST_FILE);
+    assert_eq!(evidence["changed"], true);
+    assert_eq!(evidence["shrank"], true);
+    assert_eq!(evidence["red_bytes"], TEST_SCRIPT.len());
+    assert_eq!(evidence["current_bytes"], "exit 0\n".len());
+}
+
+#[tokio::test]
+async fn an_unchanged_test_file_is_reported_as_unchanged() {
+    if !isolated("tools::tdd::tests::an_unchanged_test_file_is_reported_as_unchanged") {
+        return;
+    }
+    let fixture = Fixture::new();
+    let server = fixture.server();
+    red_then_implement(&fixture, &server).await;
+    let response = call(&server, args("green", None)).await.expect("green");
+    let evidence = &response["receipt"]["gate"]["test_file"];
+    assert_eq!(evidence["changed"], false);
+    assert_eq!(evidence["shrank"], false);
+    assert!(
+        response["receipt"]["gate"].get("test_file").is_some(),
+        "green always reports the test file"
+    );
+}
+
+#[tokio::test]
+async fn refactor_fails_when_a_skip_marker_was_added() {
+    if !isolated("tools::tdd::tests::refactor_fails_when_a_skip_marker_was_added") {
+        return;
+    }
+    let fixture = Fixture::new();
+    let server = fixture.server();
+    red_then_implement(&fixture, &server).await;
+    call(&server, args("green", None)).await.expect("green");
+    fixture.write("tests/more.test.js", "it.skip('later', () => {});\n");
+    let before = fixture.state_bytes();
+    let error = call(&server, args("refactor", None))
+        .await
+        .expect_err("an added skip marker blocks refactor");
+    assert!(
+        error.message.contains("tests/more.test.js"),
+        "{}",
+        error.message
+    );
+    assert_eq!(fixture.state_bytes(), before, "state stays green");
+}

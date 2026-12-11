@@ -245,6 +245,10 @@ pub struct RedTest {
     pub selector: crate::engine::test_selector::TestSelector,
     /// The SHA-256 of the test file when red observed it failing.
     pub file_sha256: String,
+    /// The test file's size at red, when recorded (issue #694).
+    pub file_bytes: Option<u64>,
+    /// The skip-marker count of each file red could see change (issue #694).
+    pub skip_markers: std::collections::BTreeMap<String, usize>,
 }
 
 /// The state key that holds a scope's recorded red test.
@@ -274,6 +278,11 @@ impl TddMutation {
         Some(RedTest {
             selector: serde_json::from_value(record.get("selector")?.clone()).ok()?,
             file_sha256: record.get("file_sha256")?.as_str()?.to_string(),
+            file_bytes: record.get("file_bytes").and_then(Value::as_u64),
+            skip_markers: record
+                .get("skip_markers")
+                .and_then(|value| serde_json::from_value(value.clone()).ok())
+                .unwrap_or_default(),
         })
     }
 }
@@ -359,6 +368,8 @@ pub fn prepare_tdd_transition(
                 serde_json::json!({
                     "selector": red_test.selector,
                     "file_sha256": red_test.file_sha256,
+                    "file_bytes": red_test.file_bytes,
+                    "skip_markers": red_test.skip_markers,
                 }),
             );
         }

@@ -54,6 +54,21 @@ literal arguments. Red records the selector and the test file's SHA-256. Green r
 test, and a different selector is rejected. A failing step leaves the recorded step
 unchanged and returns its gate receipt in the error data.
 
+Green and refactor also check that the test was not tampered with since red. The checks
+run before the step's command:
+
+- The step fails when red's test file no longer exists.
+- The step fails when a file gained skip markers since red. That covers red's test file,
+  the step's `files_to_modify`, and every file Git reports as modified or untracked. A file
+  red did not record is compared with `HEAD`. The markers are `#[ignore]` in Rust;
+  `.skip(`, `.only(`, `xit(`, `xdescribe(`, and `xtest(` in JavaScript and TypeScript;
+  `@pytest.mark.skip`, `@unittest.skip`, `pytest.skip(`, and `.skipTest(` in Python; and
+  `Skip(`, `Skipf(`, and `SkipNow(` on `t` or `b` in Go.
+- The receipt's `test_file` reports whether the test file changed or shrank. Shortening a
+  test can be legitimate, so it is flagged for a reviewer, not blocked.
+
+Detecting weakened assertions in general is out of scope.
+
 Use `group_id` for work recorded under a task group. Each group has an independent cycle.
 Omit it only when continuing a legacy unscoped cycle.
 
