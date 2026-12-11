@@ -101,8 +101,9 @@ client tool name.
 
 ## Pull requests
 
-- One PR is one squash-merge commit on `main`. The squash subject and body follow
-  this guide, because that message is the permanent history entry.
+- A PR merges with rebase, so every commit on the branch is a permanent history entry
+  on `main`. Each commit message follows this guide, and each commit body references
+  its issue.
 - Keep the PR title under 70 characters. Use the body for detail.
 - Structure the body as a summary of the change, what you tested, and any risk.
 - An AI co-author footer is allowed. Use a standard `Co-authored-by:` trailer when an
