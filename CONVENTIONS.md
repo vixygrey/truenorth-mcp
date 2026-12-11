@@ -132,11 +132,11 @@ STE-based rules stay in Git history and apply now only to the strict register.
 
 ### Registers
 
-| Register | Reader     | Applies to                                                                             |
-| -------- | ---------- | -------------------------------------------------------------------------------------- |
-| Agent    | An agent   | Skill files, MCP initialization instructions, tool descriptions, and `AGENTS.md`       |
-| Reader   | A person   | The wiki, `README.md`, `npm/README.md`, `CONTRIBUTING.md`, and the site                |
-| Strict   | A reviewer | Commits, pull requests, ADRs, release notes, error messages, CLI text, and safety text |
+| Register | Reader     | Applies to                                                                          |
+| -------- | ---------- | ----------------------------------------------------------------------------------- |
+| Agent    | An agent   | Skill files, MCP initialization instructions, tool descriptions, and `AGENTS.md`    |
+| Reader   | A person   | The wiki, `README.md`, `npm/README.md`, `CONTRIBUTING.md`, the site, and CLI help   |
+| Strict   | A reviewer | Commits, pull requests, ADRs, release notes, CLI errors and output, and safety text |
 
 Issues, code comments, and conversation follow the shared rules only.
 

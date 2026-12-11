@@ -1,6 +1,6 @@
 # ADR-0024: Rename TrueNorth to Malefica and Adopt a Tribunal Identity
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-12-11
 **Amends:** ADR-0023 (the rule that new ADRs wait for outside users)
 **Related:** ADR-0019, ADR-0022, ADR-0023
@@ -80,9 +80,10 @@ the most.
 
 ### The lexicon
 
-The theme lives in the reader register: the README, the wiki, the site, CLI help, and
-release notes. Each themed word has a plain alias, and the documents show both the first
-time a page uses the themed word.
+The theme lives in the reader register: the README, the wiki, the site, and CLI help.
+CLI errors and output and release notes stay in the strict register, as `CONVENTIONS.md`
+sets, because a release note is a record of change. Each themed word has a plain alias,
+and the documents show both the first time a page uses the themed word.
 
 | Plain                             | Themed                                             |
 | --------------------------------- | -------------------------------------------------- |
