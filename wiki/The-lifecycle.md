@@ -37,6 +37,16 @@ Drive the change with the Red-Green-Refactor loop. `truenorth_tdd_cycle` enforce
 order. It takes `step` (`red`, `green`, or `refactor`), a `failing_test_cmd`,
 `files_to_modify`, and an optional `group_id`.
 
+The cycle is advisory today:
+
+- Red runs the `failing_test_cmd` the agent sends and passes when it exits nonzero. The
+  server does not check that the command runs a real test.
+- Green and refactor record the step. They run no test.
+
+Run `truenorth_verify_gate` after green for a result the server observed.
+[#693](https://github.com/vixygrey/truenorth-mcp/issues/693) moves the test command into
+configuration and runs it at every step.
+
 Use `group_id` for work recorded under a task group. Each group has an independent cycle.
 Omit it only when continuing a legacy unscoped cycle.
 

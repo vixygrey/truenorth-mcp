@@ -33,6 +33,8 @@ Test-driven development with a red-green-refactor loop over vertical slices.
   pass (GREEN), then an optional REFACTOR. It drives each transition through
   `truenorth_tdd_cycle` and each verify through `truenorth_verify_gate`. RED evidence
   stays local. Each verified test and implementation pair becomes one atomic green commit.
+  `truenorth_tdd_cycle` enforces the step order only. The verify gate is the
+  server-observed check (see [The lifecycle](The-lifecycle#execute)).
 - **When to use it**: for a feature from a group task or a bug planned in an external issue.
 - **Inputs**: the active group story tasks or the external issue's TDD plan.
 - **Outputs**: tested code, one atomic green commit per behavior, a passing verify.

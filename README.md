@@ -46,7 +46,10 @@ markdown instruction file does not stop this, because the model can read past it
 it burns context.
 
 truenorth-mcp moves the discipline into the protocol. A gate passes only when the
-server ran the command and saw exit 0, so the model cannot fake it. A phase advances
+server ran the command and saw exit 0, so the model cannot fake it. That guarantee
+covers `truenorth_verify_gate`. The TDD cycle is advisory today: its red step runs a
+command the agent chooses, and green and refactor record the step without running a
+test. [#693](https://github.com/vixygrey/truenorth-mcp/issues/693) closes that gap. A phase advances
 only through a tool that records the work. The cockpit is live state the agent reads,
 not prose it interprets. The result is a workflow the runtime enforces, not one the
 agent is asked to remember.
@@ -283,7 +286,9 @@ Active tools drive the workflow:
 
 - `truenorth_advance_phase`, `truenorth_record_task`: drive the lifecycle.
 - `truenorth_verify_gate`: run a project gate command through the bounded gate executor, pass only on exit 0.
-- `truenorth_tdd_cycle`: enforce the red-green-refactor order.
+- `truenorth_tdd_cycle`: enforce the red-green-refactor order. It is advisory today: red
+  runs the agent-supplied command, and green and refactor run no test. Use
+  `truenorth_verify_gate` for a result the server observed.
 - `truenorth_scaffold_project`: seed a new project's `.agent/` tree for a methodology profile.
 - `truenorth_record_bug`: record an external-tracker bug reference in `.agent/tasks/bugs.json`.
 - `truenorth_generate_ontology`, `truenorth_verify_ontology`: seed and enforce a
