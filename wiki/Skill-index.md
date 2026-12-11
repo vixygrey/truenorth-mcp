@@ -34,14 +34,12 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `release-branch`      | Verify the gates and land a finished branch                         | [Release](Skills-Release)   |
 | `request-review`      | Dispatch risk-scaled independent reviewers                          | [Verify](Skills-Verify)     |
 | `research-first`      | Search for prior art before implementing                            | [Discover](Skills-Discover) |
-| `reset-baseline`      | Restore the project to a known clean state                          | [Sustain](Skills-Sustain)   |
 | `respond-review`      | Act on reviewer feedback systematically                             | [Verify](Skills-Verify)     |
 | `scope-work`          | Define what is in and out of scope (spine step 1)                   | [Plan](Skills-Plan)         |
 | `security-review`     | Security analysis of code changes across files                      | [Verify](Skills-Verify)     |
 | `seed-conventions`    | Generate the agent guide and conventions for a new project          | [Plan](Skills-Plan)         |
 | `senior-developer`    | Apply the default engineering judgment and working baseline         | [Build](Skills-Build)       |
 | `session-state`       | Track decisions and progress to prevent context rot                 | [Sustain](Skills-Sustain)   |
-| `setup-environment`   | Pre-install dependencies and configure tools                        | [Build](Skills-Build)       |
 | `slice-tasks`         | Break a scoped PRD into vertical slices (spine step 2)              | [Plan](Skills-Plan)         |
 | `survey-context`      | Read the current state, map the phase, suggest the next skill       | [Discover](Skills-Discover) |
 | `trace-requirement`   | Report and gate task-to-evidence traceability                       | [Verify](Skills-Verify)     |

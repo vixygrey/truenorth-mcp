@@ -28,7 +28,6 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
         "develop-tdd"
         | "kickoff-branch"
         | "execute-group"
-        | "setup-environment"
         | "wire-ci"
         | "orchestrate-project"
         | "guard-git" => "Build",
@@ -39,7 +38,7 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
         "release-branch" => "Release",
 
         "session-state" | "compose-workflow" | "delegate-task" | "dispatch-agents"
-        | "migrate-spec" | "reset-baseline" => "Sustain",
+        | "migrate-spec" => "Sustain",
 
         _ => return None,
     };

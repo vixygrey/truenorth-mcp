@@ -1,14 +1,18 @@
 schema_version: 1
 name: kickoff-branch
-description: Create an isolated Git branch or worktree from a green baseline.
+description: Prepare the environment and start an isolated Git branch or worktree from a green baseline.
 scale: task
 side_effects: true
 risks: true
-effect_categories: [git_read, git_write, process_execution]
-risk_categories: [branch_deletion]
-preconditions: [clean_default_branch, green_baseline]
+effect_categories:
+  [filesystem_read, filesystem_write, git_read, git_write, network, process_execution]
+risk_categories: [branch_deletion, destructive_operation, data_loss]
+preconditions: [git_repository]
 handoffs:
   - skill: develop-tdd
     when: branch-ready
     required: true
-outputs: [feature_branch, clean_baseline_evidence]
+  - skill: fix-bug
+    when: baseline-red
+    required: false
+outputs: [prepared_environment, feature_branch, clean_baseline_evidence, restored_baseline]

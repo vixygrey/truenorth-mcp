@@ -1,90 +1,68 @@
 ---
 name: kickoff-branch
-description: Create an isolated Git worktree or branch, then verify a clean test baseline before code. Use it when starting a feature or task.
+description: "Prepare the environment, then start a feature branch or worktree from a green baseline, or restore a clean state. Use it on a fresh clone, before starting a task, or after a failed experiment."
 kind: prose
 ---
 
 # Kickoff Branch
 
-> **HARD GATE**: direct work on `main`, `master`, or another default branch is
-> prohibited. Create a Git feature branch or worktree.
->
-> **HARD GATE**: Do NOT proceed with development until preflight passes on the
-> default branch. A red preflight blocks branch creation and all forward work.
-> Invoke `fix-bug`.
+Use this skill before you write code: on a fresh clone, at the start of a task, or to get
+back to a clean state. Never work directly on `main`, `master`, or another default branch.
 
-Create an isolated Git worktree or branch before code. Preflight must be green
-first. TrueNorth does not support Jujutsu workflows.
+## Setup
 
-## Process
+Run this on a fresh clone, or when tools or dependencies are missing. It must be safe to
+run again.
 
-### 1. Confirm the task name
+1. Read the project's `AGENTS.md` and conventions for the required runtimes and commands.
+2. Check the runtime versions, such as `node -v` or `cargo --version`.
+3. Install dependencies from the lockfile, such as `npm ci`.
+4. Copy `.env.example` to `.env` when the project documents it. Never commit a secret.
+5. When a step fails, report the error and how to fix it. Don't assume earlier state.
 
-Ask when it is not known: "What is the name of this feature or task?". Use it as
-the branch-name slug (kebab-case, at most 40 characters).
+## Kickoff
 
-### 2. Anchor Git on the default branch
+1. Get the task name if you don't have it. Its kebab-case slug, at most 40 characters, is
+   the branch name.
+2. Start from the primary repository root, on an updated and clean default branch:
 
-> **HARD GATE**: Git kickoff MUST start from an updated, clean default branch in the primary repository root, not a linked worktree.
+   ```bash
+   DEFAULT=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@^refs/remotes/origin/@@' || echo main)
+   git checkout "$DEFAULT"
+   git pull --ff-only origin "$DEFAULT"   # skip without a remote
+   git status --short
+   ```
 
-```bash
-DEFAULT=$(git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@^refs/remotes/origin/@@' || echo main)
-git checkout "$DEFAULT"
-git pull --ff-only origin "$DEFAULT"   # skip if no remote
-git status                             # the working tree MUST be clean
-git log --oneline -5
-```
+   If the tree isn't clean, ask the user whether to commit or stash first.
 
-**Spec-only pre-kickoff**: before you enforce the clean-tree gate, check whether
-the dirty files are spec artifacts. A dirty tree of only `specs/` files can be
-committed as a checkpoint after you confirm. A dirty tree with a non-spec file
-(under `src/`, a SKILL.md, and so on) still enforces the full clean-tree gate.
-When it is not clean and not spec-only, stash or commit before you proceed.
+3. Check for a conflict before you create anything. If the directory exists, ask whether
+   to use or delete it. If the branch exists without a worktree, ask whether to reuse it.
+   For a worktree whose directory is gone, run `git worktree prune`.
+4. Create the worktree and branch, or a plain branch if the user prefers:
 
-### 3. Git pre-flight and conflict resolution
+   ```bash
+   git worktree add ../<task-slug> -b <task-slug>
+   ```
 
-Before you create the worktree, verify the target is clean: check for an existing
-directory, an existing branch, and a ghost worktree (metadata present but the
-directory is gone).
+   A worktree gets its own writer lease, so each agent that changes files needs its own.
 
-- Directory exists: ask the user to use it or delete it.
-- Branch exists with no worktree: ask to use the existing branch
-  (`git worktree add ../<task-slug> <task-slug>`) or delete it.
-- Ghost worktree: run `git worktree prune` to clear the stale metadata.
+5. Run `truenorth_verify_gate` on the new branch. If it fails, stop and take the failure to
+   `fix-bug` before any forward work.
+6. Report the branch, the worktree, and the green gate.
 
-### 4. Create the Git worktree and branch
+## Reset
 
-```bash
-git worktree add ../<task-slug> -b <task-slug>
-cd ../<task-slug>
-```
+Use this between experiments or after a failed spike.
 
-When the user prefers a branch without a worktree:
+1. Run `git status` and list the uncommitted and untracked files.
+2. Ask the user to stash, discard, or keep each group. The safe default is
+   `git stash push -u -m "reset-baseline"`.
+3. Never run `git reset --hard`, `git clean -f`, or a force push without explicit approval.
+4. Run Setup again if dependencies changed, then run `truenorth_verify_gate`.
 
-```bash
-git checkout -b <task-slug>
-```
+## Verify
 
-### 4a. Verify a clean baseline
+The required tools report their versions, the work is on a non-default branch or
+worktree, and `truenorth_verify_gate` passed there.
 
-There is no in-repo lock file. Before you run the tests, confirm no other agent works the same story. When another agent holds it, abort.
-
-Run preflight, the project's full local verification stack, through the
-`truenorth_verify_gate` tool, and confirm green before you write any code.
-
-- [ ] Preflight passes, every chained gate green.
-- [ ] No type error.
-- [ ] No lint error.
-
-When preflight is red, stop. Route to `fix-bug`. Fix it before
-kickoff continues.
-
-### 5. Confirm readiness
-
-Report the green preflight, the branch, and the worktree. Suggest the next skill:
-`develop-tdd` or `execute-group`.
-
-## Handoff
-
-Gate: READY. Next: develop-tdd.
-Writes: `.agent/tasks/state.json` `handoff.next_skill = develop-tdd`.
+Next: develop-tdd
