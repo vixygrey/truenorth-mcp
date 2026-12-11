@@ -213,6 +213,14 @@ content. `correlation_id` is a one-way digest of the MCP request identifier, not
 identifier itself. Consumers must ignore unknown receipt fields so minor releases can
 extend the schema.
 
+`correlation_id` depends only on the request identifier. A client that knows its own
+request id can match a receipt to that request. JSON-RPC request ids are unique only
+within one connection, and most clients restart their numbering in each session. Two
+receipts from different sessions, or from a restarted server, can therefore share a
+`correlation_id`. Do not use it as a unique receipt id. To tell receipts apart across
+sessions, compare `operation` and the `changes` digests, and record the session or the
+Git commit beside the receipt.
+
 Gate operations add `receipt.gate` with `status` (`pass`, `failure`, or `timeout`),
 `expectation` (`zero` or `nonzero`), `duration_ms`, and nullable `exit_code`.
 Gate failures carry the same receipt in MCP error data beside `remediation_hints`.
