@@ -77,8 +77,9 @@ Register the wrapper as a stdio MCP server:
 ```
 
 The server reads and writes the governed project's `.agent/` workspace. Bootstrap before
-connecting, then configure the project's own `TRUENORTH_VERIFY_CMD` in the MCP client
-environment before using lifecycle, task, and quality-gate tools.
+connecting, then commit the project's verify command as `verify:` in
+`.agent/config/gates.yml` before using lifecycle, task, and quality-gate tools.
+`TRUENORTH_VERIFY_CMD` in the MCP client environment overrides it.
 
 By default, initialization instructions include the Senior Developer baseline.
 A conversation opt-out lasts only for that conversation. Persist a repository

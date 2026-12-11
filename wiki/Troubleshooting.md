@@ -140,11 +140,11 @@ activate them without replacing another hook manager's path.
 
 ## A verify gate is not configured or fails
 
-`truenorth_verify_gate` accepts only a lifecycle phase. It runs the operator-configured
-project command and passes only when the server observes exit code `0`. Set
-`TRUENORTH_VERIFY_CMD` in the MCP client environment. A CI job that runs `--check-config`
-needs the same variable. See
-[Set the same command in CI](Install-and-connect#set-the-same-command-in-ci). If the
+`truenorth_verify_gate` accepts only a lifecycle phase. It runs the project's verify
+command and passes only when the server observes exit code `0`. Add `verify: <command>` to
+`.agent/config/gates.yml` and commit it. Clients and CI then read the same command from
+`HEAD`. `TRUENORTH_VERIFY_CMD` overrides it for one client. If `--check-config` reports
+`uncommitted_changes`, commit the file, because the gate runs the committed command. If the
 command needs a non-default
 environment variable, add its name to `TRUENORTH_GATE_ENV_ALLOWLIST`. Run
 `truenorth-mcp --check-config`, then restart the client. Credential-like and

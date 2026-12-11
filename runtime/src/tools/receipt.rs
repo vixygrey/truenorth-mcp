@@ -7,6 +7,8 @@ use rmcp::model::NumberOrString;
 use serde::Serialize;
 
 use crate::engine::digest::sha256;
+use crate::engine::gate_runner::{GateOutcome, GateOutcomeStatus};
+use crate::engine::gates_config::{CommandSource, ResolvedCommand};
 
 /// The first version of the additive tool-receipt contract.
 pub const RECEIPT_SCHEMA_VERSION: u32 = 1;
@@ -53,6 +55,35 @@ pub struct GateReceipt {
     pub expectation: GateExpectation,
     pub duration_ms: u64,
     pub exit_code: Option<i32>,
+    /// Where the executed command came from (issue #692).
+    pub command_source: CommandSource,
+    /// The SHA-256 of the exact executed command. The command itself is never returned.
+    pub command_sha256: String,
+    /// The `HEAD` commit a repository command was read from, or `null`.
+    pub config_commit: Option<String>,
+}
+
+impl GateReceipt {
+    /// Build a gate receipt for an outcome of `command`.
+    pub fn observed(
+        outcome: &GateOutcome,
+        expectation: GateExpectation,
+        command: &ResolvedCommand,
+    ) -> Self {
+        Self {
+            status: match outcome.status {
+                GateOutcomeStatus::Pass => GateStatus::Pass,
+                GateOutcomeStatus::Failure => GateStatus::Failure,
+                GateOutcomeStatus::Timeout => GateStatus::Timeout,
+            },
+            expectation,
+            duration_ms: outcome.duration_ms,
+            exit_code: outcome.exit_code,
+            command_source: command.source,
+            command_sha256: command.command_sha256(),
+            config_commit: command.config_commit.clone(),
+        }
+    }
 }
 
 /// The additive receipt included in every successful mutation result.

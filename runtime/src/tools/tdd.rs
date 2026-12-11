@@ -17,12 +17,11 @@ use crate::config::GateExecutionConfig;
 use crate::config::gate_environment::{GATE_ENV_ALLOWLIST_ENV, GateEnvironmentPolicy};
 use crate::engine::cockpit::{self, CockpitError};
 use crate::engine::gate_runner::{GateOutcome, GateOutcomeStatus, SystemCommandRunner, run_gate};
+use crate::engine::gates_config::{CommandSource, ResolvedCommand};
 use crate::engine::tdd::{TddStep, next_step};
 use crate::server::TrueNorthServer;
 use crate::tools::mutation_error::{mutation_error, write_error};
-use crate::tools::receipt::{
-    self, ChangedContent, GateExpectation, GateReceipt, GateStatus, OperationReceipt,
-};
+use crate::tools::receipt::{self, ChangedContent, GateExpectation, GateReceipt, OperationReceipt};
 use crate::tools::result;
 
 /// The maximum length of the failing test command (Requirement 2.6).
@@ -84,7 +83,13 @@ impl TrueNorthServer {
         let gate = if step == TddStep::Red {
             let outcome = self.run_red_stage(&args.failing_test_cmd)?;
             let expectation_met = red_expectation_met(&outcome);
-            let gate = gate_receipt(&outcome, true);
+            // The red command is still agent-supplied until #693, and the receipt says so.
+            let agent_command = ResolvedCommand {
+                command: args.failing_test_cmd.clone(),
+                source: CommandSource::Agent,
+                config_commit: None,
+            };
+            let gate = GateReceipt::observed(&outcome, GateExpectation::Nonzero, &agent_command);
             if !expectation_met {
                 let receipt = OperationReceipt::new(
                     "truenorth_tdd_cycle",
@@ -163,24 +168,6 @@ impl TrueNorthServer {
 
 fn red_expectation_met(outcome: &GateOutcome) -> bool {
     outcome.status == GateOutcomeStatus::Failure && outcome.exit_code.is_some()
-}
-
-fn gate_receipt(outcome: &GateOutcome, expected_failure: bool) -> GateReceipt {
-    let status = match outcome.status {
-        GateOutcomeStatus::Pass => GateStatus::Pass,
-        GateOutcomeStatus::Failure => GateStatus::Failure,
-        GateOutcomeStatus::Timeout => GateStatus::Timeout,
-    };
-    GateReceipt {
-        status,
-        expectation: if expected_failure {
-            GateExpectation::Nonzero
-        } else {
-            GateExpectation::Zero
-        },
-        duration_ms: outcome.duration_ms,
-        exit_code: outcome.exit_code,
-    }
 }
 
 fn receipt_error(error: String) -> ErrorData {

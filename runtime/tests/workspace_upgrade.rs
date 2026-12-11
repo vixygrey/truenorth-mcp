@@ -1086,7 +1086,8 @@ fn init_reports_whether_the_verify_command_is_configured() {
         assert_success(output.clone());
         let result: serde_json::Value = serde_json::from_slice(&output.stdout).expect("init JSON");
         assert_eq!(result["verify_gate"]["configured"], configured);
-        assert_eq!(result["verify_gate"]["setting"], "TRUENORTH_VERIFY_CMD");
+        assert_eq!(result["verify_gate"]["setting"], ".agent/config/gates.yml");
+        assert_eq!(result["verify_gate"]["override"], "TRUENORTH_VERIFY_CMD");
         assert_eq!(result["verify_gate"]["next_step"].is_null(), configured);
     }
 }

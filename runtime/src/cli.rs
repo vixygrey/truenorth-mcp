@@ -16,6 +16,9 @@ use truenorth_mcp::engine::backlog;
 use truenorth_mcp::engine::cockpit_json_migration::analyze as analyze_cockpit_json_migration;
 use truenorth_mcp::engine::cockpit_json_transaction;
 use truenorth_mcp::engine::features;
+use truenorth_mcp::engine::gates_config::{
+    self, CommandSource, GateKind, GatesError, ResolvedCommand,
+};
 use truenorth_mcp::engine::git_hooks;
 use truenorth_mcp::engine::mutation::acquire_worktree_lease;
 use truenorth_mcp::engine::profile;
@@ -354,6 +357,8 @@ struct DiagnosticReport {
     features: FeaturesReport,
     token_caps: TokenCapsReport,
     verify_gate: VerifyGateReport,
+    /// Advisory: the TDD test template. It never affects readiness.
+    test_command: TestCommandReport,
     rules_config: Option<truenorth_mcp::config::rules_schema::RulesConfigInspection>,
     /// The names of the sections that fail the check, in report order (issue #652).
     failed_checks: Vec<&'static str>,
@@ -364,7 +369,8 @@ struct DiagnosticReport {
 impl DiagnosticReport {
     fn collect(strict: bool) -> Self {
         let root = config::get_repo_root();
-        let verify_gate = VerifyGateReport::collect();
+        let verify_gate = VerifyGateReport::collect(root.as_deref().ok());
+        let test_command = TestCommandReport::collect(root.as_deref().ok());
 
         match root {
             Ok(path) => {
@@ -379,6 +385,7 @@ impl DiagnosticReport {
                     features: features_report(&path),
                     token_caps: token_caps_report(&path),
                     verify_gate,
+                    test_command,
                     rules_config: Some(rules_inspection),
                     failed_checks: Vec::new(),
                     git_hooks: Some(git_hooks::inspect(&path)),
@@ -395,6 +402,7 @@ impl DiagnosticReport {
                 features: FeaturesReport::skipped("repository root could not be resolved"),
                 token_caps: TokenCapsReport::skipped("repository root could not be resolved"),
                 verify_gate,
+                test_command,
                 rules_config: None,
                 failed_checks: Vec::new(),
                 git_hooks: None,
@@ -836,7 +844,14 @@ fn token_caps_report(root: &std::path::Path) -> TokenCapsReport {
 struct VerifyGateReport {
     status: Status,
     configured: bool,
+    /// Where the verify command comes from: `repository`, `environment`, or `null`.
+    source: Option<CommandSource>,
+    /// The `HEAD` commit a repository command is read from.
+    config_commit: Option<String>,
+    /// Whether the working-tree gates file differs from the committed one (#692).
+    uncommitted_changes: bool,
     environment: VerifyGateEnvironmentReport,
+    warning: Option<ErrorReport>,
     error: Option<ErrorReport>,
 }
 
@@ -848,43 +863,92 @@ struct VerifyGateEnvironmentReport {
     invalid_names: Vec<String>,
 }
 
+const VERIFY_MISSING_REMEDIATION: &str = "Add `verify: <command>` to .agent/config/gates.yml and commit it, so every client and CI job runs the same command. To override it for one client or CI job, set TRUENORTH_VERIFY_CMD.";
+
+/// Resolve a gate command, reading only the environment when the root is unknown.
+fn resolve_gate(
+    root: Option<&std::path::Path>,
+    kind: GateKind,
+) -> Result<ResolvedCommand, GatesError> {
+    match root {
+        Some(root) => gates_config::resolve(root, kind),
+        None => std::env::var(kind.env_name())
+            .ok()
+            .filter(|value| !value.trim().is_empty())
+            .map(|command| ResolvedCommand {
+                command,
+                source: CommandSource::Environment,
+                config_commit: None,
+            })
+            .ok_or(GatesError::NotConfigured(
+                gates_config::NotConfiguredReason::NoCommit,
+            )),
+    }
+}
+
 impl VerifyGateReport {
-    fn collect() -> Self {
+    fn collect(root: Option<&std::path::Path>) -> Self {
         use truenorth_mcp::config::gate_environment::{
             DEFAULT_GATE_ENV_NAMES, GateEnvironmentPolicy,
         };
 
-        let command_configured = config::verify_command().is_some();
+        let resolved = resolve_gate(root, GateKind::Verify);
+        let uncommitted_changes = root.is_some_and(|root| {
+            gates_config::working_tree_differs(root, || std::process::Command::new("git"))
+        });
+        let warning = uncommitted_changes.then(|| {
+            ErrorReport::new(
+                "The working-tree .agent/config/gates.yml is not committed, so the gates still run the command committed at HEAD.".to_string(),
+                "Commit .agent/config/gates.yml to apply the edit.",
+            )
+        });
+        let (source, config_commit) = match &resolved {
+            Ok(command) => (Some(command.source), command.config_commit.clone()),
+            Err(_) => (None, None),
+        };
         match GateEnvironmentPolicy::from_process() {
-            Ok(policy) if command_configured => Self {
-                status: Status::Ok,
-                configured: true,
-                environment: VerifyGateEnvironmentReport {
+            Ok(policy) => {
+                let environment = VerifyGateEnvironmentReport {
                     allowed_names: policy.allowed_names().to_vec(),
                     configured_names: policy.configured_names().to_vec(),
                     rejected_names: Vec::new(),
                     invalid_names: Vec::new(),
-                },
-                error: None,
-            },
-            Ok(policy) => Self {
-                status: Status::Error,
-                configured: false,
-                environment: VerifyGateEnvironmentReport {
-                    allowed_names: policy.allowed_names().to_vec(),
-                    configured_names: policy.configured_names().to_vec(),
-                    rejected_names: Vec::new(),
-                    invalid_names: Vec::new(),
-                },
-                error: Some(ErrorReport::new(
-                    "TRUENORTH_VERIFY_CMD is not set, so truenorth_verify_gate cannot run."
-                        .to_string(),
-                    "Set TRUENORTH_VERIFY_CMD to this project's own verify or test command in the MCP client environment. In CI, set it in the job environment before running --check-config.",
-                )),
-            },
+                };
+                let error = match &resolved {
+                    Ok(_) => None,
+                    Err(error @ GatesError::NotConfigured(_)) => Some(ErrorReport::new(
+                        format!(
+                            "No verify command is configured: {}",
+                            error.describe(GateKind::Verify)
+                        ),
+                        VERIFY_MISSING_REMEDIATION,
+                    )),
+                    Err(error) => Some(ErrorReport::new(
+                        error.to_string(),
+                        "Fix .agent/config/gates.yml and commit it.",
+                    )),
+                };
+                Self {
+                    status: if error.is_none() {
+                        Status::Ok
+                    } else {
+                        Status::Error
+                    },
+                    configured: resolved.is_ok(),
+                    source,
+                    config_commit,
+                    uncommitted_changes,
+                    environment,
+                    warning,
+                    error,
+                }
+            }
             Err(error) => Self {
                 status: Status::Error,
-                configured: command_configured,
+                configured: resolved.is_ok(),
+                source,
+                config_commit,
+                uncommitted_changes,
                 environment: VerifyGateEnvironmentReport {
                     allowed_names: DEFAULT_GATE_ENV_NAMES
                         .into_iter()
@@ -894,11 +958,29 @@ impl VerifyGateReport {
                     rejected_names: error.credential_names().to_vec(),
                     invalid_names: error.invalid_names().to_vec(),
                 },
+                warning,
                 error: Some(ErrorReport::new(
                     error.to_string(),
                     "Remove rejected names from TRUENORTH_GATE_ENV_ALLOWLIST, then restart the MCP client.",
                 )),
             },
+        }
+    }
+}
+
+/// The TDD test template. Advisory, because a project may not use the TDD tool.
+#[derive(Debug, Serialize)]
+struct TestCommandReport {
+    configured: bool,
+    source: Option<CommandSource>,
+}
+
+impl TestCommandReport {
+    fn collect(root: Option<&std::path::Path>) -> Self {
+        let resolved = resolve_gate(root, GateKind::Test).ok();
+        Self {
+            configured: resolved.is_some(),
+            source: resolved.map(|command| command.source),
         }
     }
 }

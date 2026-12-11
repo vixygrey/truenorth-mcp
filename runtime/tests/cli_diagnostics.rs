@@ -737,3 +737,119 @@ fn a_ready_report_has_no_failed_checks_and_no_stderr() {
         "a ready report prints nothing on stderr"
     );
 }
+
+/// Run `git` in `root` with no global or system config and a fixed identity.
+fn fixture_git(root: &Path, args: &[&str]) -> String {
+    let output = Command::new("git")
+        .args(["-c", "user.email=t@e.st", "-c", "user.name=T"])
+        .args(args)
+        .current_dir(root)
+        .env("GIT_CONFIG_GLOBAL", "/dev/null")
+        .env("GIT_CONFIG_NOSYSTEM", "1")
+        .output()
+        .expect("run git");
+    assert!(output.status.success(), "git {args:?}");
+    String::from_utf8(output.stdout)
+        .expect("utf-8")
+        .trim()
+        .to_string()
+}
+
+/// Write `.agent/config/gates.yml`, then commit the whole fixture. Returns `HEAD`.
+fn commit_gates(root: &Path, body: &str) -> String {
+    fs::write(root.join(".agent/config/gates.yml"), body).expect("gates file");
+    fixture_git(root, &["init", "-q", "-b", "main"]);
+    fixture_git(root, &["add", "-A"]);
+    fixture_git(root, &["commit", "-q", "-m", "chore: gates"]);
+    fixture_git(root, &["rev-parse", "HEAD"])
+}
+
+#[test]
+fn a_committed_gates_file_configures_the_verify_gate_without_an_override() {
+    // Issue #692: the committed file is enough; CI and clients need no variable.
+    let repo = seed_complete_repo();
+    let head = commit_gates(repo.path(), "version: 1\nverify: cargo test --locked\n");
+    let output = run(repo.path(), &["--check-config", "--strict"], None);
+    let report = parse_report(&output);
+    assert!(output.status.success(), "{report}");
+    let gate = &report["verify_gate"];
+    assert_eq!(gate["status"], "ok");
+    assert_eq!(gate["configured"], true);
+    assert_eq!(gate["source"], "repository");
+    assert_eq!(gate["config_commit"], head);
+    assert_eq!(gate["uncommitted_changes"], false);
+    assert_eq!(report["test_command"]["configured"], false);
+    assert!(
+        !String::from_utf8(output.stdout)
+            .expect("stdout")
+            .contains("cargo test --locked"),
+        "the command is never printed"
+    );
+}
+
+#[test]
+fn an_environment_override_is_reported_as_the_source() {
+    let repo = seed_complete_repo();
+    commit_gates(
+        repo.path(),
+        "version: 1\nverify: cargo test --locked\ntest: cargo test --locked {name}\n",
+    );
+    let output = run(repo.path(), &["--check-config"], Some("make check"));
+    let report = parse_report(&output);
+    assert!(output.status.success(), "{report}");
+    assert_eq!(report["verify_gate"]["source"], "environment");
+    assert_eq!(report["verify_gate"]["config_commit"], Value::Null);
+    assert_eq!(report["test_command"]["configured"], true);
+    assert_eq!(report["test_command"]["source"], "repository");
+}
+
+#[test]
+fn an_uncommitted_gates_edit_is_flagged_and_does_not_apply() {
+    let repo = seed_complete_repo();
+    commit_gates(repo.path(), "version: 1\nverify: cargo test --locked\n");
+    fs::write(
+        repo.path().join(".agent/config/gates.yml"),
+        "version: 1\nverify: \"true\"\n",
+    )
+    .expect("edit gates file");
+    let output = run(repo.path(), &["--check-config"], None);
+    let report = parse_report(&output);
+    assert!(output.status.success(), "{report}");
+    assert_eq!(report["verify_gate"]["uncommitted_changes"], true);
+    let warning = report["verify_gate"]["warning"]["message"]
+        .as_str()
+        .expect("warning");
+    assert!(warning.contains("not committed"), "{warning}");
+}
+
+#[test]
+fn an_invalid_committed_gates_file_fails_the_verify_gate() {
+    let repo = seed_complete_repo();
+    commit_gates(repo.path(), "version: 9\nverify: cargo test\n");
+    let output = run(repo.path(), &["--check-config"], None);
+    let report = parse_report(&output);
+    assert!(!output.status.success(), "{report}");
+    assert_eq!(report["failed_checks"], serde_json::json!(["verify_gate"]));
+    let message = report["verify_gate"]["error"]["message"]
+        .as_str()
+        .expect("message");
+    assert!(message.contains(".agent/config/gates.yml"), "{message}");
+    assert!(message.contains("version"), "{message}");
+}
+
+#[test]
+fn a_missing_verify_command_names_the_gates_file_first() {
+    let repo = seed_complete_repo();
+    let output = run(repo.path(), &["--check-config"], None);
+    let report = parse_report(&output);
+    let remediation = report["verify_gate"]["error"]["remediation"]
+        .as_str()
+        .expect("remediation");
+    let file = remediation
+        .find(".agent/config/gates.yml")
+        .expect("names the file");
+    let variable = remediation
+        .find("TRUENORTH_VERIFY_CMD")
+        .expect("names the override");
+    assert!(file < variable, "{remediation}");
+}

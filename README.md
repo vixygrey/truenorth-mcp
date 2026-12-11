@@ -167,7 +167,9 @@ Then register the wrapper as an MCP server in your client:
 ```
 
 Run the client from the repository root instead of setting `TRUENORTH_ROOT` when that is more
-convenient. Configure `TRUENORTH_VERIFY_CMD` for the project's own language and tooling.
+convenient. Commit the project's verify command as `verify:` in `.agent/config/gates.yml`, so
+every client and CI job runs the same command. `TRUENORTH_VERIFY_CMD` overrides it for one
+client.
 Gate commands inherit only `PATH`, `HOME`, `TMPDIR`, `TMP`, and `TEMP` by default. Add safe
 required names with `TRUENORTH_GATE_ENV_ALLOWLIST`. The
 [install and connect guide](https://github.com/vixygrey/truenorth-mcp/wiki/Install-and-connect)
