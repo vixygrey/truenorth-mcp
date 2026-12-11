@@ -138,5 +138,4 @@ Confirm the project conventions are present and the sibling skills (`develop-tdd
 
 ## Handoff
 
-Gate: READY. Next: commit-message.
-Writes: `.agent/tasks/state.json` `handoff.next_skill = commit-message`.
+Gate: READY. Next: release-branch.

@@ -45,7 +45,7 @@ Detailed documentation for the `orchestrate-project` meta-skill.
 - **Deliverables**: Code and `.agent/tasks/execution-status.yml` updates per task.
 - **Skills**: `execute-group` runs `survey-context`, `plan-work`,
   `kickoff-branch`, `develop-tdd`, `verify-work`, `audit-code`,
-  `commit-message`, and `release-branch`.
+  and `release-branch`.
 - **Estimation**: `slice-tasks` records BCP only when project policy selects it.
 - **next_skill**: Each critical-path skill writes `handoff.next_skill` to
   `.agent/tasks/state.json`. Agents resume by reading that file.
@@ -64,7 +64,7 @@ Detailed documentation for the `orchestrate-project` meta-skill.
 
 - **Goal**: Ship to `main` with full traceability.
 - **Deliverables**: Release tag (vX.Y.Z), release notes via the tag-driven release (a `v*` tag triggers the release workflow).
-- **Skills**: `commit-message`, `release-branch`.
+- **Skills**: `release-branch`.
 - **Git arc**:
   1. Plan on `main` (Discover / Plan)
   2. `kickoff-branch` → worktree + feature branch + clean baseline

@@ -74,4 +74,4 @@ Open blockers: none
 All required checks pass.
 ```
 
-Suggest next skill: `commit-message`.
+Suggest next skill: `release-branch`.

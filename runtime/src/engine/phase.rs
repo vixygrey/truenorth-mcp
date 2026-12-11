@@ -36,7 +36,7 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
         "verify-work" | "audit-code" | "fix-bug" | "request-review" | "respond-review"
         | "trace-requirement" | "security-review" => "Verify",
 
-        "release-branch" | "commit-message" => "Release",
+        "release-branch" => "Release",
 
         "session-state" | "compose-workflow" | "delegate-task" | "dispatch-agents"
         | "migrate-spec" | "reset-baseline" => "Sustain",

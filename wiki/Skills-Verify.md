@@ -43,7 +43,7 @@ reviewer.
   `--gate` for a blocker-only CI verdict, and `--parallel` for isolated checks.
 - **Hard gate**: each failure names its location, consequence or violated
   convention, evidence, and remediation. Pass means no concrete blocker remains.
-- **Handoff**: gate READY, next `commit-message`. When it passes, suggest
+- **Handoff**: gate READY, next `release-branch`. When it passes, suggest
   `request-review`.
 
 ### request-review
@@ -76,7 +76,7 @@ Act on reviewer feedback systematically.
 - **Hard gate**: every reviewer comment must be addressed and no blocker may
   remain open. Fix it, document evidence-backed disagreement, or ask for
   clarification.
-- **Handoff**: `commit-message`.
+- **Handoff**: `release-branch`.
 
 ---
 

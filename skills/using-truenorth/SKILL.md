@@ -81,20 +81,20 @@ EXECUTE     execute-group, develop-tdd, delegate-task, dispatch-agents
 VERIFY      verify-work
 BUG?        fix-bug, verify-work
 REVIEW      audit-code, request-review, respond-review
-INTEGRATE   commit-message, release-branch
+INTEGRATE   release-branch
 ```
 
 ## Where to start
 
-| Your situation                       | First skill to call                     |
-| ------------------------------------ | --------------------------------------- |
-| A greenfield project, nothing set up | `seed-conventions`                      |
-| An existing project, a new task      | `survey-context`                        |
-| A vague idea that needs shaping      | `elaborate-spec`                        |
-| A plan exists, ready to implement    | `kickoff-branch`, then `develop-tdd`    |
-| A bug to fix                         | `fix-bug`                               |
-| Code ready for review                | `audit-code`                            |
-| Shipping a feature                   | `commit-message`, then `release-branch` |
+| Your situation                       | First skill to call                  |
+| ------------------------------------ | ------------------------------------ |
+| A greenfield project, nothing set up | `seed-conventions`                   |
+| An existing project, a new task      | `survey-context`                     |
+| A vague idea that needs shaping      | `elaborate-spec`                     |
+| A plan exists, ready to implement    | `kickoff-branch`, then `develop-tdd` |
+| A bug to fix                         | `fix-bug`                            |
+| Code ready for review                | `audit-code`                         |
+| Shipping a feature                   | `release-branch`                     |
 
 ## The cockpit
 
