@@ -4,13 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const repoRoot = path.resolve(__dirname, '..');
-const publicDocPaths = [
-  '.agent/product/glossary.yml',
-  '.agent/product/scope.yml',
-  'README.md',
-  'wiki',
-  'site',
-];
+const publicDocPaths = ['README.md', 'wiki', 'site'];
 const forbiddenPatterns = [
   /\bevidence\s+mode\b/i,
   /["']mode["']\s*:\s*["']evidence["']/i,

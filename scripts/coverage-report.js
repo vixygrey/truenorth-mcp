@@ -15,11 +15,12 @@ const INLINE_TEST_MODULES = new Set([
   'runtime/src/tools/result.rs',
 ]);
 const WRAPPER_SOURCES = ['npm/lib/runner.js', 'npm/bin/truenorth.js'];
+const POLICY_FILE = 'coverage-policy.yml';
 const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
 function sourceSnapshot(root) {
   const files = [
-    '.agent/config/rules.yml',
+    POLICY_FILE,
     'runtime/Cargo.toml',
     'runtime/Cargo.lock',
     'rust-toolchain.toml',
@@ -65,39 +66,20 @@ function sourceSnapshot(root) {
 }
 
 function readPolicy(root) {
-  const rows = fs.readFileSync(path.join(root, '.agent/config/rules.yml'), 'utf8').split('\n');
-  function mapping(input, key, indent) {
-    const heading = ' '.repeat(indent) + key + ':';
-    const starts = input.flatMap((row, index) =>
-      row.replace(/\s+#.*$/, '').trimEnd() === heading ? [index] : [],
-    );
-    if (starts.length !== 1)
-      throw new Error(`coverage policy ${key}: expected one indented YAML mapping`);
-    const start = starts[0] + 1;
-    let end = start;
-    while (end < input.length) {
-      const row = input[end];
-      if (row.trim() && !row.trimStart().startsWith('#') && row.search(/\S/) <= indent) break;
-      end++;
-    }
-    return input.slice(start, end);
-  }
-  const coverage = mapping(
-    mapping(mapping(rows, 'advisory', 0), 'quality_gates', 2),
-    'coverage',
-    4,
-  ).join('\n');
+  // The approved thresholds live in coverage-policy.yml as top-level `key: number` rows.
+  const text = fs.readFileSync(path.join(root, POLICY_FILE), 'utf8');
   const policy = {};
   for (const [field, expected] of [
     ['overall_minimum_percent', 80],
     ['business_logic_minimum_percent', 95],
   ]) {
     const matches = [
-      ...coverage.matchAll(
-        new RegExp(`^ {6}${field}:\\s*([0-9]+(?:\\.[0-9]+)?)\\s*(?:#.*)?$`, 'gm'),
-      ),
+      ...text.matchAll(new RegExp(`^${field}:\\s*([0-9]+(?:\\.[0-9]+)?)\\s*(?:#.*)?$`, 'gm')),
     ];
-    if (matches.length !== 1 || Number(matches[0][1]) !== expected) {
+    if (matches.length !== 1) {
+      throw new Error(`coverage policy ${field}: expected one top-level row in ${POLICY_FILE}`);
+    }
+    if (Number(matches[0][1]) !== expected) {
       throw new Error(
         `coverage policy ${field}: expected the approved ${expected} percent threshold`,
       );
@@ -106,7 +88,6 @@ function readPolicy(root) {
   }
   return policy;
 }
-
 function parseLcov(text, reportRoot, label, layer) {
   const files = new Map();
   let record;

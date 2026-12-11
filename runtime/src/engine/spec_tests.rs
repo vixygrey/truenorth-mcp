@@ -1,6 +1,5 @@
 //! Tests for the cockpit serde models.
 use super::*;
-use std::path::PathBuf;
 
 const STATE_FIXTURE: &str = r#"{
   "active_flow": null,
@@ -107,19 +106,6 @@ fn release_plan_append_preserves_other_fields() {
 }
 
 #[test]
-fn real_state_fixture_roundtrips_when_present() {
-    let Some(path) = repo_root_file(".agent/tasks/state.json") else {
-        return;
-    };
-    let json = std::fs::read_to_string(&path).expect("read real state.json");
-    let before: serde_json::Value = serde_json::from_str(&json).unwrap();
-    let state = parse_state(&json);
-    let serialized = crate::engine::cockpit_json::to_string(&state.root).unwrap();
-    let after: serde_json::Value = serde_json::from_str(&serialized).unwrap();
-    assert_eq!(before, after, "real state.json must round-trip");
-}
-
-#[test]
 fn ontology_roundtrips_against_fixture() {
     // Requirement 4.3: the ontology model round-trips against the design's example.
     let yaml = r#"
@@ -158,15 +144,6 @@ constraints:
     let serialized = crate::engine::yaml::to_string(&ontology).expect("serialize ontology");
     let reparsed: Ontology = crate::engine::yaml::from_str(&serialized).expect("re-parse ontology");
     assert_eq!(ontology, reparsed);
-}
-
-/// Resolve a path relative to the repo root (one level above the crate manifest dir).
-/// Returns `None` when the file is absent, so fixture-backed tests stay portable.
-fn repo_root_file(relative: &str) -> Option<PathBuf> {
-    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let repo_root = manifest_dir.parent()?;
-    let path = repo_root.join(relative);
-    path.exists().then_some(path)
 }
 
 // ── Empty stub ontology (issue #143, Requirement 4.9) ─────────────────────────────────
