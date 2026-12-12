@@ -52,7 +52,6 @@
     "grill-me": "core",
     "guard-git": "core",
     "kickoff-branch": "core",
-    "migrate-spec": "core",
     "orchestrate-work": "core",
     "plan-work": "core",
     "release-branch": "core",

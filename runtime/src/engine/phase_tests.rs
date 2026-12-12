@@ -14,7 +14,6 @@ fn maps_known_skills_to_their_phases() {
     assert_eq!(phase_for_skill("develop-tdd"), "Build");
     assert_eq!(phase_for_skill("verify-work"), "Verify");
     assert_eq!(phase_for_skill("release-branch"), "Release");
-    assert_eq!(phase_for_skill("migrate-spec"), "Sustain");
 }
 
 #[test]

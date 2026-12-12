@@ -11,9 +11,6 @@ handoffs:
   - skill: grill-me
     when: high-risk-or-open-design
     required: false
-  - skill: migrate-spec
-    when: foreign-plan-format
-    required: false
   - skill: plan-work
     when: scope-ready
     required: false

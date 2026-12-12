@@ -14,7 +14,6 @@ For the skill-to-skill flow, see [The skill workflow](The-skill-workflow).
 | `grill-me`          | Challenge a plan in context-only or docs mode                       | [Design](Skills-Design)     |
 | `guard-git`         | Block a dangerous git command, enforce opt-in policy                | [Build](Skills-Build)       |
 | `kickoff-branch`    | Create an isolated worktree and verify a clean baseline             | [Build](Skills-Build)       |
-| `migrate-spec`      | Transform a foreign spec artifact into the project layout           | [Sustain](Skills-Sustain)   |
 | `orchestrate-work`  | Run a planned scope to release, with subagents and stall recovery   | [Build](Skills-Build)       |
 | `plan-work`         | Write detailed, verifiable implementation tasks                     | [Plan](Skills-Plan)         |
 | `release-branch`    | Verify the gates and land a finished branch                         | [Release](Skills-Release)   |
