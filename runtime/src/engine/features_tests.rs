@@ -187,7 +187,7 @@ fn malformed_config_returns_parse_error() {
 
 #[test]
 fn resolve_needs_no_layout_contract() {
-    // No layout.yml, no profile.yml: the reader still resolves (Requirement 1.10).
+    // No layout.yml: the reader still resolves (Requirement 1.10).
     let repo = seed_rules("features:\n  senior_developer: false\n");
     let resolved = resolve(repo.path()).expect("resolves without a layout contract");
     assert_eq!(

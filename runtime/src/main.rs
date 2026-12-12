@@ -42,10 +42,9 @@ fn main() -> ExitCode {
         }
         Ok(cli::Mode::CheckConfig { strict }) => cli::check_config(strict),
         Ok(cli::Mode::Init {
-            profile,
             bundle_dir,
             harnesses,
-        }) => cli::init(profile, harnesses, bundle_dir),
+        }) => cli::init(harnesses, bundle_dir),
         Ok(cli::Mode::Upgrade { check, bundle_dir }) => cli::upgrade(check, bundle_dir),
         Ok(cli::Mode::MigrateCockpitJsonCheck) => cli::migrate_cockpit_json_check(),
         Ok(cli::Mode::MigrateCockpitJsonResume) => cli::recover_cockpit_json_migration(false),

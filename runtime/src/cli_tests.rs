@@ -29,8 +29,8 @@ fn check_config_argument_selects_diagnostics_mode() {
 }
 
 #[test]
-fn init_requires_a_package_bundle_and_accepts_profile_in_any_option_order() {
-    assert_eq!(
+fn init_requires_a_package_bundle_and_rejects_the_removed_profile_option() {
+    assert!(
         parse_args([
             "init".to_string(),
             "--profile".to_string(),
@@ -38,13 +38,9 @@ fn init_requires_a_package_bundle_and_accepts_profile_in_any_option_order() {
             "--bundle-dir".to_string(),
             "/tmp/package".to_string(),
         ])
-        .expect("parse init"),
-        Mode::Init {
-            profile: Some("generic".to_string()),
-            bundle_dir: PathBuf::from("/tmp/package"),
-            harnesses: Vec::new(),
-        }
+        .is_err()
     );
+    assert!(!USAGE.contains("--profile"));
     assert_eq!(
         parse_args([
             "init".to_string(),
@@ -53,7 +49,6 @@ fn init_requires_a_package_bundle_and_accepts_profile_in_any_option_order() {
         ])
         .expect("parse init"),
         Mode::Init {
-            profile: None,
             bundle_dir: PathBuf::from("/tmp/package"),
             harnesses: Vec::new(),
         }
@@ -268,7 +263,6 @@ fn init_accepts_repeated_harnesses() {
         ])
         .expect("init"),
         Mode::Init {
-            profile: None,
             bundle_dir: PathBuf::from("/tmp/p"),
             harnesses: vec![edit_payload::Harness::ClaudeCode, edit_payload::Harness::Pi],
         }

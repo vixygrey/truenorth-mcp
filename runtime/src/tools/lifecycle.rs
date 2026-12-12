@@ -19,14 +19,12 @@ use rmcp::service::{Peer, RoleServer};
 use rmcp::{ErrorData, schemars, tool, tool_router};
 use serde::Deserialize;
 
-use std::path::Path;
-
 use crate::engine::cockpit::{self, CockpitError};
 use crate::engine::git;
-use crate::engine::profile::{self, GroupingRule};
 use crate::engine::spec::Phase;
 use crate::engine::validate::{ValidationError, map_legacy_phase};
 use crate::engine::watcher::ResourceUri;
+use crate::engine::workflow::GROUP_KIND;
 use crate::server::TrueNorthServer;
 use crate::tools::mutation_error::{mutation_error, write_error};
 use crate::tools::receipt::{self, ChangedContent, OperationReceipt};
@@ -51,18 +49,13 @@ pub struct AdvancePhaseArgs {
 
 /// The maximum length of a grouping id (Requirement 4.1, 4.4).
 const MAX_GROUP_ID: usize = 200;
-/// The allowed `group_kind` values (Requirement 4.5).
-const GROUP_KINDS: [&str; 4] = ["epic", "sprint", "milestone", "ticket"];
-
 /// The `truenorth_record_task` input contract (design §4.1).
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct RecordTaskArgs {
-    /// The optional grouping id (1 to 200 chars). Its presence rule depends on the active
-    /// profile (Requirements 4.2, 4.3).
+    /// The optional grouping id (1 to 200 chars) (Requirement 4.2).
     #[serde(default)]
     pub group_id: Option<String>,
-    /// The optional group kind, one of epic, sprint, milestone, ticket (Requirements 4.1,
-    /// 4.5).
+    /// The optional group kind. It must be `ticket` when supplied (Requirements 4.1, 4.5).
     #[serde(default)]
     pub group_kind: Option<String>,
     /// Legacy field. When present, maps to `group_kind = epic` and `group_id = epic_id`
@@ -162,7 +155,7 @@ impl TrueNorthServer {
             "verify_command",
         )?;
         let permit = self.ctx.mutations.begin().await.map_err(mutation_error)?;
-        let grouping = resolve_grouping(&self.ctx.repo_root, &args)?;
+        let grouping = resolve_grouping(&args)?;
         let prepared = cockpit::prepare_record_task(
             &self.ctx.repo_root,
             grouping.id.as_deref(),
@@ -242,53 +235,30 @@ fn check_len(value: &str, min: usize, max: usize, field: &str) -> Result<(), Err
     Ok(())
 }
 
-/// Resolve and validate the neutral grouping key (Requirements 4.2 to 4.8).
+/// Resolve and validate the grouping key (Requirements 4.2 to 4.8).
 ///
 /// Validation runs before any mutation, so a reject preserves the pre-call state:
 ///
-/// - A caller-supplied `group_kind` must be in the allowed set (Requirement 4.5) and the
-///   active profile vocabulary (Requirement 4.6).
+/// - Grouping is optional (Requirement 4.2). A caller-supplied `group_kind` must be
+///   `ticket` (Requirements 4.5, 4.6).
 /// - A caller-supplied `group_id` must be 1 to 200 characters (Requirement 4.4).
 /// - A legacy `epic_id` maps to `group_kind = epic`, `group_id = epic_id` when the neutral
-///   fields are absent, accepted under any profile (Requirement 4.7).
-/// - A profile that requires grouping needs a `group_id` (Requirement 4.3). An optional
-///   profile accepts the omission (Requirement 4.2).
-fn resolve_grouping(repo_root: &Path, args: &RecordTaskArgs) -> Result<Grouping, ErrorData> {
-    let active = profile::resolve_active(repo_root)
-        .map_err(|error| ErrorData::invalid_params(error.to_string(), None))?;
-
-    // A caller-supplied group_kind is checked against the allowed set (Requirement 4.5)
-    // and the active profile vocabulary (Requirement 4.6). A group_kind synthesized from a
-    // legacy epic_id is not caller-supplied, so it is accepted unconditionally
-    // (Requirement 4.7), which keeps a legacy call working under any profile.
-    if let Some(kind) = &args.group_kind {
-        if !GROUP_KINDS.contains(&kind.as_str()) {
-            return Err(ErrorData::invalid_params(
-                format!("`group_kind` must be one of {GROUP_KINDS:?}, but it was `{kind}`."),
-                None,
-            ));
-        }
-        match active.vocab.as_kind_str() {
-            Some(vocab) if vocab == kind => {}
-            _ => {
-                return Err(ErrorData::invalid_params(
-                    format!(
-                        "`group_kind` `{kind}` does not match the `{}` profile vocabulary `{:?}`.",
-                        active.name, active.vocab
-                    ),
-                    None,
-                ));
-            }
-        }
+///   fields are absent, so a legacy call keeps working (Requirement 4.7).
+fn resolve_grouping(args: &RecordTaskArgs) -> Result<Grouping, ErrorData> {
+    if let Some(kind) = &args.group_kind
+        && kind != GROUP_KIND
+    {
+        return Err(ErrorData::invalid_params(
+            format!("`group_kind` must be `{GROUP_KIND}` when supplied, but it was `{kind}`."),
+            None,
+        ));
     }
-
     // A caller-supplied group_id must be 1 to 200 characters (Requirement 4.4).
     if let Some(id) = &args.group_id {
         check_len(id, 1, MAX_GROUP_ID, "group_id")?;
     }
-
-    // Map a legacy epic_id onto the neutral key when the neutral fields are absent
-    // (Requirement 4.7). The mapping is accepted regardless of the profile vocabulary.
+    // Map a legacy epic_id onto the grouping key when the neutral fields are absent
+    // (Requirement 4.7).
     let (mut group_id, mut group_kind) = (args.group_id.clone(), args.group_kind.clone());
     if let Some(epic_id) = &args.epic_id
         && group_id.is_none()
@@ -298,25 +268,11 @@ fn resolve_grouping(repo_root: &Path, args: &RecordTaskArgs) -> Result<Grouping,
         group_id = Some(epic_id.clone());
         group_kind = Some("epic".to_string());
     }
-
-    // A profile that requires grouping needs a group_id (Requirement 4.3). An optional
-    // profile accepts the omission (Requirement 4.2).
-    if active.rule == GroupingRule::Required && group_id.is_none() {
-        return Err(ErrorData::invalid_params(
-            format!(
-                "the `{}` profile requires a grouping key, but `group_id` was absent.",
-                active.name
-            ),
-            None,
-        ));
-    }
-
     Ok(Grouping {
         id: group_id,
         kind: group_kind,
     })
 }
-
 /// Check the legacy epic-id pattern `^e[0-9]+([a-z0-9-]*)?$` (Requirement 4.7).
 fn check_epic_id(value: &str) -> Result<(), ErrorData> {
     if epic_id_re().is_match(value) {

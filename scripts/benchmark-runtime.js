@@ -172,15 +172,11 @@ function assertFile(file, label) {
 }
 
 function initializeWorkspace(binary, workspace) {
-  execFileSync(
-    binary,
-    ['init', '--bundle-dir', path.join(REPO_ROOT, 'npm'), '--profile', 'generic'],
-    {
-      cwd: workspace,
-      env: { ...process.env, TRUENORTH_ROOT: workspace, TRUENORTH_VERIFY_CMD: 'true' },
-      stdio: 'ignore',
-    },
-  );
+  execFileSync(binary, ['init', '--bundle-dir', path.join(REPO_ROOT, 'npm')], {
+    cwd: workspace,
+    env: { ...process.env, TRUENORTH_ROOT: workspace, TRUENORTH_VERIFY_CMD: 'true' },
+    stdio: 'ignore',
+  });
 }
 
 async function initializedSession(binary, workspace) {

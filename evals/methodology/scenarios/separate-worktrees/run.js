@@ -1,7 +1,7 @@
 'use strict';
 
 async function run(ctx) {
-  await ctx.cli(['init', '--profile', 'issue-per-task', '--bundle-dir', `${ctx.repoRoot}/npm`]);
+  await ctx.cli(['init', '--bundle-dir', `${ctx.repoRoot}/npm`]);
   await ctx.git(['init', '-b', 'main']);
   await ctx.git(['config', 'user.email', 'eval@example.test']);
   await ctx.git(['config', 'user.name', 'Methodology Eval']);

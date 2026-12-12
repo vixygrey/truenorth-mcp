@@ -262,10 +262,10 @@ fn conditional_write_commits_when_target_and_dependency_are_unchanged() {
     let repo = TempDir::new().expect("temp repo");
     let rel = Path::new("tasks/state.json");
     let target = repo.path().join(AGENT_DIR).join(rel);
-    let dependency = repo.path().join(AGENT_DIR).join("profile.yml");
+    let dependency = repo.path().join(AGENT_DIR).join("tasks/backlog.yml");
     fs::create_dir_all(target.parent().expect("state parent")).expect("create tasks");
     fs::write(&target, "phase: discover\n").expect("seed state");
-    fs::write(&dependency, "profile: issue-per-task\n").expect("seed dependency");
+    fs::write(&dependency, "version: '1'\n").expect("seed dependency");
     let precondition =
         WritePrecondition::new(ObservedFile::observe(&target).expect("observe target"))
             .with_dependency(ObservedFile::observe(&dependency).expect("observe dependency"));
@@ -279,7 +279,7 @@ fn conditional_write_commits_when_target_and_dependency_are_unchanged() {
     );
     assert_eq!(
         fs::read_to_string(dependency).expect("unchanged dependency"),
-        "profile: issue-per-task\n"
+        "version: '1'\n"
     );
 }
 

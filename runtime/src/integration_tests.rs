@@ -591,12 +591,8 @@ async fn scaffolds_a_project_over_the_client() -> anyhow::Result<()> {
 
     let (client, handle) = connect(root.clone()).await?;
 
-    let scaffold_result = call_tool(
-        &client,
-        "truenorth_scaffold_project",
-        serde_json::json!({ "profile": "kanban" }),
-    )
-    .await?;
+    let scaffold_result =
+        call_tool(&client, "truenorth_scaffold_project", serde_json::json!({})).await?;
     assert_receipt_change(
         &result_json(&scaffold_result)?,
         "truenorth_scaffold_project",
@@ -605,7 +601,7 @@ async fn scaffolds_a_project_over_the_client() -> anyhow::Result<()> {
     )?;
 
     assert!(root.join(".agent/layout.yml").is_file());
-    assert!(root.join(".agent/profile.yml").is_file());
+    assert!(!root.join(".agent/profile.yml").exists());
     assert!(root.join("AGENTS.md").is_file());
     assert!(root.join(".githooks/commit-msg").is_file());
     // Language-agnostic: no code manifests.
@@ -633,9 +629,6 @@ async fn ontology_uri_is_an_unknown_resource() -> anyhow::Result<()> {
     handle.abort();
     Ok(())
 }
-
-#[path = "profile_workflow_tests.rs"]
-mod profile_workflow_tests;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn concurrent_task_mutations_retain_every_accepted_update() -> anyhow::Result<()> {

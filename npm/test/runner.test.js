@@ -109,12 +109,12 @@ test('run maps a null spawn status to exit code 1', () => {
 });
 
 test('init forwards the packaged bundle root to the native runtime', () => {
-  const { deps, state } = harness({ argv: ['init', '--profile', 'generic'] });
+  const { deps, state } = harness({ argv: ['init'] });
   runner.run(deps);
   assert.strictEqual(state.exitCode, 0);
   assert.deepStrictEqual(state.spawned, {
     binary: '/fake/node_modules/@truenorth-mcp/darwin-arm64/truenorth-mcp',
-    argv: ['init', '--profile', 'generic', '--bundle-dir', '/fake/truenorth-mcp'],
+    argv: ['init', '--bundle-dir', '/fake/truenorth-mcp'],
     opts: { stdio: 'inherit' },
   });
   assert.strictEqual(state.stderr, '');

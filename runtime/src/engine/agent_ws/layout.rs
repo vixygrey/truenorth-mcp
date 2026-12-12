@@ -33,7 +33,7 @@ struct LayoutContract {
 /// [`read_layout`] confirms every entry here is present on disk. Each path is relative to
 /// the `.agent/` directory. Directories end without a trailing slash; the presence check
 /// distinguishes a directory from a file by its declared kind.
-const REQUIRED_ENTRIES: [(&str, EntryKind); 11] = [
+const REQUIRED_ENTRIES: [(&str, EntryKind); 10] = [
     // config/ area (Requirement 1.5).
     ("config", EntryKind::Dir),
     ("config/rules.yml", EntryKind::File),
@@ -47,9 +47,9 @@ const REQUIRED_ENTRIES: [(&str, EntryKind); 11] = [
     ("memories", EntryKind::Dir),
     ("memories/lessons.md", EntryKind::File),
     ("memories/glossary.md", EntryKind::File),
-    // The contract file itself and the active profile name (§1.1).
+    // The contract file itself (§1.1). A `profile.yml` left by an earlier release is
+    // ignored, since 3.0.0 has one workflow.
     ("layout.yml", EntryKind::File),
-    ("profile.yml", EntryKind::File),
 ];
 
 /// Whether a required layout entry is a directory or a file.

@@ -73,8 +73,6 @@ fn check_epic_id_rejects_invalid_ids() {
     }
 }
 
-use tempfile::TempDir;
-
 /// Build a RecordTaskArgs with the given grouping fields and fixed task/verify.
 fn args(group_id: Option<&str>, group_kind: Option<&str>, epic_id: Option<&str>) -> RecordTaskArgs {
     RecordTaskArgs {
@@ -86,84 +84,48 @@ fn args(group_id: Option<&str>, group_kind: Option<&str>, epic_id: Option<&str>)
     }
 }
 
-/// A repo with no `.agent/profile.yml`, so the default issue-per-task profile applies.
-fn default_profile_repo() -> TempDir {
-    TempDir::new().expect("temp repo")
-}
-
-/// A repo whose `.agent/profile.yml` names the given profile.
-fn repo_with_profile(name: &str) -> TempDir {
-    let repo = TempDir::new().expect("temp repo");
-    let agent = repo.path().join(".agent");
-    std::fs::create_dir_all(&agent).expect("create .agent");
-    std::fs::write(agent.join("profile.yml"), format!("profile: {name}\n")).expect("write profile");
-    repo
-}
-
 #[test]
-fn resolve_grouping_maps_legacy_epic_id_under_any_profile() {
-    // Requirement 4.7: a legacy epic_id maps to group_kind=epic and is accepted even under
-    // the default issue-per-task profile whose vocabulary is ticket.
-    let repo = default_profile_repo();
-    let grouping = resolve_grouping(repo.path(), &args(None, None, Some("e80"))).expect("mapped");
+fn resolve_grouping_maps_a_legacy_epic_id() {
+    // Requirement 4.7: a legacy epic_id maps to group_kind=epic, so a legacy call works.
+    let grouping = resolve_grouping(&args(None, None, Some("e80"))).expect("mapped");
     assert_eq!(grouping.id.as_deref(), Some("e80"));
     assert_eq!(grouping.kind.as_deref(), Some("epic"));
 }
 
 #[test]
 fn resolve_grouping_accepts_optional_omission() {
-    // Requirement 4.2: the default profile is optional, so an omitted grouping key passes.
-    let repo = default_profile_repo();
-    let grouping = resolve_grouping(repo.path(), &args(None, None, None)).expect("optional");
+    // Requirement 4.2: grouping is optional, so an omitted grouping key passes.
+    let grouping = resolve_grouping(&args(None, None, None)).expect("optional");
     assert!(grouping.id.is_none());
     assert!(grouping.kind.is_none());
 }
 
 #[test]
-fn resolve_grouping_requires_group_id_for_a_required_profile() {
-    // Requirement 4.3: the epic-based profile requires a grouping key.
-    let repo = repo_with_profile("epic-based");
-    let error = resolve_grouping(repo.path(), &args(None, None, None)).expect_err("required");
-    assert!(error.message.contains("requires a grouping key"));
-}
-
-#[test]
 fn resolve_grouping_rejects_an_over_long_group_id() {
     // Requirement 4.4: a group_id over 200 chars is rejected, naming the field.
-    let repo = default_profile_repo();
     let long = "x".repeat(201);
-    let error =
-        resolve_grouping(repo.path(), &args(Some(&long), None, None)).expect_err("too long");
+    let error = resolve_grouping(&args(Some(&long), None, None)).expect_err("too long");
     assert!(error.message.contains("group_id"));
 }
 
 #[test]
-fn resolve_grouping_rejects_a_group_kind_outside_the_set() {
-    // Requirement 4.5: a group_kind outside the allowed set is rejected.
-    let repo = repo_with_profile("epic-based");
-    let error = resolve_grouping(repo.path(), &args(Some("e80"), Some("saga"), None))
-        .expect_err("bad kind");
-    assert!(error.message.contains("group_kind"));
+fn resolve_grouping_rejects_any_group_kind_but_ticket() {
+    // Requirements 4.5, 4.6: one workflow, so a supplied group_kind must be `ticket`.
+    for kind in ["epic", "milestone", "sprint", "saga"] {
+        let error = resolve_grouping(&args(Some("g1"), Some(kind), None)).expect_err(kind);
+        assert!(
+            error.message.contains("must be `ticket`"),
+            "{}",
+            error.message
+        );
+    }
 }
 
 #[test]
-fn resolve_grouping_rejects_a_group_kind_off_the_profile_vocabulary() {
-    // Requirement 4.6: a supplied group_kind must match the active profile vocabulary.
-    // The default issue-per-task profile uses ticket, so epic is a mismatch.
-    let repo = default_profile_repo();
-    let error = resolve_grouping(repo.path(), &args(Some("t1"), Some("epic"), None))
-        .expect_err("vocab mismatch");
-    assert!(error.message.contains("does not match"));
-}
-
-#[test]
-fn resolve_grouping_accepts_a_matching_group_kind() {
-    // A supplied group_kind that matches the profile vocabulary passes.
-    let repo = repo_with_profile("epic-based");
-    let grouping =
-        resolve_grouping(repo.path(), &args(Some("e80"), Some("epic"), None)).expect("match");
-    assert_eq!(grouping.id.as_deref(), Some("e80"));
-    assert_eq!(grouping.kind.as_deref(), Some("epic"));
+fn resolve_grouping_accepts_the_ticket_kind() {
+    let grouping = resolve_grouping(&args(Some("t1"), Some("ticket"), None)).expect("ticket");
+    assert_eq!(grouping.id.as_deref(), Some("t1"));
+    assert_eq!(grouping.kind.as_deref(), Some("ticket"));
 }
 
 #[test]
@@ -178,27 +140,23 @@ fn cockpit_validation_error_maps_to_invalid_params() {
 
 #[test]
 fn resolve_grouping_rejects_empty_id_and_invalid_legacy_id() {
-    let repo = default_profile_repo();
-    let empty =
-        resolve_grouping(repo.path(), &args(Some(""), None, None)).expect_err("empty group id");
+    let empty = resolve_grouping(&args(Some(""), None, None)).expect_err("empty group id");
     assert!(empty.message.contains("group_id"));
-
-    let invalid_legacy = resolve_grouping(repo.path(), &args(None, None, Some("epic-80")))
-        .expect_err("invalid legacy epic id");
+    let invalid_legacy =
+        resolve_grouping(&args(None, None, Some("epic-80"))).expect_err("invalid legacy epic id");
     assert!(invalid_legacy.message.contains("epic_id"));
 }
 
 #[test]
 fn explicit_neutral_grouping_takes_precedence_over_legacy_field() {
-    let repo = repo_with_profile("epic-based");
-    let grouping = resolve_grouping(
-        repo.path(),
-        &args(Some("e90"), Some("epic"), Some("not-a-valid-legacy-id")),
-    )
+    let grouping = resolve_grouping(&args(
+        Some("t90"),
+        Some("ticket"),
+        Some("not-a-valid-legacy-id"),
+    ))
     .expect("neutral fields win");
-
-    assert_eq!(grouping.id.as_deref(), Some("e90"));
-    assert_eq!(grouping.kind.as_deref(), Some("epic"));
+    assert_eq!(grouping.id.as_deref(), Some("t90"));
+    assert_eq!(grouping.kind.as_deref(), Some("ticket"));
 }
 
 #[test]

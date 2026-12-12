@@ -14,8 +14,6 @@ use truenorth_mcp::config::VERIFY_CMD_ENV;
 use truenorth_mcp::engine::workspace_upgrade::manifest::sha256;
 use truenorth_mcp::server::TrueNorthServer;
 
-const PROFILE: &str = "issue-per-task";
-
 struct ProjectCase {
     name: &'static str,
     files: &'static [(&'static str, &'static str)],
@@ -169,20 +167,13 @@ async fn exercise_project(case: &ProjectCase, bundle: &Path) -> anyhow::Result<(
 
     let init = run_binary(
         repo.path(),
-        &[
-            "init",
-            "--bundle-dir",
-            path_text(bundle)?,
-            "--profile",
-            PROFILE,
-        ],
+        &["init", "--bundle-dir", path_text(bundle)?],
         None,
     );
     assert_success(case, "init", &init);
-    assert_eq!(
-        fs::read_to_string(repo.path().join(".agent/profile.yml"))?,
-        format!("profile: {PROFILE}\n"),
-        "fixture={} rule=profile-declaration",
+    assert!(
+        !repo.path().join(".agent/profile.yml").exists(),
+        "fixture={} rule=no-profile-file",
         case.name
     );
 

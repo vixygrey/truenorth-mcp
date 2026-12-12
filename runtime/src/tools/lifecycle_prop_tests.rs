@@ -8,8 +8,8 @@
 //! `active_epic` value and every unknown field.
 //!
 //! Feature: agent-workspace-profiles, Property 9: grouping-key validation rejects invalid
-//! input and preserves state. Across the five profiles, a call is accepted or rejected per
-//! the rule, and the release-plan file is unchanged on reject.
+//! input and preserves state. A call is accepted or rejected per the rule, and the
+//! release-plan file is unchanged on reject.
 
 use std::fs;
 
@@ -18,8 +18,6 @@ use tempfile::TempDir;
 
 use super::*;
 use crate::engine::cockpit::{record_task, release_plan_path};
-use crate::engine::profile::ALL_PROFILES;
-
 /// Build RecordTaskArgs with the given grouping fields.
 fn make_args(
     group_id: Option<String>,
@@ -35,15 +33,6 @@ fn make_args(
     }
 }
 
-/// A repo whose `.agent/profile.yml` names the given profile.
-fn repo_with_profile(name: &str) -> TempDir {
-    let repo = TempDir::new().expect("temp repo");
-    let agent = repo.path().join(".agent");
-    fs::create_dir_all(&agent).expect("create .agent");
-    fs::write(agent.join("profile.yml"), format!("profile: {name}\n")).expect("write profile");
-    repo
-}
-
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(200))]
 
@@ -52,8 +41,7 @@ proptest! {
     fn legacy_epic_id_maps_to_epic(suffix in "[a-z0-9-]{0,8}", n in 0u32..9999) {
         let epic_id = format!("e{n}{suffix}");
         // The generated id always matches the legacy pattern ^e[0-9]+([a-z0-9-]*)?$.
-        let repo = repo_with_profile("epic-based");
-        let grouping = resolve_grouping(repo.path(), &make_args(None, None, Some(epic_id.clone())))
+        let grouping = resolve_grouping(&make_args(None, None, Some(epic_id.clone())))
             .expect("legacy maps");
         prop_assert_eq!(grouping.id.as_deref(), Some(epic_id.as_str()));
         prop_assert_eq!(grouping.kind.as_deref(), Some("epic"));
@@ -100,12 +88,10 @@ proptest! {
     /// release-plan file unchanged.
     #[test]
     fn grouping_validation_matches_rule_and_preserves_state(
-        profile_idx in 0usize..ALL_PROFILES.len(),
         group_id in prop::option::of("[a-z0-9-]{1,12}"),
         kind_choice in 0usize..6,
     ) {
-        let profile = ALL_PROFILES[profile_idx];
-        let repo = repo_with_profile(profile.name);
+        let repo = TempDir::new().expect("temp repo");
 
         // Seed a release plan so a reject can be checked against unchanged bytes.
         let plan = release_plan_path(repo.path());
@@ -122,22 +108,14 @@ proptest! {
         };
 
         let args = make_args(group_id.clone(), group_kind.clone(), None);
-        let outcome = resolve_grouping(repo.path(), &args);
+        let outcome = resolve_grouping(&args);
 
         // Independently compute the expected accept/reject per the requirement rules.
-        let kind_ok = match &group_kind {
-            None => true,
-            Some(k) => all_kinds.contains(&k.as_str())
-                && profile.vocab.as_kind_str() == Some(k.as_str()),
-        };
+        let kind_ok = group_kind.as_deref().is_none_or(|k| k == "ticket");
         let id_ok = group_id.as_ref().map(|id| !id.is_empty() && id.chars().count() <= 200)
             .unwrap_or(true);
-        let required_ok = !(matches!(profile.rule, crate::engine::profile::GroupingRule::Required)
-            && group_id.is_none());
-        let expected_ok = kind_ok && id_ok && required_ok;
-
-        prop_assert_eq!(outcome.is_ok(), expected_ok,
-            "profile={} group_id={:?} group_kind={:?}", profile.name, group_id, group_kind);
+        prop_assert_eq!(outcome.is_ok(), kind_ok && id_ok,
+            "group_id={:?} group_kind={:?}", group_id, group_kind);
 
         // On a reject, the resolver never writes, so the plan file is unchanged.
         if outcome.is_err() {

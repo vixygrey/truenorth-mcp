@@ -5,7 +5,7 @@ use std::path::Path;
 use super::scaffold_sources;
 use crate::engine::git;
 use crate::engine::mutation::acquire_worktree_lease;
-use crate::engine::profile;
+use crate::engine::workflow::WORKFLOW_NAME;
 use crate::engine::workspace_upgrade::bundle::{DesiredFile, PackageBundle};
 use crate::engine::workspace_upgrade::manifest::{ManagedFile, WorkspaceManifest, sha256};
 use crate::engine::workspace_upgrade::plan::{
@@ -26,7 +26,6 @@ pub fn plan_workspace_upgrade(
     remove_skill_sets: &[String],
 ) -> Result<UpgradePlan, String> {
     let bundle = PackageBundle::load(bundle_root).map_err(|error| error.to_string())?;
-    let profile = profile::resolve_active(repo_root).map_err(|error| error.to_string())?;
     let installed = match WorkspaceManifest::read_optional(repo_root).map_err(|e| e.to_string())? {
         Some(manifest) => {
             if manifest.bundle_version != bundle.manifest.bundle_version
@@ -43,17 +42,17 @@ pub fn plan_workspace_upgrade(
             }
             manifest
         }
-        None => adopt_legacy(repo_root, &bundle, profile)?,
+        None => adopt_legacy(repo_root, &bundle)?,
     };
     let skill_sets = target_skill_sets(&bundle, &installed, add_skill_sets, remove_skill_sets)?;
-    let desired = desired_files(&bundle, profile, &skill_sets)?;
+    let desired = desired_files(&bundle, &skill_sets)?;
     build_plan(
         repo_root,
         &desired,
         Some(&installed),
         &bundle.manifest.bundle_version,
         &bundle.manifest.workspace_schema_version,
-        profile.name,
+        WORKFLOW_NAME,
         skill_sets,
     )
     .map_err(|error| error.to_string())
@@ -85,9 +84,8 @@ pub fn apply_workspace_upgrade(
     }
 
     let bundle = PackageBundle::load(bundle_root).map_err(|error| error.to_string())?;
-    let profile = profile::resolve_active(repo_root).map_err(|error| error.to_string())?;
     let plan = plan_workspace_upgrade(repo_root, bundle_root, add_skill_sets, remove_skill_sets)?;
-    let desired = desired_files(&bundle, profile, &plan.next_manifest.skill_sets)?;
+    let desired = desired_files(&bundle, &plan.next_manifest.skill_sets)?;
     transaction::prepare(repo_root, &plan, &desired).map_err(|error| error.to_string())?;
     if let Err(error) = transaction::resume(repo_root).map_err(|error| error.to_string()) {
         if let Err(rollback) = transaction::rollback(repo_root) {
@@ -115,13 +113,12 @@ fn validate_result(repo_root: &Path) -> Result<(), String> {
 
 pub fn desired_files(
     bundle: &PackageBundle,
-    profile: profile::Profile,
     skill_sets: &[String],
 ) -> Result<BTreeMap<String, DesiredFile>, String> {
     let mut desired = bundle
         .files_for_skill_sets(skill_sets)
         .map_err(|error| error.to_string())?;
-    desired.extend(scaffold_sources(profile).into_iter().map(|source| {
+    desired.extend(scaffold_sources().into_iter().map(|source| {
         let path = source.path;
         (
             path.clone(),
@@ -163,11 +160,7 @@ fn target_skill_sets(
         .map_err(|error| error.to_string())
 }
 
-fn adopt_legacy(
-    repo_root: &Path,
-    bundle: &PackageBundle,
-    profile: profile::Profile,
-) -> Result<WorkspaceManifest, String> {
+fn adopt_legacy(repo_root: &Path, bundle: &PackageBundle) -> Result<WorkspaceManifest, String> {
     let Some(version) = bundle.manifest.supported_from.first() else {
         return Err(
             "workspace has no `.agent/workspace-manifest.yml` and this bundle has no supported migration baseline"
@@ -201,7 +194,7 @@ fn adopt_legacy(
             );
         }
     }
-    for source in scaffold_sources(profile) {
+    for source in scaffold_sources() {
         // Releases before the #679 fix emitted every generated file as 0644, hooks
         // included. Adoption records what those releases wrote, so the plan then updates
         // an adopted hook to the 0755 that `desired_files` requests.
@@ -226,7 +219,7 @@ fn adopt_legacy(
         manifest_version: "1".to_string(),
         bundle_version: version.clone(),
         workspace_schema_version: history.workspace_schema_version,
-        profile: profile.name.to_string(),
+        profile: WORKFLOW_NAME.to_string(),
         skill_sets: Vec::new(),
         managed,
     })
