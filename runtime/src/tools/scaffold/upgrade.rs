@@ -154,7 +154,9 @@ fn target_skill_sets(
     } else {
         installed.skill_sets.clone()
     };
-    selected.retain(|name| !remove.contains(name));
+    // A set the new bundle no longer ships is retired. Drop it so the upgrade can proceed,
+    // and its managed files go through the usual ownership-planned removal.
+    selected.retain(|name| bundle.manifest.skill_set(name).is_some() && !remove.contains(name));
     selected.extend(add.iter().cloned());
     bundle
         .resolve_skill_sets(&selected)
