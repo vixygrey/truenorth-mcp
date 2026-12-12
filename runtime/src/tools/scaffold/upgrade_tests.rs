@@ -103,6 +103,21 @@ fn target_skill_sets_validates_names_and_core_invariant() {
 }
 
 #[test]
+fn target_skill_sets_drops_an_installed_set_the_bundle_retired() {
+    let fixture = bundle_with_supported_from(Vec::new());
+    let bundle = PackageBundle::load(fixture.path()).expect("load bundle");
+    let current = installed(
+        env!("CARGO_PKG_VERSION"),
+        MANIFEST_VERSION,
+        vec!["core".to_string(), "retired".to_string()],
+    );
+    assert_eq!(
+        target_skill_sets(&bundle, &current, &[], &[]).expect("retired set is dropped"),
+        vec!["core".to_string()]
+    );
+}
+
+#[test]
 fn legacy_or_empty_selection_adopts_all_bundle_skill_sets() {
     let fixture = bundle_with_supported_from(Vec::new());
     let bundle = PackageBundle::load(fixture.path()).expect("load bundle");
