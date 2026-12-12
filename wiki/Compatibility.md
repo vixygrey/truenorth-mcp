@@ -71,10 +71,8 @@ The runtime accepts layout version `"1"`. It requires these paths:
 - `.agent/memories/lessons.md`
 - `.agent/memories/glossary.md`
 - `.agent/layout.yml`
-- `.agent/profile.yml`
-
-The runtime logs an invalid layout as a warning and preserves its last valid layout
-cache. A missing layout remains valid for an unscaffolded workspace.
+  The runtime logs an invalid layout as a warning and preserves its last valid layout
+  cache. A missing layout remains valid for an unscaffolded workspace.
 
 `.agent/telemetry/runs.yml` is no longer required or scaffolded. Existing telemetry
 directories and files remain accepted as extra workspace content, but the runtime does not
@@ -86,7 +84,8 @@ mkdir -p .agent/telemetry
 test -e .agent/telemetry/runs.yml || printf 'runs: []\n' >.agent/telemetry/runs.yml
 ```
 
-`profile.yml` has no independent version field. Its contract is one of these fixed
+3.0.0 removes the methodology profiles. A `profile.yml` left under `.agent/` by an earlier
+release is ignored and no longer required, and you can delete it. 2.x workspaces used these
 profile names:
 
 | Profile           | Grouping requirement        |
@@ -97,12 +96,16 @@ profile names:
 | `kanban`          | No grouping requirement     |
 | `generic`         | No grouping requirement     |
 
-An absent `profile.yml` resolves to `issue-per-task`. An unknown or malformed
-profile is rejected without partial state.
+Every 3.0.0 workspace follows `issue-per-task`. If a project used another profile, two
+things change when the hooks are regenerated: every commit message must reference an issue
+or ticket id, and `truenorth_record_task` accepts only `ticket` as a `group_kind`. A legacy
+`epic_id` still works. `init --profile` and the `profile` argument of
+`truenorth_scaffold_project` are rejected, and `--check-config` no longer reports a profile
+section ([#726](https://github.com/vixygrey/truenorth-mcp/issues/726)).
 
 ## Backlog ownership
 
-Backlog ownership is independent from the methodology profile. The optional
+Backlog ownership is declared separately. The optional
 `.agent/tasks/backlog.yml` can hold an authoritative local list or point to an
 external provider.
 
@@ -378,7 +381,6 @@ unexpected resource result.
 The runtime tests enforce this policy:
 
 - `engine::agent_ws::layout::tests` validates layout version and required paths.
-- `engine::profile::tests` validates the default and five supported profiles.
 - `engine::backlog::tests` validates missing, legacy, local, external, and invalid
   backlog ownership declarations.
 - `cli_diagnostics::external_backlog_rejects_cached_issue_entries` validates that

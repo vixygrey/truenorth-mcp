@@ -14,7 +14,7 @@ mutation and multi-user or centralized-policy operation are unsupported. See the
 From an empty project directory, run:
 
 ```bash
-npx -y truenorth-mcp init --profile generic
+npx -y truenorth-mcp init
 ```
 
 `core` is always installed, including the explicitly retrievable

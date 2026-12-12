@@ -101,28 +101,6 @@ A parse or validation failure on a backing file returns a resource read error th
 the file and the cause. The runtime retains the last good content and keeps serving the
 other resources. Fix the YAML in the named file. The watcher revalidates on the next edit.
 
-## `--check-config` reports a profile mismatch
-
-The runtime reads the active profile from `.agent/profile.yml`. The generated hooks,
-`AGENTS.md`, `CONVENTIONS.md`, and issue templates follow the profile recorded in
-`.agent/workspace-manifest.yml`. When the two differ, the hooks can enforce different
-rules than the runtime uses. For example, `commit-msg` might not require an issue id that
-the profile requires.
-
-The `profile` section of `--check-config` names both profiles and the generated files that
-may be out of date. A mismatch is a warning by default and an error with `--strict`.
-
-To regenerate the files for the profile in `.agent/profile.yml`, review the plan, then
-apply it:
-
-```bash
-truenorth-mcp upgrade --check
-truenorth-mcp upgrade
-```
-
-`upgrade` keeps a locally edited file and reports it as a conflict. To keep the recorded
-profile instead, set `.agent/profile.yml` back to it.
-
 ## The git hooks do not run
 
 Git runs the scaffolded hooks only when `core.hooksPath` points at `.githooks` and each

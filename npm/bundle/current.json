@@ -192,7 +192,7 @@
     },
     {
       "path": "skills/release-branch/SKILL.md",
-      "sha256": "25d84e92da566c726ac901f53800ff8f1fea7372e1eaa0cb6eb5b4192635fb14",
+      "sha256": "bc8feb31d5db2e9cf1e66167d2bbbcea2dbaaa729f4852fba7ce8a5a9967cfca",
       "mode": "0644"
     },
     {
@@ -307,7 +307,7 @@
     },
     {
       "path": "skills/trace-requirement/SKILL.md",
-      "sha256": "ed56ee643b157ae18213ba5ef33444b37f58453ade9c33e963115f051d7ba76d",
+      "sha256": "c8e41743bcaec56c7f0e689e897bd52cd7491f56c17c77c09f5121820f3e4f29",
       "mode": "0644"
     },
     {

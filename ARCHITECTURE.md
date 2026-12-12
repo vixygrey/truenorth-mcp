@@ -17,9 +17,9 @@ records the current direction.
 Tests and code comments cite these identities, for example "Property 12". Each one
 names behavior that a property or golden test pins. The historical sources are the
 designs that first defined each property, kept in Git history. Accepted ADRs decide
-whether a property still applies. ADR-0023 retires the methodology profiles, so P10
-and P12 go when profiles are removed. P4, the tier-transform invariant, went with the
-skill tiers in 3.0.0 (#743). P1 and P16 to P21 went with the ontology in 3.0.0 (#725).
+whether a property still applies. P4, the tier-transform invariant, went with the skill tiers
+in 3.0.0 (#743). P1 and P16 to P21 went with the ontology (#725), and P10 and P12 went
+with the methodology profiles (#726).
 
 | Property | Identity and current interpretation                                                                                   | Historical source                                                                                                                                    |
 | -------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -30,9 +30,7 @@ skill tiers in 3.0.0 (#743). P1 and P16 to P21 went with the ontology in 3.0.0 (
 | P7       | Cockpit relocation preserves unknown fields and version.                                                              | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |
 | P8       | Neutral grouping preserves the documented legacy mapping and fields.                                                  | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |
 | P9       | Invalid grouping input does not mutate state.                                                                         | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |
-| P10      | Profile default and unknown-name resolution follow the profile contract.                                              | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |
 | P11      | Post-merge sweep applies its safety conditions.                                                                       | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |
-| P12      | Commit issue decisions follow the selected profile.                                                                   | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |
 | P13      | Greenfield scaffolding does not overwrite user content.                                                               | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |
 | P14      | Bug references validate input and preserve tags.                                                                      | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |
 | P15      | Active skill references resolve after cleanup.                                                                        | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |

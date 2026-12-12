@@ -25,8 +25,7 @@ publish, and cleanup needs its own explicit approval, checked by
    when the project allows it. Never invent an author.
 6. Commit only when the user asks. Stage specific files, not `git add .`.
 
-The `commit-msg` hook checks the format and, under the default profile, the issue
-reference. It also blocks an implementation commit with no TDD green step since the last
+The `commit-msg` hook checks the format and the issue reference. It also blocks an implementation commit with no TDD green step since the last
 commit. Don't bypass it with `--no-verify`.
 
 ## Route

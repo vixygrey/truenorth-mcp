@@ -42,7 +42,7 @@ Read the pages in this order for a first run.
 
 1. [Install and connect](Install-and-connect): install the wrapper and connect a client.
 2. [The .agent workspace](The-agent-workspace): the layout contract the runtime validates.
-3. [Methodology profiles](Methodology-profiles): the workflow shape for your project.
+3. [The workflow](The-workflow): tasks, commits, and branch cleanup.
 4. [The lifecycle](The-lifecycle): a worked Discover-to-Integrate run.
 5. [Resources](Resources): the live `truenorth://` resources.
 6. [Troubleshooting](Troubleshooting): repo-root resolution and a broken layout contract.
