@@ -16,7 +16,6 @@
         "grill-me",
         "guard-git",
         "kickoff-branch",
-        "migrate-spec",
         "orchestrate-work",
         "plan-work",
         "release-branch",
@@ -78,12 +77,12 @@
     },
     {
       "path": "skills/elaborate-spec/SKILL.md",
-      "sha256": "5923631f09c2af210b8349a439590d9bb50175716bc15686fd48a3bc253ae844",
+      "sha256": "a7fb1571493f219e267d01445b62318f4aa894b862b810fe95efbb816f0e0aa0",
       "mode": "0644"
     },
     {
       "path": "skills/elaborate-spec/contract.yml",
-      "sha256": "cf7f79f9296d294c6839cc2ed3ebc5fcad971d3b49b25dff3a0654cf13fa7ed8",
+      "sha256": "95a39ef463c77bc900adb7f1a3c036d6974707de2b268da9e2694d66036a4e0c",
       "mode": "0644"
     },
     {
@@ -154,36 +153,6 @@
     {
       "path": "skills/kickoff-branch/contract.yml",
       "sha256": "41465f4925e6b60a7345e58880baf3ae6d774b2cad5527fd003f1045ca756050",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/migrate-spec/REFERENCE-GSD.md",
-      "sha256": "f3cf1ccab1af7665984b09721ec1942aab60bb1de6b9e353bb5289a73d3f2e6a",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/migrate-spec/REFERENCE.md",
-      "sha256": "2f5ea53dce5d226b5003f1f15fb50fe2acdb625177b3d257c8891e9572e5a05e",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/migrate-spec/SKILL.md",
-      "sha256": "2988229394f13e8eb933c5df08f47f50eb3fb2863afd6b2f970b52521c094601",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/migrate-spec/contract.yml",
-      "sha256": "55466269c592249b888ad98d0e5994711f20e4152711b76ccf64f91c128902b6",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/migrate-spec/templates/REQUIREMENTS_TRACE.yaml",
-      "sha256": "5804bfa27cd1ae2601aa4fc36571da4398b5468a4db66da590b23b69c7fc076d",
-      "mode": "0644"
-    },
-    {
-      "path": "skills/migrate-spec/templates/methodology.md",
-      "sha256": "98a33fa1085e2a88963b4003400066bed63c04e445cadd39097e8af62c6606fd",
       "mode": "0644"
     },
     {

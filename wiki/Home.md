@@ -51,13 +51,13 @@ Read the pages in this order for a first run.
 
 ## The skill reference
 
-The runtime serves 72 skills across the lifecycle. For the full reference:
+The runtime serves 16 skills across the lifecycle. For the full reference:
 
 - [The skill workflow](The-skill-workflow): how the skills chain from one to the next.
 - [Skill index](Skill-index): every skill, alphabetical, with its phase page.
 - Phase pages: [Discover](Skills-Discover), [Design](Skills-Design), [Plan](Skills-Plan),
-  [Build](Skills-Build), [Verify](Skills-Verify), [Release](Skills-Release),
-  [Sustain](Skills-Sustain), and [Utility](Skills-Utility).
+  [Build](Skills-Build), [Verify](Skills-Verify), [Release](Skills-Release), and
+  [Utility](Skills-Utility).
 
 ## Design references
 

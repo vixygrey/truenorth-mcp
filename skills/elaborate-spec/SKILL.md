@@ -66,7 +66,6 @@ Before planning starts, confirm:
 - `.agent/config/gates.yml` has a `verify` command and a `test` template, committed.
   Without them no TDD step or gate can run. See the install docs.
 - The project's `AGENTS.md` names the integration mode, `solo-git` or `team-pr`.
-- A plan in a foreign format goes through `migrate-spec` first.
 
 Report each gap with the question that closes it, and ask them one at a time. The verdict
 is `READY` when every item holds and `NOT READY` with the open gaps otherwise.

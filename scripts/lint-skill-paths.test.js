@@ -61,16 +61,16 @@ test('rejects a qualified retired YAML cockpit path', () => {
 
 test('accepts an explicitly marked legacy migration source example', () => {
   const root = fixture(
-    'skills/migrate-spec/SKILL.md',
+    'skills/example-skill/SKILL.md',
     'Legacy source input: `state.yaml`. <!-- truenorth-lint: allow-legacy-cockpit-path -->\n',
   );
   const result = run(root);
   assert.strictEqual(result.status, 0, result.stderr);
 });
 
-test('rejects an unmarked stale output path inside migrate-spec', () => {
+test('rejects an unmarked stale output path inside a skill', () => {
   const root = fixture(
-    'skills/migrate-spec/SKILL.md',
+    'skills/example-skill/SKILL.md',
     'Generate `state.yaml` as the TrueNorth output.\n',
   );
   const result = run(root);

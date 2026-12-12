@@ -31,8 +31,6 @@ fn phase_lookup(name: &str) -> Option<&'static str> {
 
         "release-branch" => "Release",
 
-        "migrate-spec" => "Sustain",
-
         _ => return None,
     };
     Some(phase)
