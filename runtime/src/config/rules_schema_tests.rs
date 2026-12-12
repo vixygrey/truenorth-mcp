@@ -25,7 +25,7 @@ runtime:
   token_caps:
     tool_payload_tokens: 1024
 features:
-  ontology: true
+  senior_developer: true
 advisory:
   methodology: spec-driven
 "#,
@@ -166,39 +166,50 @@ fn runtime_and_features_validate_shape_types_and_unknown_keys() {
 runtime:
   timeout: 30
 features:
-  ontology: enabled
-  ontolgy: true
+  senior_developer: enabled
+  senior_developr: true
+  ontology: true
   preview: false
 "#,
         false,
     );
     assert_eq!(
         lenient.errors,
-        ["`features.ontology` must be a boolean (true or false)",]
+        ["`features.senior_developer` must be a boolean (true or false)",]
     );
     assert_eq!(
         lenient.warnings,
         [
-            "unknown key `features.ontolgy`; did you mean `features.ontology`?",
+            "unknown key `features.senior_developr`; did you mean `features.senior_developer`?",
+            "`features.ontology` has no effect since 3.0.0 removed the ontology; delete it",
             "unknown key `features.preview`",
             "unknown key `runtime.timeout`",
         ]
     );
 
     let strict = RulesConfigInspection::inspect_yaml(
-        "runtime:\n  timeout: 30\nfeatures:\n  ontolgy: true\n  preview: false",
+        "runtime:\n  timeout: 30\nfeatures:\n  senior_developr: true\n  ontology: true\n  preview: false",
         true,
     );
     assert!(strict.warnings.is_empty());
-    assert_eq!(strict.errors.len(), 3);
+    assert_eq!(strict.errors.len(), 4);
     assert!(
         strict
             .errors
             .contains(&"unknown key `runtime.timeout`".to_string())
     );
-    assert!(strict.errors.contains(
-        &"unknown key `features.ontolgy`; did you mean `features.ontology`?".to_string()
-    ));
+    assert!(
+        strict.errors.contains(
+            &"unknown key `features.senior_developr`; did you mean `features.senior_developer`?"
+                .to_string()
+        )
+    );
+    assert!(
+        strict.errors.contains(
+            &"`features.ontology` has no effect since 3.0.0 removed the ontology; delete it"
+                .to_string()
+        )
+    );
     assert!(
         strict
             .errors

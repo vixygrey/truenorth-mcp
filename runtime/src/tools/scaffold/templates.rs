@@ -47,7 +47,6 @@ pub(super) fn agents_md(profile: Profile) -> String {
          only under `.agent/`. Human-authored narrative lives under `specs/`.\n\n\
          - Cockpit state: `.agent/tasks/`\n\
          - Backlog ownership: `.agent/tasks/backlog.yml`\n\
-         - Ontology: `.agent/ontology.yml`\n\
          - Product scope and vision: `.agent/product/`\n\n\
          ## Operating model\n\n\
          TrueNorth-MCP is a local stdio tool for individuals and small teams. One runtime\n\

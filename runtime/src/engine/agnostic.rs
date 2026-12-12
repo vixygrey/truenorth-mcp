@@ -8,8 +8,8 @@
 //!
 //! `has_vendor_scaffolding` detects Anthropic-style XML wrappers and vendor-directed
 //! meta-instructions, so a test can assert an emitted payload carries none
-//! (Requirement 11.1). The gate runner and the ontology scanner are language-agnostic by
-//! construction, with no per-language configuration (Requirement 11.4).
+//! (Requirement 11.1). The gate runner is language-agnostic by construction, with no
+//! per-language configuration (Requirement 11.4).
 //!
 //! Requirements: 11.1, 11.2, 11.3, 11.4, 11.5. Design: Overview, Part II §4, §5, §6.
 

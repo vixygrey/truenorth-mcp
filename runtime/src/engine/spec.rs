@@ -1,5 +1,4 @@
-//! Serde models for the cockpit JSON files (`state.json` and `release-plan.json`) and
-//! the YAML ontology file.
+//! Serde models for the cockpit JSON files (`state.json` and `release-plan.json`).
 //!
 //! The state and release-plan models preserve the document verbatim (Requirement 9.3).
 //! Both hold the whole document in an ordered map, so a read then a write reproduces
@@ -8,12 +7,8 @@
 //! drop a present `null` field, so the map-backed model is the design that meets Property 3.
 //! Typed access to the observed fields (design §3.1) comes through accessor methods.
 //!
-//! The ontology model carries `schemars` derives, because the ontology tool surfaces it
-//! as a tool result schema (Requirement 4.3, task 12).
 //!
-//! Requirements: 9.1, 9.3, 9.4, 4.3. Design: Part II §3.1, §3.2, §8.
-
-use std::collections::BTreeMap;
+//! Requirements: 9.1, 9.3, 9.4. Design: Part II §3.1, §8.
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -154,78 +149,6 @@ impl ReleasePlanFile {
     pub fn get(&self, key: &str) -> Option<&Value> {
         self.root.get(key)
     }
-}
-
-/// The `specs/ontology.yaml` domain model (design §3.2).
-///
-/// The ontology carries entities and global constraints. The ontology gate scans code
-/// against the entities' prohibited aliases (Property 1, task 6).
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, PartialEq)]
-pub struct Ontology {
-    /// The schema version, for example `"1"`.
-    pub version: String,
-    /// The domain name.
-    pub domain: String,
-    /// The last-updated timestamp in ISO-8601.
-    pub last_updated: String,
-    /// The domain entities.
-    pub entities: Vec<Entity>,
-    /// The global constraints.
-    pub constraints: Vec<Constraint>,
-}
-
-impl Ontology {
-    /// The empty stub ontology: version `1`, an empty domain, no entities, no constraints.
-    ///
-    /// The resource seeds this on first read, and the generate tool overwrites only a file
-    /// that matches it (Requirement 4.6, 4.9). One definition, so the seed and the
-    /// stub check cannot drift.
-    pub fn empty_stub() -> Self {
-        Self {
-            version: "1".to_string(),
-            domain: String::new(),
-            last_updated: String::new(),
-            entities: Vec::new(),
-            constraints: Vec::new(),
-        }
-    }
-
-    /// Whether this ontology is the empty stub (Requirement 4.6).
-    ///
-    /// The check ignores `version` and `last_updated`, because a real ontology is defined
-    /// by its domain, entities, or constraints. An empty domain with no entities and no
-    /// constraints is the not-yet-defined stub, whatever its timestamp.
-    pub fn is_empty_stub(&self) -> bool {
-        self.domain.is_empty() && self.entities.is_empty() && self.constraints.is_empty()
-    }
-}
-
-/// A domain entity in the ontology (design §3.2).
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, PartialEq)]
-pub struct Entity {
-    /// The entity name.
-    pub name: String,
-    /// A one-line description.
-    pub description: String,
-    /// The primary key field name.
-    pub primary_key: String,
-    /// The invariants that always hold for the entity.
-    pub invariants: Vec<String>,
-    /// The allowed states.
-    pub states: Vec<String>,
-    /// The allowed transitions, keyed by state, valued by allowed next states.
-    pub transitions: BTreeMap<String, Vec<String>>,
-    /// The forbidden synonyms that signal lexical drift.
-    pub prohibited_aliases: Vec<String>,
-}
-
-/// A global constraint in the ontology (design §3.2).
-#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, PartialEq)]
-pub struct Constraint {
-    /// The constraint id, for example `"C-01"`.
-    pub id: String,
-    /// The rule text.
-    pub rule: String,
 }
 
 // Tests live in a sibling file to hold this module under the size guidance. The

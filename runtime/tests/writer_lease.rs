@@ -192,10 +192,6 @@ fn second_process_reads_but_cannot_mutate_and_recovers_after_owner_crash() {
                 "tags": []
             }),
         ),
-        (
-            "truenorth_generate_ontology",
-            json!({ "domain": "test", "source_paths": ["src"] }),
-        ),
         ("build_skill_graph", json!({})),
     ];
     for (tool, arguments) in mutations {

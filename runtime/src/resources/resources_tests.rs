@@ -32,14 +32,11 @@ fn uri_and_backing_paths_are_stable() {
         Some(ResourceDoc::Cockpit)
     );
     assert_eq!(
-        ResourceDoc::from_uri("truenorth://ontology"),
-        Some(ResourceDoc::Ontology)
-    );
-    assert_eq!(
         ResourceDoc::from_uri("truenorth://conventions"),
         Some(ResourceDoc::Conventions)
     );
     assert_eq!(ResourceDoc::from_uri("truenorth://nope"), None);
+    assert_eq!(ResourceDoc::from_uri("truenorth://ontology"), None);
 }
 
 #[cfg(unix)]
@@ -82,31 +79,20 @@ fn refuses_resource_symlinks_without_losing_cache_or_other_resources() {
 
 #[cfg(unix)]
 #[test]
-fn refuses_parent_and_ontology_aliases_without_seeding() {
+fn refuses_a_symlinked_parent_directory() {
     use std::os::unix::fs::symlink;
 
     let repo = tempdir().expect("repo");
     let outside = tempdir().expect("outside");
-    fs::write(outside.path().join("ontology.yml"), "domain: private\n").expect("outside ontology");
+    fs::write(outside.path().join("private.yml"), "domain: private\n").expect("outside file");
     fs::create_dir(repo.path().join(".agent")).expect("agent");
     symlink(outside.path(), repo.path().join(".agent/tasks")).expect("link parent");
     assert!(matches!(
         ResourceDoc::State.read_current(repo.path()),
         Err(ResourceReadError::Invalid(_))
     ));
-    symlink(
-        outside.path().join("ontology.yml"),
-        repo.path().join(".agent/ontology.yml"),
-    )
-    .expect("link ontology");
-    seed(repo.path(), "specs/ontology.yaml", "domain: safe\n");
-    assert!(!ResourceDoc::Ontology.needs_seed(repo.path()));
-    assert!(matches!(
-        ResourceDoc::Ontology.read_current(repo.path()),
-        Err(ResourceReadError::Invalid(_))
-    ));
     assert_eq!(
-        fs::read_to_string(outside.path().join("ontology.yml")).expect("outside unchanged"),
+        fs::read_to_string(outside.path().join("private.yml")).expect("outside unchanged"),
         "domain: private\n"
     );
 }
@@ -176,15 +162,6 @@ fn agent_files_are_the_source_of_truth_for_state_and_cockpit() {
         .read_current(root)
         .expect("read cockpit");
     assert!(cockpit.contains("current"));
-
-    // Ontology keeps its legacy specs/ fallback (out of scope for the cockpit JSON cutover).
-    seed(root, "specs/ontology.yaml", "domain: legacy\n");
-    seed(root, ".agent/ontology.yml", "domain: current\n");
-    let ontology = ResourceDoc::Ontology
-        .read_current(root)
-        .expect("read ontology");
-    assert!(ontology.contains("current"));
-    assert!(!ontology.contains("legacy"));
 }
 
 #[test]
@@ -206,56 +183,6 @@ fn malformed_state_is_invalid() {
         .read_current(root)
         .expect_err("malformed");
     assert!(matches!(error, ResourceReadError::Invalid(_)));
-}
-
-#[test]
-fn reading_absent_ontology_creates_it_under_agent() {
-    // Requirement 2.4: an absent ontology is created under .agent/ on first read.
-    let dir = tempdir().expect("temp dir");
-    let root = dir.path();
-
-    let content = ResourceDoc::Ontology
-        .read_current(root)
-        .expect("create-on-read");
-    // The created file parses as a YAML document with the seeded shape.
-    let value: saneyaml::Value = crate::engine::yaml::from_str(&content).expect("parse seed");
-    assert!(value.get("entities").is_some());
-
-    // The file now exists under .agent/, not specs/.
-    assert!(root.join(".agent/ontology.yml").is_file());
-    assert!(!root.join("specs/ontology.yaml").exists());
-}
-
-#[test]
-fn ontology_reads_a_legacy_specs_file_when_agent_file_is_absent() {
-    let dir = tempdir().expect("temp dir");
-    let root = dir.path();
-    seed(root, "specs/ontology.yaml", "domain: legacy-orders\n");
-
-    let content = ResourceDoc::Ontology
-        .read_current(root)
-        .expect("read legacy ontology");
-
-    assert!(content.contains("domain: legacy-orders"));
-    assert!(!root.join(".agent/ontology.yml").exists());
-}
-
-#[test]
-fn ontology_create_on_read_is_idempotent_and_reads_edits() {
-    let dir = tempdir().expect("temp dir");
-    let root = dir.path();
-
-    // First read seeds the file.
-    ResourceDoc::Ontology.read_current(root).expect("seed");
-
-    // A human edit to the .agent/ file is reflected on the next read.
-    seed(
-        root,
-        ".agent/ontology.yml",
-        "version: '1'\ndomain: orders\n",
-    );
-    let content = ResourceDoc::Ontology.read_current(root).expect("read edit");
-    assert!(content.contains("domain: orders"));
 }
 
 #[test]
@@ -322,80 +249,29 @@ fn one_broken_resource_does_not_block_others() {
     let dir = tempdir().expect("temp dir");
     let root = dir.path();
     seed(root, ".agent/tasks/state.json", "git: not-a-mapping\n");
-    seed(root, ".agent/ontology.yml", "version: '1'\ndomain: d\n");
-
+    seed(root, "CONVENTIONS.md", "# Conventions\n");
     assert!(ResourceDoc::State.read_current(root).is_err());
-    assert!(ResourceDoc::Ontology.read_current(root).is_ok());
-}
-
-// ── Ontology feature gate (issue #142, Property 17, Property 18) ──────────────────────
-
-/// The enabled and disabled flags, for readable test setup.
-const ENABLED: Features = Features {
-    ontology: true,
-    senior_developer: true,
-};
-const DISABLED: Features = Features {
-    ontology: false,
-    senior_developer: true,
-};
-
-#[test]
-fn served_resources_includes_ontology_when_enabled() {
-    let served = served_resources(ENABLED);
-    assert!(served.contains(&ResourceDoc::Ontology));
-    assert_eq!(served.len(), ALL_RESOURCES.len());
+    assert!(ResourceDoc::Conventions.read_current(root).is_ok());
 }
 
 #[test]
-fn served_resources_excludes_ontology_when_disabled() {
-    let served = served_resources(DISABLED);
-    assert!(!served.contains(&ResourceDoc::Ontology));
-    // Only the ontology resource is dropped; the rest stay served (Requirement 3.6).
-    assert_eq!(served.len(), ALL_RESOURCES.len() - 1);
-    for doc in [
-        ResourceDoc::State,
-        ResourceDoc::Cockpit,
-        ResourceDoc::Conventions,
-        ResourceDoc::Adr,
-    ] {
-        assert!(served.contains(&doc), "{doc:?} must stay served");
-    }
-}
-
-#[test]
-fn served_from_uri_resolves_ontology_only_when_enabled() {
+fn served_resources_are_the_four_cockpit_and_adr_resources() {
+    let uris: Vec<&str> = served_resources()
+        .into_iter()
+        .map(ResourceDoc::uri)
+        .collect();
     assert_eq!(
-        served_from_uri("truenorth://ontology", ENABLED),
-        Some(ResourceDoc::Ontology)
+        uris,
+        [
+            "truenorth://state",
+            "truenorth://cockpit",
+            "truenorth://conventions",
+            "truenorth://adr",
+        ]
     );
-    // Disabled: the ontology URI is unknown, so the server maps it to unknown-resource
-    // (Requirement 3.3).
-    assert_eq!(served_from_uri("truenorth://ontology", DISABLED), None);
-}
-
-#[test]
-fn served_from_uri_leaves_other_resources_resolvable_when_disabled() {
+    assert_eq!(served_from_uri("truenorth://ontology"), None);
     assert_eq!(
-        served_from_uri("truenorth://state", DISABLED),
+        served_from_uri("truenorth://state"),
         Some(ResourceDoc::State)
-    );
-    assert_eq!(
-        served_from_uri("truenorth://conventions", DISABLED),
-        Some(ResourceDoc::Conventions)
-    );
-}
-
-#[test]
-fn disabled_ontology_uri_resolution_seeds_no_file() {
-    // Requirement 3.4: a disabled ontology URI resolves to None, so read_current never
-    // runs and no .agent/ontology.yml is created.
-    let dir = tempdir().expect("temp dir");
-    let root = dir.path();
-
-    assert_eq!(served_from_uri("truenorth://ontology", DISABLED), None);
-    assert!(
-        !root.join(".agent/ontology.yml").exists(),
-        "no ontology file is seeded when the feature is disabled"
     );
 }

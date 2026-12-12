@@ -48,7 +48,7 @@ fn seed_complete_repo() -> TempDir {
     fs::write(agent.join("profile.yml"), "profile: issue-per-task\n").expect("write profile");
     fs::write(
         agent.join("config/rules.yml"),
-        "features:\n  ontology: false\n",
+        "features:\n  senior_developer: false\n",
     )
     .expect("write rules");
     fs::write(agent.join("spec/requirements.md"), "# Requirements\n").expect("write requirements");
@@ -133,8 +133,8 @@ fn complete_configuration_reports_ready_without_mutation() {
     assert_eq!(report["layout"]["status"], "ok");
     assert_eq!(report["backlog"]["status"], "ok");
     assert_eq!(report["features"]["status"], "ok");
-    assert_eq!(report["features"]["ontology"], false);
-    assert_eq!(report["features"]["senior_developer"], true);
+    assert!(report["features"].get("ontology").is_none());
+    assert_eq!(report["features"]["senior_developer"], false);
     assert!(report["features"].get("jev").is_none());
     assert_eq!(report["token_caps"]["status"], "ok");
     assert!(report["token_caps"].get("skill_lean_tokens").is_none());
@@ -314,14 +314,13 @@ fn token_cap_overrides_are_reported_and_invalid_values_fail() {
     let rules = repo.path().join(".agent/config/rules.yml");
     fs::write(
         &rules,
-        "version: 2\nfeatures:\n  ontology: false\nruntime:\n  token_caps:\n    tool_payload_tokens: 3000\nadvisory:\n  custom: true\n",
+        "version: 2\nfeatures:\n  senior_developer: false\nruntime:\n  token_caps:\n    tool_payload_tokens: 3000\nadvisory:\n  custom: true\n",
     )
     .expect("override rules");
     let output = run(repo.path(), &["--check-config"], Some("true"));
     assert!(output.status.success());
     let report = parse_report(&output);
-    assert_eq!(report["features"]["ontology"], false);
-    assert_eq!(report["features"]["senior_developer"], true);
+    assert_eq!(report["features"]["senior_developer"], false);
     assert_eq!(report["token_caps"]["tool_payload_tokens"], 3000);
     assert_eq!(report["rules_config"]["version"], 2);
     assert_eq!(report["rules_config"]["blocks"]["runtime"], "enforced");
@@ -379,7 +378,7 @@ fn strict_mode_rejects_unknown_keys_and_legacy_unnamespaced_blocks() {
     // Strict check passes on clean v2 rules
     fs::write(
         &rules,
-        "version: 2\nfeatures:\n  ontology: true\nruntime:\n  token_caps:\n    tool_payload_tokens: 4000\nadvisory:\n  quality_gates:\n    coverage: 80\n",
+        "version: 2\nfeatures:\n  senior_developer: true\nruntime:\n  token_caps:\n    tool_payload_tokens: 4000\nadvisory:\n  quality_gates:\n    coverage: 80\n",
     )
     .expect("write clean v2 rules");
     let output = run(repo.path(), &["--check-config", "--strict"], Some("true"));
@@ -388,7 +387,7 @@ fn strict_mode_rejects_unknown_keys_and_legacy_unnamespaced_blocks() {
     // Strict check fails on unknown keys
     fs::write(
         &rules,
-        "version: 2\nfeatures:\n  ontology: true\nunknown_section:\n  bar: 1\n",
+        "version: 2\nfeatures:\n  senior_developer: true\nunknown_section:\n  bar: 1\n",
     )
     .expect("write unknown section");
     let output = run(repo.path(), &["--check-config", "--strict"], Some("true"));
@@ -416,6 +415,7 @@ fn retired_rules_warn_in_lenient_inspection_and_fail_strict_inspection() {
     .expect("write stale rules");
     let before = snapshot(repo.path());
     let expected = [
+        "`features.ontology` has no effect since 3.0.0 removed the ontology; delete it",
         "unknown key `features.jev`",
         "unknown configuration key `jev`",
         "unknown configuration key `protected_paths`",

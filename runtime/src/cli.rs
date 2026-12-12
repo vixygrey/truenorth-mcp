@@ -1002,17 +1002,15 @@ fn backlog_report(root: &std::path::Path) -> CheckReport {
 #[derive(Debug, Serialize)]
 struct FeaturesReport {
     status: Status,
-    ontology: Option<bool>,
     senior_developer: Option<bool>,
     error: Option<ErrorReport>,
     reason: Option<&'static str>,
 }
 
 impl FeaturesReport {
-    fn ok(ontology: bool, senior_developer: bool) -> Self {
+    fn ok(senior_developer: bool) -> Self {
         Self {
             status: Status::Ok,
-            ontology: Some(ontology),
             senior_developer: Some(senior_developer),
             error: None,
             reason: None,
@@ -1022,7 +1020,6 @@ impl FeaturesReport {
     fn error(message: String) -> Self {
         Self {
             status: Status::Error,
-            ontology: None,
             senior_developer: None,
             error: Some(ErrorReport::new(
                 message,
@@ -1035,7 +1032,6 @@ impl FeaturesReport {
     fn skipped(reason: &'static str) -> Self {
         Self {
             status: Status::Skipped,
-            ontology: None,
             senior_developer: None,
             error: None,
             reason: Some(reason),
@@ -1045,7 +1041,7 @@ impl FeaturesReport {
 
 fn features_report(root: &std::path::Path) -> FeaturesReport {
     match features::resolve(root) {
-        Ok(features) => FeaturesReport::ok(features.ontology, features.senior_developer),
+        Ok(features) => FeaturesReport::ok(features.senior_developer),
         Err(error) => FeaturesReport::error(error.to_string()),
     }
 }

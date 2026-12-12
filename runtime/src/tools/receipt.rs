@@ -229,8 +229,7 @@ mod tests {
         // design. Nothing else in the receipt feeds it.
         let same_id = request_id(NumberOrString::Number(5));
         let first =
-            OperationReceipt::new("truenorth_generate_ontology", &same_id, Vec::new(), None)
-                .unwrap();
+            OperationReceipt::new("truenorth_record_bug", &same_id, Vec::new(), None).unwrap();
         let second = OperationReceipt::new(
             "truenorth_record_task",
             &same_id,

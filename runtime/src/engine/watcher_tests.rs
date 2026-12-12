@@ -32,10 +32,10 @@ fn maps_release_plan_and_product_to_cockpit() {
 }
 
 #[test]
-fn maps_ontology_and_conventions() {
+fn maps_conventions_and_ignores_the_removed_ontology() {
     assert_eq!(
         map_path_to_uri(Path::new("/repo/.agent/ontology.yml")),
-        Some(ResourceUri::Ontology)
+        None
     );
     assert_eq!(
         map_path_to_uri(Path::new("/repo/CONVENTIONS.md")),
@@ -99,7 +99,7 @@ fn distinct_files_in_window_report_each_uri_once() {
     let start = Instant::now();
 
     debouncer.record(Path::new("/repo/.agent/tasks/state.json"), start);
-    debouncer.record(Path::new("/repo/.agent/ontology.yml"), start);
+    debouncer.record(Path::new("/repo/CONVENTIONS.md"), start);
     debouncer.record(
         Path::new("/repo/.agent/tasks/state.json"),
         start + Duration::from_millis(10),
@@ -109,7 +109,7 @@ fn distinct_files_in_window_report_each_uri_once() {
         .poll(start + DEBOUNCE_WINDOW + Duration::from_millis(1))
         .expect("the window elapsed");
     // Two distinct URIs, each once. Ordering is stable by the enum order.
-    assert_eq!(report, vec![ResourceUri::State, ResourceUri::Ontology]);
+    assert_eq!(report, vec![ResourceUri::State, ResourceUri::Conventions]);
 }
 
 #[test]
@@ -148,10 +148,10 @@ fn a_new_window_opens_after_a_flush() {
 
     // A later change opens a fresh window and flushes on its own schedule.
     let later = start + Duration::from_secs(1);
-    debouncer.record(Path::new("/repo/.agent/ontology.yml"), later);
+    debouncer.record(Path::new("/repo/CONVENTIONS.md"), later);
     assert!(debouncer.poll(later + Duration::from_millis(10)).is_none());
     let second = debouncer.poll(later + DEBOUNCE_WINDOW + Duration::from_millis(1));
-    assert_eq!(second, Some(vec![ResourceUri::Ontology]));
+    assert_eq!(second, Some(vec![ResourceUri::Conventions]));
 }
 
 #[test]
@@ -171,7 +171,6 @@ fn ignored_paths_do_not_open_a_window() {
 fn every_resource_has_its_stable_public_uri() {
     assert_eq!(ResourceUri::State.as_str(), "truenorth://state");
     assert_eq!(ResourceUri::Cockpit.as_str(), "truenorth://cockpit");
-    assert_eq!(ResourceUri::Ontology.as_str(), "truenorth://ontology");
     assert_eq!(ResourceUri::Conventions.as_str(), "truenorth://conventions");
     assert_eq!(ResourceUri::Adr.as_str(), "truenorth://adr");
 }
@@ -196,15 +195,13 @@ fn worker_ignores_backend_errors_and_notifies_for_the_next_change() {
         .send(Ok(notify::Event::new(notify::EventKind::Any)
             .add_path(Path::new("/repo/.agent/tasks/state.json").to_path_buf())
             .add_path(Path::new("/repo/src/unrelated.rs").to_path_buf())
-            .add_path(
-                Path::new("/repo/.agent/ontology.yml").to_path_buf(),
-            )))
+            .add_path(Path::new("/repo/CONVENTIONS.md").to_path_buf())))
         .expect("send change");
 
     let report = report_rx
         .recv_timeout(Duration::from_secs(5))
         .expect("worker notification");
-    assert_eq!(report, vec![ResourceUri::State, ResourceUri::Ontology]);
+    assert_eq!(report, vec![ResourceUri::State, ResourceUri::Conventions]);
     worker.join().expect("worker exits after callback");
 }
 
