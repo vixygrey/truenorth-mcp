@@ -94,15 +94,11 @@ fn bootstrap_creates_language_agnostic_workspace_and_copies_assets() {
     let repo = TempDir::new().expect("project");
     let bundle = skill_bundle();
 
-    let result = bootstrap_project(
-        repo.path(),
-        Some("generic"),
-        bundle.path(),
-        &["visual".to_string()],
-    )
-    .expect("bootstrap");
+    let result =
+        bootstrap_project(repo.path(), bundle.path(), &["visual".to_string()]).expect("bootstrap");
 
-    assert_eq!(result["profile"], "generic");
+    assert!(result.get("profile").is_none());
+    assert!(!repo.path().join(".agent/profile.yml").exists());
     assert!(repo.path().join(".agent/layout.yml").is_file());
     assert!(repo.path().join(".agent/workspace-manifest.yml").is_file());
     assert!(repo.path().join("specs/adr/.gitkeep").is_file());
@@ -149,7 +145,7 @@ fn bootstrap_defaults_to_core_skills_only() {
     let repo = TempDir::new().expect("project");
     let bundle = skill_bundle();
 
-    bootstrap_project(repo.path(), Some("generic"), bundle.path(), &[]).expect("bootstrap");
+    bootstrap_project(repo.path(), bundle.path(), &[]).expect("bootstrap");
 
     assert!(
         repo.path()
@@ -166,7 +162,7 @@ fn bootstrap_rejects_an_owned_target_without_writing() {
     fs::write(repo.path().join("AGENTS.md"), "human owned\n").expect("existing target");
 
     let error =
-        bootstrap_project(repo.path(), None, bundle.path(), &[]).expect_err("must reject conflict");
+        bootstrap_project(repo.path(), bundle.path(), &[]).expect_err("must reject conflict");
 
     assert!(error.contains("AGENTS.md"));
     assert_eq!(
@@ -183,8 +179,7 @@ fn bootstrap_rejects_invalid_skill_source_without_writing() {
     let source = TempDir::new().expect("source");
     fs::create_dir(source.path().join("other")).expect("source dir");
 
-    let error =
-        bootstrap_project(repo.path(), None, source.path(), &[]).expect_err("must reject source");
+    let error = bootstrap_project(repo.path(), source.path(), &[]).expect_err("must reject source");
 
     assert!(error.contains("bundle/current.json"));
     assert!(!repo.path().join(".agent").exists());
@@ -204,7 +199,7 @@ fn bootstrap_rejects_symlinked_skill_source_without_writing() {
     symlink(Path::new("/tmp"), &linked).expect("symlink");
 
     let error =
-        bootstrap_project(repo.path(), None, bundle.path(), &[]).expect_err("must reject symlink");
+        bootstrap_project(repo.path(), bundle.path(), &[]).expect_err("must reject symlink");
 
     assert!(error.contains("regular file"));
     assert!(!repo.path().join(".agent").exists());
@@ -215,13 +210,8 @@ fn bootstrap_rejects_unknown_skill_set_before_writing() {
     let repo = TempDir::new().expect("project");
     let bundle = skill_bundle();
 
-    let error = bootstrap_project(
-        repo.path(),
-        Some("generic"),
-        bundle.path(),
-        &["missing".to_string()],
-    )
-    .expect_err("unknown skill set");
+    let error = bootstrap_project(repo.path(), bundle.path(), &["missing".to_string()])
+        .expect_err("unknown skill set");
 
     assert!(error.contains("unknown skill set `missing`"));
     assert!(!repo.path().join(".agent").exists());
@@ -253,7 +243,7 @@ fn bootstrap_requires_the_using_truenorth_skill_before_writing() {
     )
     .expect("rewrite manifest");
 
-    let error = bootstrap_project(repo.path(), None, bundle.path(), &[])
+    let error = bootstrap_project(repo.path(), bundle.path(), &[])
         .expect_err("required using-truenorth skill");
 
     assert!(error.contains("skills/using-truenorth/SKILL.md"));
@@ -269,8 +259,8 @@ fn fresh_target_validation_names_every_conflicting_owned_path() {
     fs::write(repo.path().join("CONVENTIONS.md"), "owned\n").expect("docs conflict");
 
     let bundle = skill_bundle();
-    let error = bootstrap_project(repo.path(), None, bundle.path(), &[])
-        .expect_err("fresh target conflicts");
+    let error =
+        bootstrap_project(repo.path(), bundle.path(), &[]).expect_err("fresh target conflicts");
 
     assert!(error.contains(".agent"));
     assert!(error.contains("skills"));
@@ -285,7 +275,7 @@ fn bootstrap_emits_executable_git_hooks_and_records_their_mode() {
     use std::os::unix::fs::PermissionsExt;
     let repo = TempDir::new().expect("project");
     let bundle = skill_bundle();
-    bootstrap_project(repo.path(), Some("generic"), bundle.path(), &[]).expect("bootstrap");
+    bootstrap_project(repo.path(), bundle.path(), &[]).expect("bootstrap");
     let manifest = WorkspaceManifest::read_optional(repo.path())
         .expect("read manifest")
         .expect("manifest");

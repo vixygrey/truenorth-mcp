@@ -33,7 +33,7 @@ function createPackedWrapperFixture(platformPackage, prefix = 'tn-packed-mcp-') 
     );
 
     const wrapper = path.join(install, 'node_modules', 'truenorth-mcp', 'bin', 'truenorth.js');
-    runWrapper(wrapper, ['init', '--profile', 'generic'], project);
+    runWrapper(wrapper, ['init'], project);
     runWrapper(wrapper, ['--check-config'], project);
     runGit(['init'], project);
     runGit(['config', 'user.email', 'artifact-smoke@example.com'], project);

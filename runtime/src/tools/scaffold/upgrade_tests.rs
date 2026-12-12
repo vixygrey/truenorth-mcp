@@ -7,7 +7,6 @@ use tempfile::TempDir;
 use super::{
     adopt_exact, apply_workspace_upgrade, desired_files, plan_workspace_upgrade, target_skill_sets,
 };
-use crate::engine::profile;
 use crate::engine::workspace_upgrade::bundle::PackageBundle;
 use crate::engine::workspace_upgrade::manifest::{
     BUNDLE_SCHEMA_VERSION, BundleFile, BundleManifest, MANIFEST_VERSION, ManagedFile, SkillSet,
@@ -133,15 +132,14 @@ fn legacy_or_empty_selection_adopts_all_bundle_skill_sets() {
 }
 
 #[test]
-fn desired_files_combines_selected_bundle_files_with_profile_scaffold() {
+fn desired_files_combines_selected_bundle_files_with_the_scaffold() {
     let fixture = bundle_with_supported_from(Vec::new());
     let bundle = PackageBundle::load(fixture.path()).expect("load bundle");
-    let desired =
-        desired_files(&bundle, profile::GENERIC, &["core".to_string()]).expect("desired files");
+    let desired = desired_files(&bundle, &["core".to_string()]).expect("desired files");
 
     assert_eq!(desired["skills/core-skill/SKILL.md"].bytes, b"core\n");
     assert!(!desired.contains_key("skills/visual-skill/SKILL.md"));
-    assert_eq!(desired[".agent/profile.yml"].bytes, b"profile: generic\n");
+    assert!(!desired.contains_key(".agent/profile.yml"));
     assert!(desired.contains_key("AGENTS.md"));
 }
 
@@ -209,7 +207,7 @@ fn apply_rejects_dirty_git_workspace_without_overwriting_scaffold() {
     }
     let repo = TempDir::new().expect("repo");
     let fixture = bundle_with_supported_from(Vec::new());
-    super::super::scaffold_project(repo.path(), profile::GENERIC).expect("valid scaffold");
+    super::super::scaffold_project(repo.path()).expect("valid scaffold");
     let state = repo.path().join(".agent/tasks/state.json");
     fs::write(&state, "phase: discover\nlocal: keep\n").expect("local state");
     let before = fs::read(&state).expect("state before");

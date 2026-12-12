@@ -1,7 +1,7 @@
 'use strict';
 
 async function bootstrap(ctx) {
-  await ctx.cli(['init', '--profile', 'issue-per-task', '--bundle-dir', `${ctx.repoRoot}/npm`]);
+  await ctx.cli(['init', '--bundle-dir', `${ctx.repoRoot}/npm`]);
   // Commit the gate commands, so every TDD step and the verify gate run them (#692, #693).
   ctx.mutate(
     '.agent/config/gates.yml',

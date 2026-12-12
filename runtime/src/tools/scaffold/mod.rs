@@ -7,8 +7,7 @@
 //! scaffold: no `Cargo.toml`, no `package.json`, no source tree (Requirement 5.4).
 //!
 //! The scaffold is non-destructive: an existing target path is left unchanged and a skip
-//! message names it (Requirement 5.12). An unknown profile name makes no file change and
-//! returns an error naming the value and the known names (Requirement 5.2).
+//! message names it (Requirement 5.12).
 //!
 //! Requirements: 5.1 to 5.12. Design: agent-workspace-profiles §5.
 
@@ -23,7 +22,6 @@ use serde::Deserialize;
 use crate::engine::agent_ws::{
     ObservedFile, WritePrecondition, write_repo_seed, write_under_agent_if_unchanged,
 };
-use crate::engine::profile::{self, Profile};
 use crate::server::TrueNorthServer;
 use crate::tools::hooks::{commit_msg_hook, post_merge_hook};
 use crate::tools::mutation_error::{mutation_error, write_error};
@@ -45,15 +43,17 @@ use templates::{
 /// (Requirement 5.7).
 const HOOKS_PATH_COMMAND: &str = "git config core.hooksPath .githooks";
 
-/// The maximum length of the profile name argument (Requirement 5.1).
-const MAX_PROFILE_NAME: usize = 64;
-
+/// The error for a call that still passes the removed `profile` argument.
+const PROFILE_REMOVED: &str = "the `profile` argument was removed in TrueNorth-MCP 3.0.0, \
+which has one workflow. Call truenorth_scaffold_project with no arguments.";
 /// The `truenorth_scaffold_project` input contract (design §5).
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct ScaffoldArgs {
-    /// The methodology profile name (1 to 64 chars). Absent uses issue-per-task (R5.1).
+    /// The removed methodology profile. Hidden from the schema and accepted only so a
+    /// caller that still sends it gets a clear error instead of a silent default.
     #[serde(default)]
-    pub profile: Option<String>,
+    #[schemars(skip)]
+    pub profile: Option<serde_json::Value>,
 }
 
 /// One emission outcome: a written path or a skipped path (Requirement 5.12).
@@ -69,7 +69,7 @@ pub enum Emission {
 impl TrueNorthServer {
     /// Seed a new project's `.agent/` tree and root workflow conventions.
     #[tool(
-        description = "Scaffold a new project's .agent/ tree, cockpit seeds, and root workflow docs for a methodology profile."
+        description = "Scaffold a new project's .agent/ tree, cockpit seeds, and root workflow docs."
     )]
     pub async fn truenorth_scaffold_project(
         &self,
@@ -78,12 +78,12 @@ impl TrueNorthServer {
     ) -> Result<CallToolResult, ErrorData> {
         let args = params.0;
 
-        // Resolve the profile. Absent uses issue-per-task; an unknown name makes no file
-        // change and returns an error naming the value and the known names (R5.1, R5.2).
-        let profile = resolve_scaffold_profile(args.profile.as_deref())?;
+        if args.profile.is_some() {
+            return Err(ErrorData::invalid_params(PROFILE_REMOVED, None));
+        }
 
         let permit = self.ctx.mutations.begin().await.map_err(mutation_error)?;
-        let plan = plan_scaffold(&self.ctx.repo_root, profile)?;
+        let plan = plan_scaffold(&self.ctx.repo_root)?;
         let emissions = plan.emissions();
         let changes = plan
             .writes()
@@ -97,7 +97,6 @@ impl TrueNorthServer {
             vec![ContentBlock::text(
                 receipt::attach(
                     result_json(
-                        profile,
                         &emissions,
                         crate::engine::gates_config::resolve(
                             &self.ctx.repo_root,
@@ -119,32 +118,6 @@ impl TrueNorthServer {
     }
 }
 
-/// Resolve the profile for the scaffold (Requirements 5.1, 5.2).
-///
-/// An absent name uses issue-per-task. A name longer than 64 chars or outside the five
-/// built-ins returns an error and makes no file change.
-pub(super) fn resolve_scaffold_profile(name: Option<&str>) -> Result<Profile, ErrorData> {
-    let Some(name) = name else {
-        return Ok(profile::ISSUE_PER_TASK);
-    };
-    let len = name.chars().count();
-    if !(1..=MAX_PROFILE_NAME).contains(&len) {
-        return Err(ErrorData::invalid_params(
-            format!("`profile` must be 1 to {MAX_PROFILE_NAME} characters when supplied"),
-            None,
-        ));
-    }
-    profile::by_name(name).ok_or_else(|| {
-        ErrorData::invalid_params(
-            format!(
-                "unknown profile `{name}`. The known profiles are: epic-based, \
-                 issue-per-task, kanban, milestone-based, generic."
-            ),
-            None,
-        )
-    })
-}
-
 /// One deterministic source file emitted by the scaffold and CLI workspace manager.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ScaffoldSource {
@@ -155,11 +128,10 @@ pub struct ScaffoldSource {
     pub mode: &'static str,
 }
 
-/// Build the complete profile-specific generated workspace file set.
-pub fn scaffold_sources(profile: Profile) -> Vec<ScaffoldSource> {
+/// Build the complete generated workspace file set.
+pub fn scaffold_sources() -> Vec<ScaffoldSource> {
     let mut files = vec![
         source(".agent/layout.yml", layout_contract()),
-        source(".agent/profile.yml", format!("profile: {}\n", profile.name)),
         source(
             ".agent/config/rules.yml",
             "version: 2\n# Runtime configuration.\n# Token estimates use ceil(characters / 4). Oversized tool responses fail without truncation.\nruntime:\n  token_caps:\n    tool_payload_tokens: 4000\n",
@@ -171,50 +143,22 @@ pub fn scaffold_sources(profile: Profile) -> Vec<ScaffoldSource> {
         source(".agent/memories/glossary.md", "# Glossary\n"),
         source(".agent/product/scope.md", "# Product scope\n"),
     ];
-    files.extend(
-        profile
-            .starter_files
-            .iter()
-            .map(|starter| source(format!(".agent/{starter}"), starter_seed(starter))),
-    );
+    files.push(source(
+        ".agent/tasks/backlog.yml",
+        starter_seed("tasks/backlog.yml"),
+    ));
     files.extend([
-        source("AGENTS.md", agents_md(profile)),
-        source("CONVENTIONS.md", conventions_md(profile)),
-        executable_source(".githooks/commit-msg", commit_msg_hook(profile)),
-        executable_source(".githooks/post-merge", post_merge_hook(profile)),
+        source("AGENTS.md", agents_md()),
+        source("CONVENTIONS.md", conventions_md()),
+        executable_source(".githooks/commit-msg", commit_msg_hook()),
+        executable_source(".githooks/post-merge", post_merge_hook()),
         source(".github/commit-template.md", COMMIT_TEMPLATE),
         source(".github/pull-request-template.md", PULL_REQUEST_TEMPLATE),
-        source(".github/ISSUE_TEMPLATE/bug.md", bug_form(profile)),
-        source(".github/ISSUE_TEMPLATE/feature.md", feature_form(profile)),
+        source(".github/ISSUE_TEMPLATE/bug.md", bug_form()),
+        source(".github/ISSUE_TEMPLATE/feature.md", feature_form()),
         source(".github/ISSUE_TEMPLATE/config.yml", ISSUE_TEMPLATE_CONFIG),
     ]);
     files
-}
-
-/// The generated files whose content differs between two profiles, sorted (issue #680).
-///
-/// These are the files that change when a workspace moves from one profile to the other.
-/// `.agent/profile.yml` is excluded, because it names the profile and is the source a
-/// comparison reads.
-pub fn profile_templated_paths(from: Profile, to: Profile) -> Vec<String> {
-    let bodies = |profile| -> std::collections::BTreeMap<String, String> {
-        scaffold_sources(profile)
-            .into_iter()
-            .map(|source| (source.path, source.body))
-            .collect()
-    };
-    let (from, to) = (bodies(from), bodies(to));
-    let mut paths: std::collections::BTreeSet<&String> = from
-        .iter()
-        .filter(|(path, body)| to.get(*path) != Some(*body))
-        .map(|(path, _)| path)
-        .collect();
-    paths.extend(to.keys().filter(|path| !from.contains_key(*path)));
-    paths
-        .into_iter()
-        .filter(|path| path.as_str() != ".agent/profile.yml")
-        .cloned()
-        .collect()
 }
 
 fn source(path: impl Into<String>, body: impl Into<String>) -> ScaffoldSource {
@@ -327,9 +271,9 @@ impl ScaffoldPlan {
     }
 }
 
-fn plan_scaffold(repo_root: &Path, profile: Profile) -> Result<ScaffoldPlan, ErrorData> {
+fn plan_scaffold(repo_root: &Path) -> Result<ScaffoldPlan, ErrorData> {
     let mut emissions = Vec::new();
-    for source in scaffold_sources(profile) {
+    for source in scaffold_sources() {
         let destination = if let Some(relative) = source.path.strip_prefix(".agent/") {
             let target = repo_root.join(".agent").join(relative);
             let (existing, observed) = ObservedFile::read_string(&target).map_err(|error| {
@@ -357,11 +301,8 @@ fn plan_scaffold(repo_root: &Path, profile: Profile) -> Result<ScaffoldPlan, Err
 }
 
 /// Emit all existing-project scaffold targets and return their write outcomes.
-pub(super) fn scaffold_project(
-    repo_root: &Path,
-    profile: Profile,
-) -> Result<Vec<Emission>, ErrorData> {
-    let plan = plan_scaffold(repo_root, profile)?;
+pub(super) fn scaffold_project(repo_root: &Path) -> Result<Vec<Emission>, ErrorData> {
+    let plan = plan_scaffold(repo_root)?;
     let emissions = plan.emissions();
     plan.commit(repo_root)?;
     Ok(emissions)
@@ -376,11 +317,7 @@ fn receipt_error(error: String) -> ErrorData {
 /// the gates file and never suggests a command, because the project chooses its command.
 const VERIFY_GATE_NEXT_STEP: &str = "Add `verify: <this project's verify or test command>` to .agent/config/gates.yml and commit it, so every client and CI job runs the same command. TRUENORTH_VERIFY_CMD overrides it for one client.";
 
-pub(super) fn result_json(
-    profile: Profile,
-    emissions: &[Emission],
-    verify_configured: bool,
-) -> serde_json::Value {
+pub(super) fn result_json(emissions: &[Emission], verify_configured: bool) -> serde_json::Value {
     let wrote: Vec<&str> = emissions
         .iter()
         .filter_map(|e| match e {
@@ -396,7 +333,6 @@ pub(super) fn result_json(
         })
         .collect();
     serde_json::json!({
-        "profile": profile.name,
         "wrote": wrote,
         "skipped": skipped,
         // The scaffold prints this command for the human to run; it never runs it (R5.7).

@@ -3,10 +3,9 @@
 //! These are pure functions and constants that produce the seed bytes for the `.agent/`
 //! tree, the root docs, and the `.github/` templates. They hold no orchestration or file
 //! I/O; the parent module wires them to the write guard. Keeping them here holds the
-//! scaffold orchestration under the size guidance and isolates the profile-templated
-//! content in one place (Requirement 5.5, 5.8, 5.9, 5.10, 5.11).
-
-use crate::engine::profile::{GroupingVocab, Profile};
+//! scaffold orchestration under the size guidance and keeps the generated content in one
+//! place (Requirement 5.5, 5.8, 5.9, 5.10, 5.11).
+use crate::engine::workflow::GROUP_KIND;
 
 /// The language-agnostic layout contract seeded at `.agent/layout.yml`.
 pub(super) fn layout_contract() -> String {
@@ -23,13 +22,13 @@ areas:
     .to_string()
 }
 
-/// The methodology-neutral state cockpit shared by every profile.
+/// The seeded state cockpit.
 pub(super) const STATE_SEED: &str = "{\n  \"phase\": \"discover\",\n  \"active_flow\": null,\n  \"active_task\": null,\n  \"active_group\": null,\n  \"handoff\": {\n    \"next_skill\": null,\n    \"last_step_completed\": null,\n    \"context\": null,\n    \"open_decisions\": [],\n    \"required_reading\": [],\n    \"group_id\": null,\n    \"artifacts_summary\": null,\n    \"git_context\": null\n  }\n}\n";
 
 /// The empty methodology-neutral execution-status cockpit.
 pub(super) const EXECUTION_STATUS_SEED: &str = "tasks: {}\ngroups: {}\ndevelopment_status: {}\n";
 
-/// The seed body for a profile starter file.
+/// The seed body for a starter file.
 pub(super) fn starter_seed(rel: &str) -> String {
     match rel {
         "tasks/release-plan.json" => "{\n  \"tasks\": []\n}\n".to_string(),
@@ -38,11 +37,10 @@ pub(super) fn starter_seed(rel: &str) -> String {
     }
 }
 
-/// The root `AGENTS.md`, wired to `.agent/` and templated per profile (Requirement 5.5).
-pub(super) fn agents_md(profile: Profile) -> String {
-    format!(
+/// The root `AGENTS.md`, wired to `.agent/` (Requirement 5.5).
+pub(super) fn agents_md() -> String {
+    String::from(
         "# Agent workspace\n\n\
-         This project uses the `{}` methodology profile.\n\n\
          The machine-facing workspace is `.agent/`. The runtime reads, watches, and writes\n\
          only under `.agent/`. Human-authored narrative lives under `specs/`.\n\n\
          - Cockpit state: `.agent/tasks/`\n\
@@ -56,26 +54,21 @@ pub(super) fn agents_md(profile: Profile) -> String {
          centralized policy enforcement are unsupported.\n\n\
          See the canonical operating model:\n\
          https://github.com/vixygrey/truenorth-mcp#operating-model\n",
-        profile.name
     )
 }
 
-/// The root `CONVENTIONS.md`, wired to `.agent/` and templated per profile.
-pub(super) fn conventions_md(profile: Profile) -> String {
+/// The root `CONVENTIONS.md`, wired to `.agent/`.
+pub(super) fn conventions_md() -> String {
     format!(
         "# Conventions\n\n\
-         Methodology profile: `{}`.\n\n\
-         Commits are atomic and follow Conventional Commits. The grouping key for a task\n\
-         is `{}`.\n\n\
-         Backlog ownership is independent of methodology. `.agent/tasks/backlog.yml`\n\
-         declares local or external ownership. The runtime does not contact external\n\
-         trackers by default.\n",
-        profile.name,
-        grouping_label(profile.vocab),
+         Commits are atomic, follow Conventional Commits, and reference an issue or ticket\n\
+         id. A task's optional grouping key is `{GROUP_KIND}`.\n\n\
+         `.agent/tasks/backlog.yml` declares local or external backlog ownership. The\n\
+         runtime does not contact external trackers by default.\n",
     )
 }
 
-/// The neutral commit-message template, identical for every profile (Requirement 5.8).
+/// The commit-message template (Requirement 5.8).
 pub(super) const COMMIT_TEMPLATE: &str = "\
 # type(scope): description
 #
@@ -83,7 +76,7 @@ pub(super) const COMMIT_TEMPLATE: &str = "\
 # type is one of: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert.
 ";
 
-/// The neutral pull-request template, identical for every profile (Requirement 5.8).
+/// The pull-request template (Requirement 5.8).
 pub(super) const PULL_REQUEST_TEMPLATE: &str = "\
 ## Summary
 
@@ -103,50 +96,22 @@ contact_links:
     about: Ask a question here.
 ";
 
-/// The bug issue form, generic and profile-aware (Requirements 5.9, 5.10, 5.11).
-pub(super) fn bug_form(profile: Profile) -> String {
+/// The bug issue form (Requirements 5.9, 5.10, 5.11).
+pub(super) fn bug_form() -> String {
     let mut form = String::from(
         "---\nname: Bug report\nabout: Report a bug\nlabels: bug\n---\n\n\
          ## What happened\n\n## Steps to reproduce\n\n## Expected behavior\n\n",
     );
-    push_grouping_and_id_fields(&mut form, profile);
+    form.push_str("## Issue or ticket id\n\n");
     form
 }
 
-/// The feature issue form, generic and profile-aware (Requirements 5.9, 5.10, 5.11).
-pub(super) fn feature_form(profile: Profile) -> String {
+/// The feature issue form (Requirements 5.9, 5.10, 5.11).
+pub(super) fn feature_form() -> String {
     let mut form = String::from(
         "---\nname: Feature request\nabout: Request a feature\nlabels: enhancement\n---\n\n\
          ## Problem\n\n## Proposed solution\n\n",
     );
-    push_grouping_and_id_fields(&mut form, profile);
+    form.push_str("## Issue or ticket id\n\n");
     form
-}
-
-/// Append the profile-conditional grouping and issue-id fields to an issue form.
-///
-/// A grouping field appears when the profile vocabulary is epic or milestone
-/// (Requirement 5.11). The issue-id field is omitted when the profile does not require an
-/// id (kanban and generic), matching the commit-msg hook (Requirement 5.11).
-fn push_grouping_and_id_fields(form: &mut String, profile: Profile) {
-    if matches!(
-        profile.vocab,
-        GroupingVocab::Epic | GroupingVocab::Milestone
-    ) {
-        form.push_str(&format!("## {} id\n\n", grouping_label(profile.vocab)));
-    }
-    if profile.require_issue_id {
-        form.push_str("## Issue or ticket id\n\n");
-    }
-}
-
-/// The human-facing label for a profile's grouping vocabulary.
-fn grouping_label(vocab: GroupingVocab) -> &'static str {
-    match vocab {
-        GroupingVocab::Epic => "epic",
-        GroupingVocab::Sprint => "sprint",
-        GroupingVocab::Milestone => "milestone",
-        GroupingVocab::Ticket => "ticket",
-        GroupingVocab::None => "none",
-    }
 }

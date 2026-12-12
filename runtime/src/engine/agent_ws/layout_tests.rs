@@ -26,7 +26,6 @@ fn seed_valid_layout() -> TempDir {
                 }
                 let contents = match entry {
                     "layout.yml" => "version: \"1\"\n",
-                    "profile.yml" => "profile: issue-per-task\n",
                     _ => "seed\n",
                 };
                 fs::write(&path, contents).expect("write file entry");

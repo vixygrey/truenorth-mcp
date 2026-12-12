@@ -90,9 +90,8 @@ fn resolve_errors_on_a_broken_config() {
 /// The required `.agent/` layout entries, mirroring `agent_ws::REQUIRED_ENTRIES`. Seeded
 /// as directories (no extension in the tuple's `dir` flag) or files.
 const LAYOUT_DIRS: [&str; 4] = ["config", "spec", "tasks", "memories"];
-const LAYOUT_FILES: [&str; 7] = [
+const LAYOUT_FILES: [&str; 6] = [
     "layout.yml",
-    "profile.yml",
     "config/rules.yml",
     "spec/requirements.md",
     "tasks/state.json",

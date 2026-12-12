@@ -22,15 +22,13 @@ use truenorth_mcp::engine::gates_config::{
 };
 use truenorth_mcp::engine::git_hooks;
 use truenorth_mcp::engine::mutation::acquire_worktree_lease;
-use truenorth_mcp::engine::profile;
 use truenorth_mcp::engine::workspace_upgrade::bundle::PackageBundle;
-use truenorth_mcp::engine::workspace_upgrade::manifest::WorkspaceManifest;
 use truenorth_mcp::engine::{adapters, edit_check, edit_payload};
 use truenorth_mcp::tools::scaffold::{
-    apply_workspace_upgrade, bootstrap_project, plan_workspace_upgrade, profile_templated_paths,
+    apply_workspace_upgrade, bootstrap_project, plan_workspace_upgrade,
 };
 
-const USAGE: &str = "usage: truenorth-mcp [--version | --check-config [--strict] | init --bundle-dir <path> [--profile <name>] [--harness <name>]... | upgrade [--check] --bundle-dir <path> | migrate-cockpit-json (--check | --resume | --rollback) | skills list --bundle-dir <path> | check-commit [<message-file>] | check-edit (--payload <harness> | <path>...) | adapters print <harness> | adapters install [--check] <harness>...]";
+const USAGE: &str = "usage: truenorth-mcp [--version | --check-config [--strict] | init --bundle-dir <path> [--harness <name>]... | upgrade [--check] --bundle-dir <path> | migrate-cockpit-json (--check | --resume | --rollback) | skills list --bundle-dir <path> | check-commit [<message-file>] | check-edit (--payload <harness> | <path>...) | adapters print <harness> | adapters install [--check] <harness>...]";
 
 /// The operation requested by the process arguments.
 #[derive(Debug, PartialEq, Eq)]
@@ -46,8 +44,6 @@ pub enum Mode {
     },
     /// Seed a fresh project from an explicit package bundle before MCP startup.
     Init {
-        /// Optional methodology profile.
-        profile: Option<String>,
         /// Root of the installed package, containing `bundle/` and `skills/`.
         bundle_dir: PathBuf,
         /// Harnesses whose edit-check adapters to install after seeding.
@@ -178,11 +174,7 @@ pub fn print_version() {
 ///
 /// With `harnesses`, the adapters are planned before seeding, so a conflicting target fails
 /// initialization before anything is written, and installed after seeding succeeds.
-pub fn init(
-    profile: Option<String>,
-    harnesses: Vec<edit_payload::Harness>,
-    bundle_dir: PathBuf,
-) -> ExitCode {
+pub fn init(harnesses: Vec<edit_payload::Harness>, bundle_dir: PathBuf) -> ExitCode {
     let repo_root = match std::env::current_dir() {
         Ok(path) => path,
         Err(error) => {
@@ -194,7 +186,7 @@ pub fn init(
         Ok(plans) => plans,
         Err(code) => return code,
     };
-    match bootstrap_project(&repo_root, profile.as_deref(), &bundle_dir, &[]) {
+    match bootstrap_project(&repo_root, &bundle_dir, &[]) {
         Ok(mut result) => {
             if !plans.is_empty() {
                 if let Err(error) = adapters::apply_install(&repo_root, &plans) {
@@ -217,7 +209,6 @@ pub fn init(
 
 /// Parse the bootstrap command without accepting ambiguous or repeated options.
 fn parse_init(args: &[String]) -> Result<Mode, String> {
-    let mut profile = None;
     let mut bundle_dir = None;
     let mut harnesses = Vec::new();
     let mut index = 0;
@@ -226,7 +217,6 @@ fn parse_init(args: &[String]) -> Result<Mode, String> {
             return Err(USAGE.to_string());
         };
         match args[index].as_str() {
-            "--profile" if profile.is_none() => profile = Some(value.clone()),
             "--bundle-dir" if bundle_dir.is_none() => bundle_dir = Some(PathBuf::from(value)),
             "--harness" => harnesses.push(parse_harness(value)?),
             _ => return Err(USAGE.to_string()),
@@ -237,7 +227,6 @@ fn parse_init(args: &[String]) -> Result<Mode, String> {
         return Err(USAGE.to_string());
     };
     Ok(Mode::Init {
-        profile,
         bundle_dir,
         harnesses,
     })
@@ -609,7 +598,6 @@ struct DiagnosticReport {
     platform: PlatformReport,
     repository_root: RepositoryRootReport,
     layout: CheckReport,
-    profile: ProfileReport,
     backlog: CheckReport,
     features: FeaturesReport,
     token_caps: TokenCapsReport,
@@ -637,7 +625,6 @@ impl DiagnosticReport {
                     platform: PlatformReport::current(),
                     repository_root: RepositoryRootReport::ok(path.clone()),
                     layout: layout_report(&path),
-                    profile: profile_report(&path, strict),
                     backlog: backlog_report(&path),
                     features: features_report(&path),
                     token_caps: token_caps_report(&path),
@@ -654,7 +641,6 @@ impl DiagnosticReport {
                 platform: PlatformReport::current(),
                 repository_root: RepositoryRootReport::error(error.to_string()),
                 layout: CheckReport::skipped("repository root could not be resolved"),
-                profile: ProfileReport::skipped("repository root could not be resolved"),
                 backlog: CheckReport::skipped("repository root could not be resolved"),
                 features: FeaturesReport::skipped("repository root could not be resolved"),
                 token_caps: TokenCapsReport::skipped("repository root could not be resolved"),
@@ -681,7 +667,6 @@ impl DiagnosticReport {
             let message = match *name {
                 "repository_root" => error(&self.repository_root.error),
                 "layout" => error(&self.layout.error),
-                "profile" => error(&self.profile.error),
                 "backlog" => error(&self.backlog.error),
                 "features" => error(&self.features.error),
                 "token_caps" => error(&self.token_caps.error),
@@ -702,7 +687,7 @@ impl DiagnosticReport {
     /// Record the name of every section that fails the check.
     ///
     /// Readiness reads this list, so the exit code and the reported names cannot disagree.
-    /// The profile section passes when it is skipped; every other section must be `ok`.
+    /// Every section must be `ok`.
     fn with_failed_checks(mut self) -> Self {
         let rules_failed = self
             .rules_config
@@ -711,7 +696,6 @@ impl DiagnosticReport {
         self.failed_checks = [
             ("repository_root", self.repository_root.status != Status::Ok),
             ("layout", self.layout.status != Status::Ok),
-            ("profile", self.profile.status == Status::Error),
             ("backlog", self.backlog.status != Status::Ok),
             ("features", self.features.status != Status::Ok),
             ("token_caps", self.token_caps.status != Status::Ok),
@@ -852,141 +836,6 @@ fn layout_report(root: &std::path::Path) -> CheckReport {
             "Restore the named .agent layout entry or scaffold the project with truenorth_scaffold_project.",
         ),
     }
-}
-
-/// Whether `.agent/profile.yml` and the workspace manifest name the same profile (#680).
-///
-/// The runtime follows `profile.yml`, while the generated hooks and docs follow the
-/// profile the manifest records. A mismatch warns by default and fails under `--strict`.
-#[derive(Debug, Serialize)]
-struct ProfileReport {
-    status: Status,
-    /// The profile `.agent/profile.yml` resolves to.
-    active: Option<&'static str>,
-    /// The profile `.agent/workspace-manifest.yml` records, when a manifest exists.
-    manifest: Option<String>,
-    /// Generated files that may still follow the recorded profile.
-    stale_files: Vec<String>,
-    warning: Option<ErrorReport>,
-    error: Option<ErrorReport>,
-    reason: Option<&'static str>,
-}
-
-const PROFILE_MISMATCH_REMEDIATION: &str = "Run `truenorth-mcp upgrade --check`, then `truenorth-mcp upgrade`, to regenerate these files for the profile in .agent/profile.yml. To keep the recorded profile instead, set .agent/profile.yml back to it.";
-
-impl ProfileReport {
-    fn ok(active: &'static str, manifest: Option<String>) -> Self {
-        Self {
-            status: Status::Ok,
-            active: Some(active),
-            manifest,
-            stale_files: Vec::new(),
-            warning: None,
-            error: None,
-            reason: None,
-        }
-    }
-
-    /// A consistency finding: a warning by default, an error under `--strict`.
-    fn finding(
-        strict: bool,
-        active: &'static str,
-        manifest: Option<String>,
-        stale_files: Vec<String>,
-        finding: ErrorReport,
-    ) -> Self {
-        let (status, warning, error) = if strict {
-            (Status::Error, None, Some(finding))
-        } else {
-            (Status::Ok, Some(finding), None)
-        };
-        Self {
-            status,
-            active: Some(active),
-            manifest,
-            stale_files,
-            warning,
-            error,
-            reason: None,
-        }
-    }
-
-    fn unresolved(message: String) -> Self {
-        Self {
-            status: Status::Error,
-            active: None,
-            manifest: None,
-            stale_files: Vec::new(),
-            warning: None,
-            error: Some(ErrorReport::new(
-                message,
-                "Set .agent/profile.yml to `profile: <name>` with a built-in profile name.",
-            )),
-            reason: None,
-        }
-    }
-
-    fn skipped(reason: &'static str) -> Self {
-        Self {
-            status: Status::Skipped,
-            active: None,
-            manifest: None,
-            stale_files: Vec::new(),
-            warning: None,
-            error: None,
-            reason: Some(reason),
-        }
-    }
-}
-
-fn profile_report(root: &std::path::Path, strict: bool) -> ProfileReport {
-    let active = match profile::resolve_active(root) {
-        Ok(active) => active,
-        Err(error) => return ProfileReport::unresolved(error.to_string()),
-    };
-    let recorded = match WorkspaceManifest::read_optional(root) {
-        Ok(None) => return ProfileReport::ok(active.name, None),
-        Ok(Some(manifest)) => manifest.profile,
-        Err(error) => {
-            return ProfileReport::finding(
-                strict,
-                active.name,
-                None,
-                Vec::new(),
-                ErrorReport::new(
-                    format!("could not read the workspace manifest to compare profiles: {error}"),
-                    "Fix the named .agent/workspace-manifest.yml, or restore it from version control.",
-                ),
-            );
-        }
-    };
-    if recorded == active.name {
-        return ProfileReport::ok(active.name, Some(recorded));
-    }
-    let stale_files = profile::by_name(&recorded)
-        .map(|recorded| profile_templated_paths(recorded, active))
-        .unwrap_or_default();
-    let detail = if profile::by_name(&recorded).is_none() {
-        format!("`{recorded}` is not a built-in profile.")
-    } else {
-        format!(
-            "These generated files may still follow `{recorded}`: {}.",
-            stale_files.join(", ")
-        )
-    };
-    ProfileReport::finding(
-        strict,
-        active.name,
-        Some(recorded.clone()),
-        stale_files,
-        ErrorReport::new(
-            format!(
-                ".agent/profile.yml names `{}`, but .agent/workspace-manifest.yml records `{recorded}`. {detail}",
-                active.name
-            ),
-            PROFILE_MISMATCH_REMEDIATION,
-        ),
-    )
 }
 
 fn backlog_report(root: &std::path::Path) -> CheckReport {

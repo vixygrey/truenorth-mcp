@@ -11,7 +11,7 @@ async function run(ctx) {
     manifest.bundle_version = version;
     ctx.mutate(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   }
-  await ctx.cli(['init', '--profile', 'generic', '--bundle-dir', oldPackage], { cwd: project });
+  await ctx.cli(['init', '--bundle-dir', oldPackage], { cwd: project });
   ctx.mutate('project/specs/contract.md', 'This authored specification must remain unchanged.\n');
   ctx.mutate(
     'project/.agent/workspace-manifest.yml',

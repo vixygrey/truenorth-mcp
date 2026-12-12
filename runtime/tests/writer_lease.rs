@@ -120,11 +120,6 @@ fn seed_repo() -> TempDir {
     fs::create_dir_all(repo.path().join(".agent/tasks")).expect("create tasks");
     fs::write(repo.path().join(".agent/config/rules.yml"), "{}\n").expect("write config");
     fs::write(
-        repo.path().join(".agent/profile.yml"),
-        "profile: issue-per-task\n",
-    )
-    .expect("write profile");
-    fs::write(
         repo.path().join(".agent/tasks/state.json"),
         "{\"phase\": \"discover\"}",
     )

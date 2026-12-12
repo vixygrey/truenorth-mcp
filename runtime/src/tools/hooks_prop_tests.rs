@@ -4,14 +4,13 @@
 //! the rendered scripts to disk and run them with `/bin/sh`, so they exercise the real
 //! emitted behavior, not a reimplementation.
 //!
-//! Feature: agent-workspace-profiles, Property 12: commit-msg hook decision. The hook
-//! exits 0 if and only if the subject uses an approved type and matches the
-//! `type(scope): description` format, and either an id reference is present or the profile
-//! does not require one. A merge or revert subject always exits 0.
+//! The commit-msg hook decision: the hook exits 0 if and only if the subject uses an
+//! approved type, matches the `type(scope): description` format, and the message carries an
+//! issue or ticket id. A merge or revert subject always exits 0.
 //!
 //! Feature: agent-workspace-profiles, Property 11: post-merge sweep safety. The hook never
 //! deletes the current or trunk branch, deletes a topic branch only when it matches the
-//! profile pattern and is provably present on the trunk, and deletes nothing on a detached
+//! `<type>/...` pattern and is provably present on the trunk, and deletes nothing on a detached
 //! HEAD.
 
 use std::fs;
@@ -22,8 +21,6 @@ use proptest::prelude::*;
 use tempfile::TempDir;
 
 use super::*;
-use crate::engine::profile::{EPIC_BASED, GENERIC, ISSUE_PER_TASK, KANBAN, MILESTONE_BASED};
-
 /// Write a script to `path` and mark it executable.
 fn write_script(path: &Path, body: &str) {
     fs::write(path, body).expect("write script");
@@ -40,22 +37,16 @@ fn write_script(path: &Path, body: &str) {
 ///
 /// A `truenorth-mcp` stub that allows every commit stands in for the evidence check, so
 /// the result reflects only the message format rules.
-fn run_commit_msg(profile: crate::engine::profile::Profile, message: &str) -> bool {
-    run_commit_msg_with(profile, message, Some(0))
-        .status
-        .success()
+fn run_commit_msg(message: &str) -> bool {
+    run_commit_msg_with(message, Some(0)).status.success()
 }
 
 /// Run the commit-msg hook with a `truenorth-mcp` stub that exits `stub_exit`, or with no
 /// `truenorth-mcp` on `PATH` when it is `None`.
-fn run_commit_msg_with(
-    profile: crate::engine::profile::Profile,
-    message: &str,
-    stub_exit: Option<i32>,
-) -> std::process::Output {
+fn run_commit_msg_with(message: &str, stub_exit: Option<i32>) -> std::process::Output {
     let dir = TempDir::new().expect("temp dir");
     let hook = dir.path().join("commit-msg");
-    write_script(&hook, &commit_msg_hook(profile));
+    write_script(&hook, &commit_msg_hook());
     let msg_file = dir.path().join("COMMIT_EDITMSG");
     fs::write(&msg_file, message).expect("write message");
     let bin = dir.path().join("bin");
@@ -77,23 +68,17 @@ fn run_commit_msg_with(
         .expect("run commit-msg")
 }
 
-/// The five profiles, indexed for generation.
-const PROFILES: [crate::engine::profile::Profile; 5] =
-    [EPIC_BASED, ISSUE_PER_TASK, KANBAN, MILESTONE_BASED, GENERIC];
-
 proptest! {
     #![proptest_config(ProptestConfig::with_cases(120))]
 
-    /// Property 12: the commit-msg hook exits 0 iff the type and format are valid and the
-    /// id requirement is met.
+    /// The commit-msg hook exits 0 iff the type and format are valid and the message
+    /// carries an id.
     #[test]
     fn commit_msg_decision_matches_the_rule(
-        profile_idx in 0usize..5,
         type_idx in 0usize..12,
         with_scope in any::<bool>(),
         with_id in any::<bool>(),
     ) {
-        let profile = PROFILES[profile_idx];
         // Index 0..11 are approved types; index 11 is a bogus type.
         let types = [
             "feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci",
@@ -108,21 +93,16 @@ proptest! {
         let id = if with_id { " (#12)" } else { "" };
         let subject = format!("{ty}{scope}: do the thing{id}");
 
-        let accepted = run_commit_msg(profile, &subject);
-
-        // Oracle: valid type and format, and the id requirement is met.
-        let id_ok = with_id || !profile.require_issue_id;
-        let expected = type_ok && id_ok;
-        prop_assert_eq!(accepted, expected,
-            "profile={} subject={:?} require_id={}", profile.name, subject, profile.require_issue_id);
+        let accepted = run_commit_msg(&subject);
+        // Oracle: valid type and format, and an id is present.
+        prop_assert_eq!(accepted, type_ok && with_id, "subject={:?}", subject);
     }
 
-    /// Property 12: a generated merge or revert subject always exits 0.
+    /// A generated merge or revert subject always exits 0.
     #[test]
-    fn commit_msg_accepts_merge_and_revert(profile_idx in 0usize..5, revert in any::<bool>()) {
-        let profile = PROFILES[profile_idx];
+    fn commit_msg_accepts_merge_and_revert(revert in any::<bool>()) {
         let subject = if revert { "Revert \"feat: x\"" } else { "Merge branch 'topic'" };
-        prop_assert!(run_commit_msg(profile, subject));
+        prop_assert!(run_commit_msg(subject));
     }
 }
 
@@ -160,12 +140,12 @@ fn init_repo() -> TempDir {
     dir
 }
 
-/// Install and run the post-merge hook in `repo` for `profile`.
-fn run_post_merge(repo: &Path, profile: crate::engine::profile::Profile) {
+/// Install and run the post-merge hook in `repo`.
+fn run_post_merge(repo: &Path) {
     let hooks_dir = repo.join(".githooks");
     fs::create_dir_all(&hooks_dir).expect("hooks dir");
     let hook = hooks_dir.join("post-merge");
-    write_script(&hook, &post_merge_hook(profile));
+    write_script(&hook, &post_merge_hook());
     let ok = Command::new("/bin/sh")
         .arg(&hook)
         .current_dir(repo)
@@ -200,7 +180,7 @@ fn post_merge_deletes_a_merged_topic_branch_only() {
     git(p, &["commit", "-q", "-m", "feat: b (#2)"]);
     git(p, &["checkout", "-q", "main"]);
 
-    run_post_merge(p, EPIC_BASED);
+    run_post_merge(p);
 
     assert!(
         !branch_exists(p, "feat/e1-done"),
@@ -232,7 +212,7 @@ fn post_merge_does_nothing_off_the_trunk() {
 
     // Move onto a topic branch, then run the hook. It must delete nothing.
     git(p, &["checkout", "-q", "-b", "feat/e9-working"]);
-    run_post_merge(p, EPIC_BASED);
+    run_post_merge(p);
 
     assert!(
         branch_exists(p, "feat/e1-done"),
@@ -242,28 +222,20 @@ fn post_merge_does_nothing_off_the_trunk() {
 }
 
 #[test]
-fn post_merge_retains_a_branch_off_the_profile_pattern() {
-    // Property 11: a merged branch whose name does not match the profile pattern is kept.
+fn post_merge_retains_a_branch_off_the_pattern() {
+    // Property 11: a merged branch whose name does not match `<type>/...` is kept.
     let repo = init_repo();
     let p = repo.path();
-
-    // The epic-based pattern requires an `e<number>` suffix, so `chore/cleanup` does not
-    // match even though `chore` is a commit type.
-    git(p, &["checkout", "-q", "-b", "chore/cleanup"]);
+    git(p, &["checkout", "-q", "-b", "cleanup"]);
     fs::write(p.join("c.txt"), "c\n").expect("write");
     git(p, &["add", "-A"]);
     git(p, &["commit", "-q", "-m", "chore: c"]);
     git(p, &["checkout", "-q", "main"]);
-    git(
-        p,
-        &["merge", "-q", "--no-ff", "chore/cleanup", "-m", "merge"],
-    );
-
-    run_post_merge(p, EPIC_BASED);
-
+    git(p, &["merge", "-q", "--no-ff", "cleanup", "-m", "merge"]);
+    run_post_merge(p);
     assert!(
-        branch_exists(p, "chore/cleanup"),
-        "a merged branch off the profile pattern is retained"
+        branch_exists(p, "cleanup"),
+        "a merged branch off the pattern is retained"
     );
 }
 
@@ -287,38 +259,21 @@ fn squash_merge(repo: &Path, branch: &str) {
     git(repo, &["commit", "-q", "-m", "feat: squashed topic"]);
 }
 
-/// A branch name that every profile pattern should accept for the commit `kind`.
-fn branch_for(profile: crate::engine::profile::Profile, kind: &str) -> String {
-    match profile.name {
-        "epic-based" => format!("{kind}/e1-work"),
-        "milestone-based" => format!("{kind}/m1-work"),
-        _ => format!("{kind}/work"),
-    }
-}
-
 #[test]
 fn post_merge_branch_pattern_covers_every_commit_type() {
     // Issue #678: every type the commit-msg hook accepts names a sweepable branch.
-    for profile in crate::engine::profile::ALL_PROFILES {
-        let pattern = regex::Regex::new(profile.branch_pattern).expect("pattern");
-        for kind in COMMIT_TYPES.split('|') {
-            let branch = branch_for(profile, kind);
-            assert!(
-                pattern.is_match(&branch),
-                "{} rejects {branch}",
-                profile.name
-            );
-        }
+    let pattern = regex::Regex::new(BRANCH_PATTERN).expect("pattern");
+    for kind in COMMIT_TYPES.split('|') {
+        let branch = format!("{kind}/work");
+        assert!(pattern.is_match(&branch), "the pattern rejects {branch}");
     }
 }
 
 #[test]
 fn commit_msg_and_post_merge_share_one_type_list() {
     // Issue #678: the two hooks render the same Conventional Commits type list.
-    for profile in crate::engine::profile::ALL_PROFILES {
-        assert!(commit_msg_hook(profile).contains(&format!("types='{COMMIT_TYPES}'")));
-        assert!(post_merge_hook(profile).contains(COMMIT_TYPES));
-    }
+    assert!(commit_msg_hook().contains(&format!("types='{COMMIT_TYPES}'")));
+    assert!(post_merge_hook().contains(COMMIT_TYPES));
 }
 
 #[test]
@@ -330,7 +285,7 @@ fn post_merge_sweeps_a_merged_branch_for_any_commit_type() {
         topic_branch(p, branch, &format!("{}.txt", branch.replace('/', "-")));
         git(p, &["merge", "-q", "--no-ff", branch, "-m", "merge"]);
     }
-    run_post_merge(p, GENERIC);
+    run_post_merge(p);
     assert!(!branch_exists(p, "docs/revise-specs-30"));
     assert!(!branch_exists(p, "ci/add-deny"));
 }
@@ -347,7 +302,7 @@ fn post_merge_sweeps_squash_merged_branches_after_the_trunk_moves_on() {
     squash_merge(p, "feat/a");
     squash_merge(p, "feat/b");
     commit_file(p, "later.txt", "later\n", "chore: later trunk work");
-    run_post_merge(p, GENERIC);
+    run_post_merge(p);
     assert!(!branch_exists(p, "feat/a"), "squash-merged feat/a is swept");
     assert!(!branch_exists(p, "feat/b"), "squash-merged feat/b is swept");
     assert!(
@@ -366,7 +321,7 @@ fn post_merge_retains_a_squash_merged_branch_whose_change_was_reverted() {
     squash_merge(p, "feat/a");
     git(p, &["rm", "-q", "a.txt"]);
     git(p, &["commit", "-q", "-m", "revert: drop a"]);
-    run_post_merge(p, GENERIC);
+    run_post_merge(p);
     assert!(
         branch_exists(p, "feat/a"),
         "a reverted squash merge is retained"
@@ -401,7 +356,7 @@ fn post_merge_falls_back_when_merge_tree_write_tree_is_unavailable() {
     );
     let hook = p.join(".githooks/post-merge");
     fs::create_dir_all(hook.parent().expect("hooks dir")).expect("hooks dir");
-    write_script(&hook, &post_merge_hook(GENERIC));
+    write_script(&hook, &post_merge_hook());
     let path = format!(
         "{}:{}",
         shim.path().display(),
@@ -424,7 +379,7 @@ fn post_merge_falls_back_when_merge_tree_write_tree_is_unavailable() {
 #[test]
 fn commit_msg_blocks_when_the_evidence_check_blocks() {
     // Issue #695: exit 2 from `check-commit` is a block, even for a valid message.
-    let output = run_commit_msg_with(GENERIC, "feat: add f\n", Some(2));
+    let output = run_commit_msg_with("feat: add f (#1)\n", Some(2));
     assert!(!output.status.success());
 }
 
@@ -436,7 +391,7 @@ fn commit_msg_runs_the_evidence_check_for_fixup_and_revert_subjects() {
         "Revert \"feat: add f\"\n",
         "Merge branch x\n",
     ] {
-        let output = run_commit_msg_with(GENERIC, subject, Some(2));
+        let output = run_commit_msg_with(subject, Some(2));
         assert!(!output.status.success(), "{subject}");
     }
 }
@@ -444,7 +399,7 @@ fn commit_msg_runs_the_evidence_check_for_fixup_and_revert_subjects() {
 #[test]
 fn commit_msg_skips_the_evidence_check_with_a_warning_for_an_older_binary() {
     // A binary without `check-commit` answers with a usage error, exit 1.
-    let output = run_commit_msg_with(GENERIC, "feat: add f\n", Some(1));
+    let output = run_commit_msg_with("feat: add f (#1)\n", Some(1));
     assert!(output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("check-commit exited 1"), "{stderr}");
@@ -452,7 +407,7 @@ fn commit_msg_skips_the_evidence_check_with_a_warning_for_an_older_binary() {
 
 #[test]
 fn commit_msg_skips_the_evidence_check_with_a_warning_without_the_binary() {
-    let output = run_commit_msg_with(GENERIC, "feat: add f\n", None);
+    let output = run_commit_msg_with("feat: add f (#1)\n", None);
     assert!(output.status.success());
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("not on PATH"), "{stderr}");
@@ -460,6 +415,6 @@ fn commit_msg_skips_the_evidence_check_with_a_warning_without_the_binary() {
 
 #[test]
 fn commit_msg_still_checks_the_format_after_the_evidence_check_allows() {
-    let output = run_commit_msg_with(GENERIC, "not conventional\n", Some(0));
+    let output = run_commit_msg_with("not conventional\n", Some(0));
     assert!(!output.status.success());
 }

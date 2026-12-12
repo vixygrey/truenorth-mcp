@@ -20,8 +20,6 @@ fn check_is_read_only_and_apply_updates_an_unchanged_managed_file() {
         repo.path(),
         &[
             "init",
-            "--profile",
-            "generic",
             "--bundle-dir",
             package.path().to_str().expect("package path"),
         ],
@@ -92,8 +90,6 @@ fn upgrade_rejects_invalid_configuration_before_mutation() {
         repo.path(),
         &[
             "init",
-            "--profile",
-            "generic",
             "--bundle-dir",
             package.path().to_str().expect("package path"),
         ],
@@ -141,8 +137,6 @@ fn resumed_upgrade_rolls_back_when_post_validation_fails() {
         repo.path(),
         &[
             "init",
-            "--profile",
-            "generic",
             "--bundle-dir",
             package.path().to_str().expect("package path"),
         ],
@@ -215,8 +209,6 @@ fn upgrade_drops_an_installed_skill_set_the_bundle_retired() {
         repo.path(),
         &[
             "init",
-            "--profile",
-            "generic",
             "--bundle-dir",
             package.path().to_str().expect("package path"),
         ],
@@ -263,8 +255,6 @@ fn checked_in_historical_manifest_migrates_an_exact_legacy_workspace() {
         repo.path(),
         &[
             "init",
-            "--profile",
-            "generic",
             "--bundle-dir",
             package.to_str().expect("package path"),
         ],
@@ -333,10 +323,7 @@ fn previous_bundle_version_upgrades_without_rewriting_skills() {
     let package = source_package(package_root.path());
     let repo = tempdir().expect("repo");
     let package_path = package.to_str().expect("package path");
-    assert_success(run(
-        repo.path(),
-        &["init", "--profile", "generic", "--bundle-dir", package_path],
-    ));
+    assert_success(run(repo.path(), &["init", "--bundle-dir", package_path]));
     let manifest_path = repo.path().join(".agent/workspace-manifest.yml");
     let current = fs::read_to_string(&manifest_path).expect("current workspace manifest");
     let previous = current.replacen(
@@ -388,8 +375,6 @@ fn workspace_with_non_executable_hook_records(
         repo.path(),
         &[
             "init",
-            "--profile",
-            "generic",
             "--bundle-dir",
             package.to_str().expect("package path"),
         ],
@@ -595,13 +580,7 @@ fn owned_hook_is_removed_without_recreation_and_absent_ownership_is_dropped() {
         let repo = tempdir().expect("repo");
         assert_success(run(
             repo.path(),
-            &[
-                "init",
-                "--profile",
-                "generic",
-                "--bundle-dir",
-                package.path().to_str().unwrap(),
-            ],
+            &["init", "--bundle-dir", package.path().to_str().unwrap()],
         ));
         let hook = repo.path().join(RETIRED_GUARD_HOOK);
         if present {
@@ -656,13 +635,7 @@ fn modified_and_unowned_hooks_remain_visible_after_upgrade() {
         let repo = tempdir().expect("repo");
         assert_success(run(
             repo.path(),
-            &[
-                "init",
-                "--profile",
-                "generic",
-                "--bundle-dir",
-                package.path().to_str().unwrap(),
-            ],
+            &["init", "--bundle-dir", package.path().to_str().unwrap()],
         ));
         let hook = repo.path().join(RETIRED_GUARD_HOOK);
         fs::create_dir_all(hook.parent().unwrap()).unwrap();
@@ -742,13 +715,7 @@ fn assert_manifestless_hook_retired(hook_bytes: &str) {
     let repo = tempdir().expect("repo");
     assert_success(run(
         repo.path(),
-        &[
-            "init",
-            "--profile",
-            "generic",
-            "--bundle-dir",
-            package.path().to_str().unwrap(),
-        ],
+        &["init", "--bundle-dir", package.path().to_str().unwrap()],
     ));
     fs::remove_file(repo.path().join(".agent/workspace-manifest.yml")).unwrap();
     let hook = repo.path().join(RETIRED_GUARD_HOOK);
@@ -780,13 +747,7 @@ fn changed_mode_and_symlink_hook_are_never_deleted() {
         let repo = tempdir().expect("repo");
         assert_success(run(
             repo.path(),
-            &[
-                "init",
-                "--profile",
-                "generic",
-                "--bundle-dir",
-                package.path().to_str().unwrap(),
-            ],
+            &["init", "--bundle-dir", package.path().to_str().unwrap()],
         ));
         let hook = repo.path().join(RETIRED_GUARD_HOOK);
         fs::create_dir_all(hook.parent().unwrap()).unwrap();
@@ -848,13 +809,7 @@ fn symlink_parent_never_reads_or_removes_hook_outside_worktree() {
     let repo = tempdir().unwrap();
     assert_success(run(
         repo.path(),
-        &[
-            "init",
-            "--profile",
-            "generic",
-            "--bundle-dir",
-            package.path().to_str().unwrap(),
-        ],
+        &["init", "--bundle-dir", package.path().to_str().unwrap()],
     ));
     let outside = tempdir().unwrap();
     fs::create_dir_all(outside.path().join("hooks")).unwrap();
@@ -875,13 +830,7 @@ fn retired_hook_transaction_refuses_external_edit_and_restores_on_rollback() {
     let repo = tempdir().unwrap();
     assert_success(run(
         repo.path(),
-        &[
-            "init",
-            "--profile",
-            "generic",
-            "--bundle-dir",
-            package.path().to_str().unwrap(),
-        ],
+        &["init", "--bundle-dir", package.path().to_str().unwrap()],
     ));
     let hook = repo.path().join(RETIRED_GUARD_HOOK);
     fs::create_dir_all(hook.parent().unwrap()).unwrap();
@@ -1069,8 +1018,6 @@ fn init_reports_whether_the_verify_command_is_configured() {
             .current_dir(repo.path())
             .args([
                 "init",
-                "--profile",
-                "generic",
                 "--bundle-dir",
                 package.to_str().expect("package path"),
             ])
