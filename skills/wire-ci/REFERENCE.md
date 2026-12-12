@@ -1,79 +1,9 @@
-# Wire Ci — Reference
+# Wire CI reference
 
-## Navigation
+There are no bundled per-stack templates. Build the workflow from the project's own lint,
+test, build, and release commands, using the excerpts below as the model.
 
-| Lines   | Section                                                   |
-| ------- | --------------------------------------------------------- |
-| 1       | Title                                                     |
-| 3–20    | Navigation                                                |
-| 21–22   | Examples                                                  |
-| 23–39   | Create CI for a Go project (TBR + optional deploy)        |
-| 40–49   | Create CI for a CLI tool (TBR only, no deploy)            |
-| 50–57   | Validate existing workflows (no generation)               |
-| 58–70   | Options                                                   |
-| 71–79   | Integration with orchestrate-work                         |
-| 80–154  | Reference block 1 — test-build-release.yml (Go, excerpt)  |
-| 155–204 | Reference block 2 — deploy.yml (generic web app, excerpt) |
-| 205–232 | Reference block 3 — CLI dogfood (self-releasing CLI)      |
-| 233–257 | Reference block 4 — validate script                       |
-| 258–268 | Reference block 5 — dry-run                               |
-
-## Examples
-
-### Create CI for a Go project (TBR + optional deploy)
-
-```bash
-# Detect the forge and stack, then apply the matching CI template
-wire-ci --detect
-wire-ci --apply
-wire-ci --validate
-wire-ci --dry-run
-```
-
-To use your own org templates instead of the bundled ones, point the CI template
-directory at your own path, then apply.
-
-### Create CI for a CLI tool (TBR only, no deploy)
-
-```bash
-wire-ci --apply
-# Edit release job to download build artifact — see the CLI dogfood pattern
-# CLI/library repos: delete deploy.yml; the release job is terminal.
-
-wire-ci --validate
-```
-
-### Validate existing workflows (no generation)
-
-```bash
-wire-ci --validate --check-only
-```
-
----
-
-## Options
-
-| Flag            | Description                                              |
-| --------------- | -------------------------------------------------------- |
-| `--validate`    | Check YAML syntax, permissions, secrets, common pitfalls |
-| `--dry-run`     | Run workflows locally via `act` or dispatch via `gh`     |
-| `--check-only`  | Only validate, do not generate new files                 |
-| `--type <type>` | Force project type (skip auto-detection)                 |
-| `--force`       | Overwrite existing workflow files                        |
-| `--no-deploy`   | Skip deploy.yml even for hosted stacks                   |
-
----
-
-## Integration with orchestrate-work
-
-When `wire-ci` is used as part of `orchestrate-work`:
-
-1. **During develop-tdd**: If the task modifies `.github/workflows/`, run `wire-ci --validate` as a CI dry-run sub-step
-2. **During release-branch**: After push, run `gh run list --limit 1 --branch main --json status,conclusion` to verify CI passes
-
----
-
-## Reference block 1 — test-build-release.yml (Go, excerpt)
+## Test Build Release workflow (Go excerpt)
 
 ```yaml
 name: Test Build Release
@@ -149,7 +79,7 @@ jobs:
 
 ---
 
-## Reference block 2 — deploy.yml (generic web app, excerpt)
+## Deploy workflow (web app excerpt)
 
 ```yaml
 name: Deploy
@@ -199,7 +129,7 @@ jobs:
 
 ---
 
-## Reference block 3 — CLI dogfood (self-releasing CLI pattern)
+## Self-releasing CLI (excerpt)
 
 ```yaml
 build:
@@ -223,43 +153,57 @@ release:
     - run: myapp-cli release --verbose
 ```
 
-No `deploy.yml` — CLI publishes via the release job.
+A CLI or library has no `deploy.yml`. Its release job is the last step.
 
----
+## Validate script
 
-## Reference block 4 — validate script
+It needs `python3` with PyYAML. It exits non-zero on any failure, so a gate can run it.
 
 ```bash
+set -euo pipefail
+status=0
 for f in .github/workflows/*.yml .github/workflows/*.yaml; do
   [ -f "$f" ] || continue
-  python3 -c "import yaml; yaml.safe_load(open('$f'))" || echo "FAIL: $f has YAML syntax errors"
-done
-
-for f in .github/workflows/test-build-release.yml; do
-  if grep -q "permissions:" "$f"; then
-    echo "OK: $f has permissions block"
-  else
-    echo "WARNING: $f missing permissions block"
+  if ! python3 -c 'import sys, yaml; yaml.safe_load(open(sys.argv[1]))' "$f"; then
+    echo "FAIL: $f is not valid YAML" >&2
+    status=1
+  fi
+  if ! grep -q 'permissions:' "$f"; then
+    echo "FAIL: $f declares no permissions" >&2
+    status=1
   fi
 done
-
-if grep -q 'workflows: \["Test Build Release"\]' .github/workflows/deploy.yml 2>/dev/null; then
-  if ! grep -q 'name: Test Build Release' .github/workflows/test-build-release.yml; then
-    echo "WARNING: deploy.yml listens for Test Build Release but TBR name may differ"
+deploy=.github/workflows/deploy.yml
+tbr=.github/workflows/test-build-release.yml
+if [ -f "$deploy" ] && grep -q 'workflows: \["Test Build Release"\]' "$deploy"; then
+  if ! grep -q '^name: Test Build Release$' "$tbr" 2>/dev/null; then
+    echo "FAIL: $deploy listens for Test Build Release, but $tbr has another name" >&2
+    status=1
   fi
 fi
+exit "$status"
 ```
 
----
-
-## Reference block 5 — dry-run
+## Local dry run
 
 ```bash
-if command -v act &>/dev/null; then
-  act push --dry-run -W .github/workflows/test-build-release.yml
-elif command -v gh &>/dev/null; then
-  gh workflow run test-build-release.yml --ref "$(git branch --show-current)"
-else
-  echo "Install act or gh for dry-run"
-fi
+act push --dry-run -W .github/workflows/test-build-release.yml
 ```
+
+`act` runs the workflow in a container and needs Docker. Without it, report that no local
+dry run was possible. `gh workflow run` starts a real remote run, so it isn't a dry run.
+Ask before using it.
+
+## Common failures
+
+| Failure                         | Cause                                       | Fix                                            |
+| ------------------------------- | ------------------------------------------- | ---------------------------------------------- |
+| `npm publish` fails             | The npm token isn't a repository secret     | Add the token to the repository secrets        |
+| A release job can't write       | `permissions: contents: write` is missing   | Add it to the release job                      |
+| `cargo publish` auth fails      | The registry token isn't set                | Add it to the job env or the cargo config      |
+| `go vet` fails                  | The Go version doesn't match                | Use `go-version-file: go.mod`                  |
+| `cargo clippy` errors           | New lints in an unpinned toolchain          | Pin the toolchain, then fix the lints          |
+| `act` isn't found               | It isn't installed, or Docker isn't running | Install `act` and start Docker                 |
+| A hardcoded Node version        | The workflow ignores `.nvmrc`               | Use `node-version-file: .nvmrc`                |
+| Deploy never runs               | The workflow was renamed                    | Keep `name: Test Build Release`                |
+| The release rebuilds the binary | The build artifact wasn't downloaded        | Download the build artifact in the release job |

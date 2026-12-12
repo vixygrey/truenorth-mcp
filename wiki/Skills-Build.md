@@ -97,12 +97,15 @@ The default engineering judgment and working baseline for repository work.
 
 Set up a GitHub Actions CI workflow with local validation.
 
-- **What it does**: detects the project stack from the manifest, applies a
-  GitHub test-build-release template (`.github/workflows/`), validates the YAML and permissions, and
-  dry-runs it locally. It documents common CI failure patterns.
+- **What it does**: detects the project stack from its manifest and writes a
+  test-build-release workflow under `.github/workflows/` from the project's own commands.
+  No per-stack templates ship. It then runs a validate script that fails on bad YAML,
+  missing permissions, or a broken deploy link, and dry-runs the workflow with `act` when
+  it's installed.
 - **When to use it**: before the first merge to main on GitHub.
-- **Hard gate**: do not ship without CI on supported forges (GitHub). On an unsupported forge
-  (GitLab, Bitbucket, Codeberg, Gitea), it writes nothing and reports honestly rather than claiming a gate it cannot run.
+- **Rule**: a project on GitHub should have CI before its first merge. On an unsupported
+  forge (GitLab, Bitbucket, Codeberg, Gitea), it writes nothing and reports honestly rather
+  than claiming a gate it cannot run.
 
 ## Deploy and publish
 
