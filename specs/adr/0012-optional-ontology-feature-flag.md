@@ -1,6 +1,6 @@
 # ADR-0012: Optional Ontology Feature Flag
 
-**Status:** Accepted
+**Status:** Superseded by ADR-0023, which removed the ontology in 3.0.0 (#725)
 **Date:** 2026-09-15
 
 ## Context
