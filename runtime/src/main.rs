@@ -44,15 +44,9 @@ fn main() -> ExitCode {
         Ok(cli::Mode::Init {
             profile,
             bundle_dir,
-            skill_sets,
             harnesses,
-        }) => cli::init(profile, skill_sets, harnesses, bundle_dir),
-        Ok(cli::Mode::Upgrade {
-            check,
-            bundle_dir,
-            add_skill_sets,
-            remove_skill_sets,
-        }) => cli::upgrade(check, bundle_dir, add_skill_sets, remove_skill_sets),
+        }) => cli::init(profile, harnesses, bundle_dir),
+        Ok(cli::Mode::Upgrade { check, bundle_dir }) => cli::upgrade(check, bundle_dir),
         Ok(cli::Mode::MigrateCockpitJsonCheck) => cli::migrate_cockpit_json_check(),
         Ok(cli::Mode::MigrateCockpitJsonResume) => cli::recover_cockpit_json_migration(false),
         Ok(cli::Mode::MigrateCockpitJsonRollback) => cli::recover_cockpit_json_migration(true),

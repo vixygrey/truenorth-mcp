@@ -207,58 +207,6 @@ fn resumed_upgrade_rolls_back_when_post_validation_fails() {
     assert!(!repo.path().join(".agent/runtime/upgrade").exists());
 }
 #[test]
-fn upgrade_adds_and_removes_optional_skill_sets() {
-    let package = tempdir().expect("package");
-    write_package(package.path(), b"core skill\n", &[]);
-    let repo = tempdir().expect("repo");
-    assert_success(run(
-        repo.path(),
-        &[
-            "init",
-            "--profile",
-            "generic",
-            "--bundle-dir",
-            package.path().to_str().expect("package path"),
-        ],
-    ));
-    assert!(!repo.path().join("skills/visual-test").exists());
-    git(repo.path(), &["init"]);
-    git(repo.path(), &["config", "user.email", "test@example.com"]);
-    git(repo.path(), &["config", "user.name", "Test"]);
-    git(repo.path(), &["add", "."]);
-    git(repo.path(), &["commit", "-m", "core"]);
-
-    assert_success(run(
-        repo.path(),
-        &[
-            "upgrade",
-            "--add-skill-set",
-            "visual",
-            "--bundle-dir",
-            package.path().to_str().expect("package path"),
-        ],
-    ));
-    assert!(repo.path().join("skills/visual-test/SKILL.md").is_file());
-    git(repo.path(), &["add", "."]);
-    git(repo.path(), &["commit", "-m", "visual"]);
-
-    assert_success(run(
-        repo.path(),
-        &[
-            "upgrade",
-            "--remove-skill-set",
-            "visual",
-            "--bundle-dir",
-            package.path().to_str().expect("package path"),
-        ],
-    ));
-    assert!(!repo.path().join("skills/visual-test/SKILL.md").exists());
-    let manifest = fs::read_to_string(repo.path().join(".agent/workspace-manifest.yml"))
-        .expect("workspace manifest");
-    assert!(!manifest.contains("- visual"));
-}
-
-#[test]
 fn upgrade_drops_an_installed_skill_set_the_bundle_retired() {
     let package = tempdir().expect("package");
     write_package(package.path(), b"core skill\n", &[]);

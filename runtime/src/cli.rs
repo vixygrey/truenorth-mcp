@@ -30,7 +30,7 @@ use truenorth_mcp::tools::scaffold::{
     apply_workspace_upgrade, bootstrap_project, plan_workspace_upgrade, profile_templated_paths,
 };
 
-const USAGE: &str = "usage: truenorth-mcp [--version | --check-config [--strict] | init --bundle-dir <path> [--profile <name>] [--skill-set <name>]... [--harness <name>]... | upgrade [--check] --bundle-dir <path> [--add-skill-set <name>]... [--remove-skill-set <name>]... | migrate-cockpit-json (--check | --resume | --rollback) | skills list --bundle-dir <path> | check-commit [<message-file>] | check-edit (--payload <harness> | <path>...) | adapters print <harness> | adapters install [--check] <harness>...]";
+const USAGE: &str = "usage: truenorth-mcp [--version | --check-config [--strict] | init --bundle-dir <path> [--profile <name>] [--harness <name>]... | upgrade [--check] --bundle-dir <path> | migrate-cockpit-json (--check | --resume | --rollback) | skills list --bundle-dir <path> | check-commit [<message-file>] | check-edit (--payload <harness> | <path>...) | adapters print <harness> | adapters install [--check] <harness>...]";
 
 /// The operation requested by the process arguments.
 #[derive(Debug, PartialEq, Eq)]
@@ -50,8 +50,6 @@ pub enum Mode {
         profile: Option<String>,
         /// Root of the installed package, containing `bundle/` and `skills/`.
         bundle_dir: PathBuf,
-        /// Optional skill sets. Core is always selected.
-        skill_sets: Vec<String>,
         /// Harnesses whose edit-check adapters to install after seeding.
         harnesses: Vec<edit_payload::Harness>,
     },
@@ -61,10 +59,6 @@ pub enum Mode {
         check: bool,
         /// Root of the installed package, containing `bundle/` and `skills/`.
         bundle_dir: PathBuf,
-        /// Skill sets to select.
-        add_skill_sets: Vec<String>,
-        /// Skill sets to deselect.
-        remove_skill_sets: Vec<String>,
     },
     /// Analyze the explicit cockpit JSON migration without changing disk.
     MigrateCockpitJsonCheck,
@@ -186,7 +180,6 @@ pub fn print_version() {
 /// initialization before anything is written, and installed after seeding succeeds.
 pub fn init(
     profile: Option<String>,
-    skill_sets: Vec<String>,
     harnesses: Vec<edit_payload::Harness>,
     bundle_dir: PathBuf,
 ) -> ExitCode {
@@ -201,7 +194,7 @@ pub fn init(
         Ok(plans) => plans,
         Err(code) => return code,
     };
-    match bootstrap_project(&repo_root, profile.as_deref(), &bundle_dir, &skill_sets) {
+    match bootstrap_project(&repo_root, profile.as_deref(), &bundle_dir, &[]) {
         Ok(mut result) => {
             if !plans.is_empty() {
                 if let Err(error) = adapters::apply_install(&repo_root, &plans) {
@@ -226,7 +219,6 @@ pub fn init(
 fn parse_init(args: &[String]) -> Result<Mode, String> {
     let mut profile = None;
     let mut bundle_dir = None;
-    let mut skill_sets = Vec::new();
     let mut harnesses = Vec::new();
     let mut index = 0;
     while index < args.len() {
@@ -236,7 +228,6 @@ fn parse_init(args: &[String]) -> Result<Mode, String> {
         match args[index].as_str() {
             "--profile" if profile.is_none() => profile = Some(value.clone()),
             "--bundle-dir" if bundle_dir.is_none() => bundle_dir = Some(PathBuf::from(value)),
-            "--skill-set" => skill_sets.push(value.clone()),
             "--harness" => harnesses.push(parse_harness(value)?),
             _ => return Err(USAGE.to_string()),
         }
@@ -248,7 +239,6 @@ fn parse_init(args: &[String]) -> Result<Mode, String> {
     Ok(Mode::Init {
         profile,
         bundle_dir,
-        skill_sets,
         harnesses,
     })
 }
@@ -256,8 +246,6 @@ fn parse_init(args: &[String]) -> Result<Mode, String> {
 fn parse_upgrade(args: &[String]) -> Result<Mode, String> {
     let mut check = false;
     let mut bundle_dir = None;
-    let mut add_skill_sets = Vec::new();
-    let mut remove_skill_sets = Vec::new();
     let mut index = 0;
     while index < args.len() {
         match args[index].as_str() {
@@ -272,37 +260,16 @@ fn parse_upgrade(args: &[String]) -> Result<Mode, String> {
                 bundle_dir = Some(PathBuf::from(value));
                 index += 2;
             }
-            "--add-skill-set" | "--remove-skill-set" => {
-                let Some(value) = args.get(index + 1) else {
-                    return Err(USAGE.to_string());
-                };
-                if args[index] == "--add-skill-set" {
-                    add_skill_sets.push(value.clone());
-                } else {
-                    remove_skill_sets.push(value.clone());
-                }
-                index += 2;
-            }
             _ => return Err(USAGE.to_string()),
         }
     }
     let Some(bundle_dir) = bundle_dir else {
         return Err(USAGE.to_string());
     };
-    Ok(Mode::Upgrade {
-        check,
-        bundle_dir,
-        add_skill_sets,
-        remove_skill_sets,
-    })
+    Ok(Mode::Upgrade { check, bundle_dir })
 }
 
-pub fn upgrade(
-    check: bool,
-    bundle_dir: PathBuf,
-    add_skill_sets: Vec<String>,
-    remove_skill_sets: Vec<String>,
-) -> ExitCode {
+pub fn upgrade(check: bool, bundle_dir: PathBuf) -> ExitCode {
     let repo_root = match std::env::current_dir() {
         Ok(path) => path,
         Err(error) => {
@@ -311,9 +278,9 @@ pub fn upgrade(
         }
     };
     let result = if check {
-        plan_workspace_upgrade(&repo_root, &bundle_dir, &add_skill_sets, &remove_skill_sets)
+        plan_workspace_upgrade(&repo_root, &bundle_dir, &[], &[])
     } else {
-        apply_workspace_upgrade(&repo_root, &bundle_dir, &add_skill_sets, &remove_skill_sets)
+        apply_workspace_upgrade(&repo_root, &bundle_dir, &[], &[])
     };
     match result {
         Ok(plan) => match serde_json::to_string(&plan) {

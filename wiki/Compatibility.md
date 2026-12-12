@@ -214,6 +214,13 @@ runtime ignores it, and `--check-config` warns when it is set, so `--strict` rej
 Delete it from `.agent/config/rules.yml`. The `--check-config` report no longer includes
 it.
 
+The same release removes the `init --skill-set` and `upgrade --add-skill-set` and
+`--remove-skill-set` options ([#724](https://github.com/vixygrey/truenorth-mcp/issues/724)),
+because `core` is the only skill set. A command that still passes one fails with the usage
+message. When a workspace records an optional set that the new bundle no longer ships,
+`upgrade` drops that set. Its unchanged skill files are removed, and locally changed ones
+are kept and reported as conflicts.
+
 ### Operation receipts
 
 Successful repository mutations retain their existing result fields and add a
