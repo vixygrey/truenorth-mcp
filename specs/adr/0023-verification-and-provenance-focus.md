@@ -4,7 +4,7 @@
 **Date:** 2026-12-11
 **Supersedes:** ADR-0003, ADR-0005, ADR-0006, ADR-0008, ADR-0009, ADR-0012, and ADR-0013, each when the cleanup step that removes its subject lands
 **Amends:** ADR-0019
-**Amended:** 2026-12-11 (remove skill tiers, #743)
+**Amended:** 2026-12-11 (remove skill tiers, #743; remove `migrate-spec`, #724)
 **Related:** ADR-0018, ADR-0022
 
 ## Context
@@ -50,15 +50,18 @@ next starts:
 | 1. Harden (done) | Configured test commands, TDD steps that run tests, tamper checks, and commit and edit checks                                                                                         | No TDD step passes unless the server observed the test result                 |
 | 2. Focus         | Cut the skills, reserve "HARD GATE" for enforced checks, remove ticket IDs, rewrite descriptions, trim the baseline, clean up the repository, and detect the verify command in `init` | `run-benchmark` shows that each core skill improves outcomes or drives a tool |
 | 3. Prove         | Signed receipts bound to commits, a schema contract gate, a pull-request check installed by `wire-ci` with an evidence view, and an outcome benchmark                                 | The benchmark shows a clear drop in faked or skipped verification             |
-| 4. Launch        | Spec framework import through `migrate-spec`, marketplace and registry listings, a short demo, and an approach to one team in a regulated field                                       | Judge external interest about two months after launch                         |
+| 4. Launch        | Spec framework import through read-only input paths, marketplace and registry listings, a short demo, and an approach to one team in a regulated field                                | Judge external interest about two months after launch                         |
 
 ### Skills
 
-- The core set drops from 64 skills to 17. Each kept skill drives an enforced tool or
+- The core set drops from 64 skills to 16. Each kept skill drives an enforced tool or
   supports provenance. Overlapping skills merge into it as modes, sections, or reference
   files.
 - Six skills that author, measure, and maintain TrueNorth's own skills and wiki stay in the
   repository as maintainer tooling and do not ship.
+- `migrate-spec` is removed too. It converted GSD, Spec Kit, and BMAD documents into
+  TrueNorth's own layout, including `specs/`. Read-only input paths make that conversion
+  unnecessary: a project points TrueNorth at its existing spec and decision files instead.
 - The remaining skills are removed. No optional skill packs ship, so the skill-set
   options can be simplified or removed.
 - "HARD GATE" names only a condition a tool, git hook, or CI check enforces, and the skill
