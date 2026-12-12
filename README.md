@@ -35,8 +35,8 @@ rewritten files.
 truenorth-mcp is a Model Context Protocol server. It delivers a concise Senior
 Developer baseline in initialization instructions and exposes detailed engineering
 discipline through typed MCP tools and resources. An agent connects over stdio,
-calls a tool to advance a lifecycle phase, verify a gate, or check an ontology,
-and reads the project cockpit through a resource.
+calls a tool to advance a lifecycle phase, verify a gate, or record a task, and
+reads the project cockpit through a resource.
 
 ## Why
 
@@ -76,8 +76,7 @@ produced. Integrate advances to Discover, starting the next lifecycle loop.
   `index_skills`, `read_skill`, and `search_skills` tools. Each skill is
   model-agnostic and served as written.
 - **The cockpit**: the machine-facing project state under `.agent/`, served through the
-  `truenorth://state`, `truenorth://cockpit`, `truenorth://conventions`, and
-  `truenorth://ontology` resources.
+  `truenorth://state`, `truenorth://cockpit`, and `truenorth://conventions` resources.
 
 ## The two layers
 
@@ -93,7 +92,7 @@ It rejects an existing `specs/` target before that marker is created.
 Managed upgrades can change only ownership-planned generated and package-manifest paths.
 They preserve local edits and unowned collisions and do not manage `specs/**`.
 
-The `.agent/` tree holds the cockpit (`tasks/state.json`, `tasks/release-plan.json`), the ontology (`ontology.yml`), the config (`config/rules.yml`), the product scope, and the memories.
+The `.agent/` tree holds the cockpit (`tasks/state.json`, `tasks/release-plan.json`), the config (`config/rules.yml`), the product scope, and the memories.
 The `truenorth://adr` resource serves `specs/adr/` read-only.
 
 ## Install
@@ -244,8 +243,7 @@ release workflow include this coverage gate.
 Each run clears only the coverage tool's generated workspace artifacts before measurement.
 
 Coverage uses native mapped source lines, not an average of layer percentages.
-The denominator combines LLVM LCOV lines from default and `tree-sitter` builds
-with V8 LCOV lines from `npm/lib/runner.js` and `npm/bin/truenorth.js`.
+The denominator combines LLVM LCOV lines from the default build with V8 LCOV lines from `npm/lib/runner.js` and `npm/bin/truenorth.js`.
 An unloaded wrapper source counts as uncovered.
 The metric counts unique LCOV `DA` records. LLVM summary fields can differ from these records and do not replace them.
 
@@ -273,10 +271,7 @@ Active tools drive the workflow:
   suite. The commands come from `.agent/config/gates.yml`.
 - `truenorth_scaffold_project`: seed a new project's `.agent/` tree for a methodology profile.
 - `truenorth_record_bug`: record an external-tracker bug reference in `.agent/tasks/bugs.json`.
-- `truenorth_generate_ontology`, `truenorth_verify_ontology`: seed and enforce a
-  domain ontology. These two are present only when the ontology feature is enabled (see below).
-
-Catalog tools serve the skill library:
+  Catalog tools serve the skill library:
 
 - `get_skill`, `index_skills`, `read_skill`, `search_skills`: read and search skills.
 - `build_skill_graph`, `read_graph`, `search_nodes`, `open_nodes`, `get_dependencies`:
@@ -288,8 +283,6 @@ Catalog tools serve the skill library:
 - `truenorth://state`: the cockpit state (`.agent/tasks/state.json`).
 - `truenorth://cockpit`: the release plan (`.agent/tasks/release-plan.json`).
 - `truenorth://conventions`: the engineering conventions (`CONVENTIONS.md`).
-- `truenorth://ontology`: the domain ontology (`.agent/ontology.yml`), present only when
-  the ontology feature is enabled.
 - `truenorth://adr`: the Architecture Decision Records under `specs/adr/`, read-only.
 
 A resource reflects the current on-disk content. A disk edit emits a
@@ -314,12 +307,6 @@ The setting controls automatic delivery only. Catalog listing and explicit skill
 retrieval remain available. Independent project requirements and runtime safeguards
 still apply. The server supplies instructions but cannot guarantee client exposure
 or model compliance.
-
-## The ontology feature
-
-The ontology surface is a per-project choice. Set `features.ontology` in
-`.agent/config/rules.yml`. The default is enabled. When it is disabled, the two ontology
-tools and the `truenorth://ontology` resource are absent.
 
 ## Support
 
@@ -466,8 +453,8 @@ tracks a non-blocking Copilot warning when compiling the standard JSON Schema
 
 - The [landing page](https://vixygrey.github.io/truenorth-mcp/) presents the project.
 - The [Wiki](https://github.com/vixygrey/truenorth-mcp/wiki/Home) is the full usage
-  manual: install and connect, the `.agent/` workspace, the lifecycle, the resources,
-  the ontology feature, and troubleshooting.
+  manual: install and connect, the `.agent/` workspace, the lifecycle, the resources, and
+  troubleshooting.
 - The [compatibility policy](https://github.com/vixygrey/truenorth-mcp/wiki/Compatibility)
   defines the v2 workspace, MCP, migration, and upgrade contract.
 

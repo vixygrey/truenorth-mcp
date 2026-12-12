@@ -95,13 +95,6 @@ supported coordination mechanism. See the canonical
 A file changed after the tool read it. The runtime left the external content unchanged.
 Read the current cockpit state, reconcile the edit, and retry the tool.
 
-## An ontology tool or resource is missing
-
-When the ontology feature is disabled, the two ontology tools and the `truenorth://ontology`
-resource are absent by design. A read of the ontology URI is an unknown resource. This is
-not a fault. To enable the surface, set `features.ontology: true` in
-`.agent/config/rules.yml`. See [The ontology feature](The-ontology-feature).
-
 ## A resource read returns an error
 
 A parse or validation failure on a backing file returns a resource read error that names

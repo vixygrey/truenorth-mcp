@@ -12,8 +12,7 @@ resource. Clients must use MCP discovery and ignore additive fields they do not
 need.
 
 A tool or resource can be conditional on a feature flag. It is supported only when
-it appears in `tools/list` or `resources/list` for that workspace. The ontology
-tools and `truenorth://ontology` depend on `features.ontology`. The independent
+it appears in `tools/list` or `resources/list` for that workspace. The
 `features.senior_developer` setting controls automatic baseline delivery; explicit
 skill retrieval remains available.
 
@@ -220,6 +219,14 @@ because `core` is the only skill set. A command that still passes one fails with
 message. When a workspace records an optional set that the new bundle no longer ships,
 `upgrade` drops that set. Its unchanged skill files are removed, and locally changed ones
 are kept and reported as conflicts.
+
+The same release removes the ontology
+([#725](https://github.com/vixygrey/truenorth-mcp/issues/725)): the
+`truenorth_generate_ontology` and `truenorth_verify_ontology` tools, the
+`truenorth://ontology` resource, and the optional `tree-sitter` build. A read of the
+ontology URI is an unknown resource. The runtime ignores `features.ontology`, and
+`--check-config` reports it as having no effect, so `--strict` rejects it. An existing
+`ontology.yml` under `.agent/` is left in place, and you can delete it.
 
 ### Operation receipts
 

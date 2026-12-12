@@ -32,8 +32,7 @@ The runtime also reads `tasks/release-plan.json` for recorded tasks.
 `tasks/backlog.yml` independently declares whether backlog ownership is local or
 external. A local file owns its `backlog` list. An external declaration contains
 only a provider pointer, and consumers read current work from that tracker. The
-runtime does not contact an external tracker by default. When the ontology feature
-is enabled, the runtime also reads `ontology.yml`. Product docs live under
+runtime does not contact an external tracker by default. Product docs live under
 `product/`.
 
 ## Who writes what

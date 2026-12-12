@@ -6,20 +6,14 @@ scheme. A `resources/read` reflects the current on-disk content. A disk edit emi
 
 ## The resources
 
-| URI                       | Backing file                     | Contents                          |
-| ------------------------- | -------------------------------- | --------------------------------- |
-| `truenorth://state`       | `.agent/tasks/state.json`        | The phase, the TDD step, handoff  |
-| `truenorth://cockpit`     | `.agent/tasks/release-plan.json` | The recorded tasks                |
-| `truenorth://conventions` | `CONVENTIONS.md`                 | The engineering conventions       |
-| `truenorth://adr`         | `specs/adr/`                     | The Architecture Decision Records |
-| `truenorth://ontology`    | `.agent/ontology.yml`            | The domain ontology               |
-
-The `truenorth://adr` resource is read-only. It serves the human-authored ADRs, which the
-runtime never mutates.
-
-The `truenorth://ontology` resource is present only when the ontology feature is enabled.
-When the feature is disabled, the resource is absent and a read of its URI is an unknown
-resource. See [The ontology feature](The-ontology-feature).
+| URI                                                                                       | Backing file                     | Contents                          |
+| ----------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------- |
+| `truenorth://state`                                                                       | `.agent/tasks/state.json`        | The phase, the TDD step, handoff  |
+| `truenorth://cockpit`                                                                     | `.agent/tasks/release-plan.json` | The recorded tasks                |
+| `truenorth://conventions`                                                                 | `CONVENTIONS.md`                 | The engineering conventions       |
+| `truenorth://adr`                                                                         | `specs/adr/`                     | The Architecture Decision Records |
+| The `truenorth://adr` resource is read-only. It serves the human-authored ADRs, which the |
+| runtime never mutates.                                                                    |
 
 ## Write-through-notify
 

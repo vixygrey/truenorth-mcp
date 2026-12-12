@@ -54,7 +54,7 @@ compute the version.
 
 Use a runtime domain as the scope:
 
-- `engine` — the analysis and transform core (gate runner, ontology, git).
+- `engine` — the analysis and transform core (gate runner, watcher, git).
 - `tools` — the MCP tools (`truenorth_*` and the ported catalog tools).
 - `resources` — the `truenorth://` resource layer.
 - `server` — the server wiring, the handler, and the watcher.
@@ -71,10 +71,9 @@ Be specific. Write `fix(engine)`, not `fix(core)`.
 A feature (0.1.0 to 0.2.0):
 
 ```text
-feat(tools): add truenorth_verify_ontology
-
-Scan the changed files against the ontology baseline. Return the first violation
-with its constraint id and a remediation hint.
+feat(tools): add truenorth_record_bug
+Record an external-tracker bug reference in .agent/tasks/bugs.json. Reject an
+invalid status with the allowed values and a remediation hint.
 
 Closes #22
 ```
