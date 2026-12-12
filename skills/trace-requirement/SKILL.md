@@ -16,8 +16,7 @@ evidence is a failure, never a waiver.
 
 ## Report mode
 
-Read the profile, the release plan, the work-item manifest, specification, and task
-ledger, any test plan, the execution status, the verification evidence, and the Git
+Read the release plan, the work-item manifest, specification, and task ledger, any test plan, the execution status, the verification evidence, and the Git
 branch, changed paths, and commits. Resolve the manifest by the `plan-work` contract.
 Write schema version 1:
 
@@ -25,7 +24,6 @@ Write schema version 1:
 schema_version: 1
 generated_at: "<ISO 8601>"
 source:
-  profile: issue-per-task
   git_head: "<commit>"
 rows:
   - task_id: "444"

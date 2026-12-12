@@ -101,7 +101,7 @@ Bootstrap an empty project with the npm wrapper. It resolves the platform binary
 versioned skill bundle, and creates the language-agnostic TrueNorth workspace:
 
 ```bash
-npx -y truenorth-mcp init --profile generic
+npx -y truenorth-mcp init
 ```
 
 New workspaces install the `core` set by default, including the explicitly
@@ -187,8 +187,7 @@ npx -y truenorth-mcp --version
 npx -y truenorth-mcp --check-config [--strict]
 ```
 
-`--check-config` reports the repository root, workspace layout, profile consistency,
-backlog ownership, enabled features, effective token caps, verify-gate readiness, allowed
+`--check-config` reports the repository root, workspace layout, backlog ownership, enabled features, effective token caps, verify-gate readiness, allowed
 gate environment names, git hook state, package version, platform, and configuration schema
 inspection. Pass `--strict` to
 enforce schema compliance and reject unknown or deprecated configuration keys.
@@ -200,17 +199,10 @@ must be a positive integer, and the default is 4000. Token counts are estimated 
 An oversized response fails without truncation, so reduce the input or raise the cap.
 `skill_lean_tokens` has no effect since 3.0.0, and `--check-config` warns when it is set.
 
-## Methodology profiles
+## The workflow
 
-A project declares one methodology profile in `.agent/profile.yml`. The profile sets the
-grouping vocabulary, whether grouping is required, and the branch pattern. There are five
-built-in profiles:
-
-- **issue-per-task** (the default): optional ticket grouping.
-- **epic-based**: required epic grouping.
-- **milestone-based**: required milestone grouping.
-- **kanban**: no grouping, continuous flow.
-- **generic**: no grouping, minimal structure.
+Every project follows one workflow. Grouping is optional and uses the `ticket` kind, and every
+commit references an issue or ticket id. See [The workflow](https://github.com/vixygrey/truenorth-mcp/wiki/The-workflow).
 
 ## Build from source
 
@@ -269,7 +261,7 @@ Active tools drive the workflow:
 - `truenorth_tdd_cycle`: run one red, green, or refactor step. Red runs the selected test
   and needs it to fail, green reruns it and needs it to pass, and refactor runs the full
   suite. The commands come from `.agent/config/gates.yml`.
-- `truenorth_scaffold_project`: seed a new project's `.agent/` tree for a methodology profile.
+- `truenorth_scaffold_project`: seed a new project's `.agent/` tree.
 - `truenorth_record_bug`: record an external-tracker bug reference in `.agent/tasks/bugs.json`.
   Catalog tools serve the skill library:
 

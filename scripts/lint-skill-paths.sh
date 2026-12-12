@@ -34,10 +34,10 @@ cd "$REPO_ROOT"
 
 # The known top-level areas under `.agent/`, from the agent-workspace-profiles design §1
 # and ADR-0011. A path directly under `.agent/` names one of these areas, or a root file:
-# `layout.yml`, `profile.yml`, or the `workspace-manifest.yml` that
+# `layout.yml` or the `workspace-manifest.yml` that
 # `init` and `upgrade` maintain (ADR-0016).
 KNOWN_AREAS="config spec tasks product memories telemetry runtime"
-ROOT_FILES="layout.yml profile.yml workspace-manifest.yml"
+ROOT_FILES="layout.yml workspace-manifest.yml"
 
 # A retired cockpit path a skill must no longer name. These are the drift the lint exists
 # to catch: the pre-relocation `specs/` cockpit files and the pre-rename `.bigpowers/`
@@ -65,7 +65,7 @@ fi
 # Return 0 when the first `.agent/` path segment is a known area or a known root file.
 is_known_agent_path() {
   rest="$1" # the text after `.agent/`
-  # A root file listed in ROOT_FILES, such as `.agent/profile.yml`.
+  # A root file listed in ROOT_FILES, such as `.agent/layout.yml`.
   for rf in $ROOT_FILES; do
     [ "$rest" = "$rf" ] && return 0
   done

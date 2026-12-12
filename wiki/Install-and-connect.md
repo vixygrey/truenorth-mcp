@@ -14,7 +14,7 @@ linux-arm64, or linux-x64).
 From an empty project directory, bootstrap the language-agnostic TrueNorth workspace:
 
 ```bash
-npx -y truenorth-mcp init --profile generic
+npx -y truenorth-mcp init
 ```
 
 The default installation contains the always-selected `core` set. It is the only skill set. Inspect the catalog with `npx -y truenorth-mcp skills list`.
@@ -264,14 +264,13 @@ gh attestation verify truenorth-mcp-vX.Y.Z-<platform>.tar.gz --owner vixygrey
 
 For an existing governed repository, call the `truenorth_scaffold_project` tool from your
 client. It seeds missing `.agent/` files, root workflow docs, git hooks, and `.github/`
-templates for a methodology profile without overwriting existing paths. For a fresh project,
-use `npx -y truenorth-mcp init [--profile <name>]` before connecting an MCP client.
+templates without overwriting existing paths. For a fresh project, use
+`npx -y truenorth-mcp init` before connecting an MCP client.
 
 ## Activate the git hooks
 
 The scaffold writes two hooks to `.githooks/`. The `commit-msg` hook runs the commit
-evidence check, then checks the Conventional Commits subject and, when the profile requires
-one, an issue id. The `post-merge` hook deletes local topic branches that are already on
+evidence check, then checks the Conventional Commits subject and the issue or ticket id. The `post-merge` hook deletes local topic branches that are already on
 `main`. Git runs them only after `core.hooksPath` points at `.githooks`.
 
 The hooks are optional. The verify gate, CI, and the MCP tools do not depend on them,

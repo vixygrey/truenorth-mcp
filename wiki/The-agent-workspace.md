@@ -26,7 +26,7 @@ named files.
 | `spec/`     | `requirements.md`           | The feature narrative                                                                      |
 | `tasks/`    | `state.json`                | Cockpit state, the phase, the TDD step <!-- truenorth-lint: allow-relative-layout-path --> |
 | `memories/` | `lessons.md`, `glossary.md` | Durable lessons and the working glossary                                                   |
-| (root)      | `layout.yml`, `profile.yml` | The contract and the active profile name                                                   |
+| (root)      | `layout.yml`                | The layout contract                                                                        |
 
 The runtime also reads `tasks/release-plan.json` for recorded tasks.
 `tasks/backlog.yml` independently declares whether backlog ownership is local or
@@ -40,7 +40,7 @@ runtime does not contact an external tracker by default. Product docs live under
 - `tasks/state.json`, `tasks/release-plan.json`, and `tasks/bugs.json` are runtime-written.
 - `tasks/backlog.yml` is human-seeded. Local owners may update its backlog; external
   owners keep only provider metadata in it.
-- `layout.yml`, `profile.yml`, `config/*`, `spec/*`, `product/*`, and `memories/*`
+- `layout.yml`, `config/*`, `spec/*`, `product/*`, and `memories/*`
   are human-seeded.
 - `.agent/telemetry/` remains an optional local diagnostics location. It is excluded
   from agent reads, and the runtime does not create or append a telemetry journal.
