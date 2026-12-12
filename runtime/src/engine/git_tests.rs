@@ -66,32 +66,6 @@ fn status_excludes_paths_outside_scope() {
 }
 
 #[test]
-fn changed_files_in_scope_lists_only_scoped_paths() {
-    if !crate::isolated_process_tests::in_child(
-        "engine::git::tests::changed_files_in_scope_lists_only_scoped_paths",
-        &[],
-    ) {
-        return;
-    }
-    // Requirement 4.7: the ontology default scope covers only scoped changes.
-    let dir = tempdir().expect("temp dir");
-    let root = dir.path();
-    init_repo(root);
-
-    fs::write(root.join("skills/a.txt"), "skill change\n").expect("write skill");
-    fs::write(root.join("specs/b.yaml"), "spec change\n").expect("write spec");
-    fs::write(root.join("elsewhere.rs"), "code change\n").expect("write outside");
-
-    let mut changed = changed_files_in_scope(root).expect("changed files");
-    changed.sort();
-
-    assert_eq!(
-        changed,
-        vec![PathBuf::from("skills/a.txt"), PathBuf::from("specs/b.yaml")]
-    );
-}
-
-#[test]
 fn diff_excludes_out_of_scope_edits() {
     if !crate::isolated_process_tests::in_child(
         "engine::git::tests::diff_excludes_out_of_scope_edits",
@@ -124,21 +98,6 @@ fn diff_excludes_out_of_scope_edits() {
 #[test]
 fn default_action_is_status() {
     assert_eq!(GitAction::default(), GitAction::Status);
-}
-
-#[test]
-fn parse_porcelain_takes_rename_target() {
-    // A rename line carries `old -> new`; the new path is taken.
-    let porcelain = "R  specs/old.yaml -> specs/new.yaml\n M skills/a.txt\n?? specs/c.yaml\n";
-    let paths = parse_porcelain_paths(porcelain);
-    assert_eq!(
-        paths,
-        vec![
-            PathBuf::from("specs/new.yaml"),
-            PathBuf::from("skills/a.txt"),
-            PathBuf::from("specs/c.yaml"),
-        ]
-    );
 }
 
 #[test]

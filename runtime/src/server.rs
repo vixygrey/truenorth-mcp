@@ -26,7 +26,6 @@ use crate::engine::agent_ws::{LayoutCache, LayoutError};
 use crate::engine::features::{self, Features, FeaturesError, TokenCaps};
 use crate::engine::mutation::MutationCoordinator;
 use crate::resources::{ResourceCache, ResourceReadError, served_from_uri, served_resources};
-use crate::tools::mutation_error::mutation_error;
 
 const SERVER_INTRODUCTION: &str =
     "TrueNorth-MCP: spec-driven engineering discipline as active MCP tools and resources.";
@@ -42,8 +41,8 @@ pub struct ServerContext {
     pub resource_cache: ResourceCache,
     /// The resolved per-project feature flags (Requirement 1.2).
     ///
-    /// Read by the ontology tool gate in [`TrueNorthServer::from_context`] and, from issue
-    /// #142, the ontology resource gate.
+    /// Read by the initialization instructions, which include the Senior Developer baseline
+    /// only when that feature is enabled.
     pub features: Features,
     /// The resolved token budget for tool responses.
     pub token_caps: TokenCaps,
@@ -181,23 +180,15 @@ impl TrueNorthServer {
 
     /// Assemble the server from a built context.
     ///
-    /// The tool router is the merge of every tools submodule's named router. The ontology
-    /// router merges only when the ontology feature is enabled (Requirement 2.1). When the
-    /// feature is disabled, neither ontology tool is advertised or callable (Requirement
-    /// 2.2), and every other router is unchanged (Requirement 2.3).
+    /// The tool router is the merge of every tools submodule's named router.
     pub(crate) fn from_context(ctx: ServerContext) -> Self {
-        let mut tool_router = Self::skills_router()
+        let tool_router = Self::skills_router()
             + Self::catalog_router()
             + Self::lifecycle_router()
             + Self::gates_router()
             + Self::tdd_router()
             + Self::bugref_router()
             + Self::scaffold_router();
-
-        if ctx.features.ontology {
-            tool_router += Self::ontology_router();
-        }
-
         Self {
             ctx: Arc::new(ctx),
             tool_router,
@@ -253,14 +244,14 @@ impl ServerHandler for TrueNorthServer {
         self.server_info()
     }
 
-    /// List the five served resources: the cockpit set and the read-only ADR resource
+    /// List the four served resources: the cockpit set and the read-only ADR resource
     /// (Requirements 5.1, 9.2).
     async fn list_resources(
         &self,
         _request: Option<PaginatedRequestParams>,
         context: RequestContext<RoleServer>,
     ) -> Result<ListResourcesResult, ErrorData> {
-        let resources: Vec<Resource> = served_resources(self.ctx.features)
+        let resources: Vec<Resource> = served_resources()
             .into_iter()
             .map(|doc| Resource::new(doc.uri(), doc.name()).with_mime_type(doc.mime_type()))
             .collect();
@@ -287,25 +278,15 @@ impl ServerHandler for TrueNorthServer {
         request: ReadResourceRequestParams,
         context: RequestContext<RoleServer>,
     ) -> Result<ReadResourceResponse, ErrorData> {
-        // Resolve against the flag-filtered set. A disabled ontology URI is unknown here,
-        // so it never reaches read_current and no ontology file is seeded (Requirement 3.3,
-        // 3.4).
-        let doc = served_from_uri(&request.uri, self.ctx.features).ok_or_else(|| {
+        let doc = served_from_uri(&request.uri).ok_or_else(|| {
             ErrorData::invalid_params(format!("unknown resource: {}", request.uri), None)
         })?;
 
-        let permit = if doc.needs_seed(&self.ctx.repo_root) {
-            Some(self.ctx.mutations.begin().await.map_err(mutation_error)?)
-        } else {
-            None
-        };
         let content = self
             .ctx
             .resource_cache
             .read(doc, &self.ctx.repo_root)
             .map_err(resource_error)?;
-        drop(permit);
-
         let contents = ResourceContents::text(content, doc.uri()).with_mime_type(doc.mime_type());
         let result = ReadResourceResult::new(vec![contents]);
         Ok(with_read_resource_cache_hints(result, &context).into())

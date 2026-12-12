@@ -68,7 +68,7 @@ function fixture(t, businessCovered = 95, wrapperCovered = 65) {
   const metadata = {
     schema_version: 1,
     metric: METRIC,
-    build_modes: ['default', 'tree-sitter'],
+    build_modes: ['default'],
     ...sourceSnapshot(root),
     generated_at: new Date().toISOString(),
     repository_root: root,
@@ -128,7 +128,7 @@ test('malformed metadata, unsupported schema and wrong build matrix are rejected
   f.save();
   rejected(check(f), /schema/);
   f.metadata.schema_version = 1;
-  f.metadata.build_modes = ['default'];
+  f.metadata.build_modes = ['default', 'tree-sitter'];
   f.save();
   rejected(check(f), /build_modes/);
 });

@@ -29,8 +29,6 @@ pub enum ResourceUri {
     State,
     /// `truenorth://cockpit`, backed by the release plan and product boundary.
     Cockpit,
-    /// `truenorth://ontology`, backed by `.agent/ontology.yml`.
-    Ontology,
     /// `truenorth://conventions`, backed by the coding standards.
     Conventions,
     /// `truenorth://adr`, backed by the `specs/adr/` directory (Requirement 9.3).
@@ -43,7 +41,6 @@ impl ResourceUri {
         match self {
             ResourceUri::State => "truenorth://state",
             ResourceUri::Cockpit => "truenorth://cockpit",
-            ResourceUri::Ontology => "truenorth://ontology",
             ResourceUri::Conventions => "truenorth://conventions",
             ResourceUri::Adr => "truenorth://adr",
         }
@@ -60,9 +57,6 @@ pub fn map_path_to_uri(path: &Path) -> Option<ResourceUri> {
 
     if text.ends_with(".agent/tasks/state.json") {
         return Some(ResourceUri::State);
-    }
-    if text.ends_with(".agent/ontology.yml") {
-        return Some(ResourceUri::Ontology);
     }
     // The release plan or the relocated product path (Requirements 2.6, 2.12). The
     // watcher no longer watches `specs/product/`; the product path is `.agent/product/`.

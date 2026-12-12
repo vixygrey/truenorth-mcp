@@ -51,7 +51,7 @@ fn graph_path_resolves_under_agent_tasks() {
 fn with_features_default_is_enabled() {
     let repo = TempDir::new().expect("temp repo");
     let ctx = ServerContext::with_features(repo.path().to_path_buf(), Features::default());
-    assert!(ctx.features.ontology);
+    assert!(ctx.features.senior_developer);
 }
 
 #[test]
@@ -60,25 +60,24 @@ fn with_features_disabled_carries_the_flag() {
     let ctx = ServerContext::with_features(
         repo.path().to_path_buf(),
         Features {
-            ontology: false,
-            ..Features::default()
+            senior_developer: false,
         },
     );
-    assert!(!ctx.features.ontology);
+    assert!(!ctx.features.senior_developer);
 }
 
 #[test]
 fn resolve_reads_a_disabled_flag_from_disk() {
-    let repo = seed_rules("features:\n  ontology: false\n");
+    let repo = seed_rules("features:\n  senior_developer: false\n");
     let ctx = ServerContext::resolve(repo.path().to_path_buf()).expect("resolves");
-    assert!(!ctx.features.ontology);
+    assert!(!ctx.features.senior_developer);
 }
 
 #[test]
 fn resolve_defaults_to_enabled_when_config_is_absent() {
     let repo = TempDir::new().expect("temp repo");
     let ctx = ServerContext::resolve(repo.path().to_path_buf()).expect("resolves");
-    assert!(ctx.features.ontology);
+    assert!(ctx.features.senior_developer);
 }
 
 #[test]
@@ -117,7 +116,7 @@ fn seed_valid_layout() -> TempDir {
         // `config/rules.yml` is parsed by the features reader and `layout.yml` by the layout
         // validator. Every other seeded file only needs to exist for the presence check.
         let body = match file {
-            "config/rules.yml" => "features:\n  ontology: true\n",
+            "config/rules.yml" => "features:\n  senior_developer: true\n",
             "layout.yml" => "version: \"1\"\n",
             _ => "seed\n",
         };
@@ -162,55 +161,18 @@ fn resolve_is_non_fatal_on_an_incomplete_layout_contract() {
 fn true_north_server_resolve_defaults_to_enabled() {
     let repo = TempDir::new().expect("temp repo");
     let server = TrueNorthServer::resolve(repo.path().to_path_buf()).expect("resolves");
-    assert!(server.ctx.features.ontology);
+    assert!(server.ctx.features.senior_developer);
 }
 
-/// The ontology tool names, as registered by the `#[tool]` macro from the method names.
-const ONTOLOGY_TOOLS: [&str; 2] = ["truenorth_generate_ontology", "truenorth_verify_ontology"];
-
-/// Build a server from an injected context with the given ontology flag.
-fn server_with_ontology(enabled: bool) -> TrueNorthServer {
+#[test]
+fn ontology_tools_are_not_registered() {
     let repo = TempDir::new().expect("temp repo");
-    TrueNorthServer::from_context(ServerContext::with_features(
+    let server = TrueNorthServer::from_context(ServerContext::with_features(
         repo.path().to_path_buf(),
-        Features {
-            ontology: enabled,
-            ..Features::default()
-        },
-    ))
-}
-
-#[test]
-fn enabled_registers_both_ontology_tools() {
-    let server = server_with_ontology(true);
-    for name in ONTOLOGY_TOOLS {
-        assert!(
-            server.tool_router.has_route(name),
-            "enabled server must register `{name}`"
-        );
+        Features::default(),
+    ));
+    for name in ["truenorth_generate_ontology", "truenorth_verify_ontology"] {
+        assert!(!server.tool_router.has_route(name), "`{name}` was removed");
     }
-}
-
-#[test]
-fn disabled_registers_neither_ontology_tool() {
-    let server = server_with_ontology(false);
-    for name in ONTOLOGY_TOOLS {
-        assert!(
-            !server.tool_router.has_route(name),
-            "disabled server must not register `{name}`"
-        );
-    }
-}
-
-#[test]
-fn disabled_leaves_a_non_ontology_tool_registered() {
-    // A representative non-ontology tool stays registered when ontology is off (R2.3).
-    let disabled = server_with_ontology(false);
-    let enabled = server_with_ontology(true);
-    // `index_skills` is a catalog tool, unaffected by the ontology flag.
-    assert!(disabled.tool_router.has_route("index_skills"));
-    // The two servers differ only by the ontology tools.
-    let disabled_count = disabled.tool_router.list_all().len();
-    let enabled_count = enabled.tool_router.list_all().len();
-    assert_eq!(enabled_count - disabled_count, ONTOLOGY_TOOLS.len());
+    assert!(server.tool_router.has_route("index_skills"));
 }

@@ -79,12 +79,12 @@ async fn full_lifecycle_over_in_process_client() -> anyhow::Result<()> {
     });
     let client = ().serve(client_transport).await?;
 
-    // resources/list returns the five served resources (Requirements 5.1, 9.2).
+    // resources/list returns the four served resources (Requirements 5.1, 9.2).
     let resources = client.list_all_resources().await?;
     let uris: Vec<&str> = resources.iter().map(|r| r.uri.as_str()).collect();
     assert!(uris.contains(&"truenorth://state"));
     assert!(uris.contains(&"truenorth://cockpit"));
-    assert!(uris.contains(&"truenorth://ontology"));
+    assert!(!uris.contains(&"truenorth://ontology"));
     assert!(uris.contains(&"truenorth://conventions"));
     assert!(uris.contains(&"truenorth://adr"));
 
@@ -618,79 +618,17 @@ async fn scaffolds_a_project_over_the_client() -> anyhow::Result<()> {
 }
 
 #[tokio::test]
-async fn disabled_ontology_is_absent_over_the_client() -> anyhow::Result<()> {
-    // Requirement 3.2, 3.3, 3.4: with the ontology feature disabled, the resource is not
-    // listed, a read of its URI errors as unknown, and no ontology file is seeded.
+async fn ontology_uri_is_an_unknown_resource() -> anyhow::Result<()> {
+    // 3.0.0 removed the ontology resource. A read of its URI fails, and no file is seeded.
     let dir = tempdir().expect("temp dir");
     let root = dir.path().to_path_buf();
-
-    let (client, handle) = connect_with(
-        root.clone(),
-        crate::engine::features::Features {
-            ontology: false,
-            ..Default::default()
-        },
-    )
-    .await?;
-
-    // The ontology resource is not listed; the others still are (Requirement 3.2, 3.6).
-    let resources = client.list_all_resources().await?;
-    let uris: Vec<&str> = resources.iter().map(|r| r.uri.as_str()).collect();
-    assert!(
-        !uris.contains(&"truenorth://ontology"),
-        "ontology is not listed"
-    );
-    assert!(uris.contains(&"truenorth://state"), "state is still listed");
-    assert!(
-        uris.contains(&"truenorth://conventions"),
-        "conventions is still listed"
-    );
-
-    // A read of the ontology URI errors as an unknown resource (Requirement 3.3).
+    let (client, handle) =
+        connect_with(root.clone(), crate::engine::features::Features::default()).await?;
     let read = client
         .read_resource(ReadResourceRequestParams::new("truenorth://ontology"))
         .await;
-    assert!(read.is_err(), "reading a disabled ontology URI errors");
-
-    // No ontology file was seeded (Requirement 3.4).
-    assert!(
-        !root.join(".agent/ontology.yml").exists(),
-        "no ontology file is seeded when the feature is disabled"
-    );
-
-    client.cancel().await?;
-    handle.abort();
-    Ok(())
-}
-
-#[tokio::test]
-async fn enabled_ontology_is_listed_and_seeds_on_read() -> anyhow::Result<()> {
-    // Requirement 3.1, 3.5: the enabled default lists the ontology resource and seeds the
-    // backing file on first read.
-    let dir = tempdir().expect("temp dir");
-    let root = dir.path().to_path_buf();
-
-    let (client, handle) = connect_with(
-        root.clone(),
-        crate::engine::features::Features {
-            ontology: true,
-            ..Default::default()
-        },
-    )
-    .await?;
-
-    let resources = client.list_all_resources().await?;
-    let uris: Vec<&str> = resources.iter().map(|r| r.uri.as_str()).collect();
-    assert!(uris.contains(&"truenorth://ontology"), "ontology is listed");
-
-    // First read seeds the backing file under .agent/ (Requirement 3.5).
-    let ontology = read_text(&client, "truenorth://ontology").await?;
-    assert!(ontology.contains("entities"), "the seeded ontology parses");
-    assert!(
-        root.join(".agent/ontology.yml").is_file(),
-        "seeded under .agent/"
-    );
-
+    assert!(read.is_err(), "reading the removed ontology URI errors");
+    assert!(!root.join(".agent/ontology.yml").exists());
     client.cancel().await?;
     handle.abort();
     Ok(())
@@ -850,26 +788,6 @@ async fn concurrent_mutation_matrix_remains_serializable() -> anyhow::Result<()>
         tdd_outcomes.into_iter().filter(|success| *success).count(),
         1
     );
-
-    let ontology_args = serde_json::json!({
-        "domain": "concurrency",
-        "source_paths": ["src"]
-    });
-    let ontology_outcomes = concurrent_tool_calls(
-        std::sync::Arc::clone(&client),
-        "truenorth_generate_ontology",
-        vec![ontology_args; 16],
-    )
-    .await;
-    assert_eq!(
-        ontology_outcomes
-            .into_iter()
-            .filter(|success| *success)
-            .count(),
-        1
-    );
-    let _: crate::engine::spec::Ontology =
-        crate::engine::yaml::from_str(&fs::read_to_string(root.join(".agent/ontology.yml"))?)?;
 
     let graph_outcomes = concurrent_tool_calls(
         std::sync::Arc::clone(&client),

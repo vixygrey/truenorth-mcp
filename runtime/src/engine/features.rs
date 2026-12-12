@@ -1,8 +1,8 @@
 //! Per-project feature flags and token caps, as data and their resolution.
 //!
 //! Feature flags gate runtime capabilities or automatic instruction delivery per project.
-//! They are read from `.agent/config/rules.yml` under a `features` block. Ontology and
-//! Senior Developer delivery default on.
+//! They are read from `.agent/config/rules.yml` under a `features` block. Senior
+//! Developer delivery defaults on.
 //!
 //! `resolve` reads the flags once at startup. An absent `.agent/`, an absent
 //! `.agent/config/`, or an absent `rules.yml` resolves every flag to its documented
@@ -15,12 +15,7 @@
 //! matching the crate's schema-first style.
 //!
 //! Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10.
-//! Design: optional-ontology §1, ADR-0012.
-
-// The feature flags are consumed by `ServerContext` (issue #140). The ontology tool and
-// resource gates (issues #141, #142) read `ctx.features` to decide what to register and
-// serve.
-
+// The feature flags are consumed by `ServerContext` (issue #140).
 use std::path::Path;
 
 use serde::Deserialize;
@@ -31,17 +26,14 @@ use crate::engine::agent_ws::AGENT_DIR;
 /// The resolved per-project feature flags (Requirement 1.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Features {
-    /// Whether the ontology feature is enabled (Requirement 1).
-    pub ontology: bool,
     /// Whether the Senior Developer baseline is delivered during MCP initialization.
     pub senior_developer: bool,
 }
 
 impl Default for Features {
-    /// The default resolution enables ontology and Senior Developer instruction delivery.
+    /// The default resolution enables Senior Developer instruction delivery.
     fn default() -> Self {
         Self {
-            ontology: true,
             senior_developer: true,
         }
     }
@@ -138,9 +130,6 @@ fn default_tool_payload_tokens() -> usize {
 /// The `features` block. A typed struct, one field per known feature (Requirement 1.5).
 #[derive(Debug, Deserialize)]
 struct FeaturesBlock {
-    /// The ontology feature. An absent key resolves to enabled (Requirement 1.4).
-    #[serde(default = "default_true")]
-    ontology: bool,
     /// Senior Developer instruction delivery. An absent key resolves to enabled.
     #[serde(default = "default_true")]
     senior_developer: bool,
@@ -150,13 +139,12 @@ impl Default for FeaturesBlock {
     /// An absent `features` block preserves each feature's documented default.
     fn default() -> Self {
         Self {
-            ontology: true,
             senior_developer: true,
         }
     }
 }
 
-/// The default for a missing `ontology` key: enabled (Requirement 1.4).
+/// The default for a missing feature key: enabled (Requirement 1.4).
 fn default_true() -> bool {
     true
 }
@@ -165,7 +153,7 @@ fn default_true() -> bool {
 ///
 /// An absent `.agent/`, an absent `.agent/config/`, or an absent `rules.yml` all resolve to
 /// [`Features::default`] (Requirement 1.3). A present file with no `features` block or no
-/// `ontology` key resolves the flag to enabled (Requirement 1.4). A present file that
+/// key resolves each flag to enabled (Requirement 1.4). A present file that
 /// cannot be read or parsed returns a typed error with no partial value (Requirement 1.7,
 /// 1.8). The reader never consults the `.agent/` layout contract (Requirement 1.10).
 ///
@@ -198,7 +186,6 @@ pub fn resolve(repo_root: &Path) -> Result<Features, FeaturesError> {
         })?;
 
     Ok(Features {
-        ontology: view.features.ontology,
         senior_developer: view.features.senior_developer,
     })
 }

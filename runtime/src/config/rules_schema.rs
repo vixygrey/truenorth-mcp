@@ -207,7 +207,17 @@ fn validate_features_block(
         for (k, v) in map {
             if let Some(k_str) = k.as_str() {
                 match k_str {
-                    "ontology" | "senior_developer" => {
+                    "ontology" => {
+                        let msg = "`features.ontology` has no effect since 3.0.0 removed the \
+                                   ontology; delete it"
+                            .to_string();
+                        if strict {
+                            errors.push(msg);
+                        } else {
+                            warnings.push(msg);
+                        }
+                    }
+                    "senior_developer" => {
                         if !v.is_bool() {
                             errors.push(format!(
                                 "`features.{k_str}` must be a boolean (true or false)"
@@ -216,7 +226,6 @@ fn validate_features_block(
                     }
                     unknown => {
                         let sug = match unknown {
-                            "ontolgy" => Some("ontology"),
                             "senior-developr" | "senior_developr" => Some("senior_developer"),
                             _ => None,
                         };

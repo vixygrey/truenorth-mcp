@@ -63,21 +63,7 @@ function measure(root, directory) {
     'runtime/Cargo.toml',
   ]);
   const base = ['llvm-cov', '--locked', '--manifest-path', 'runtime/Cargo.toml'];
-  command(root, 'cargo', [
-    ...base,
-    '--lcov',
-    '--output-path',
-    path.join(directory, 'rust-default.lcov'),
-  ]);
-  command(root, 'cargo', [
-    ...base,
-    '--features',
-    'tree-sitter',
-    '--no-clean',
-    '--lcov',
-    '--output-path',
-    path.join(directory, 'rust.lcov'),
-  ]);
+  command(root, 'cargo', [...base, '--lcov', '--output-path', path.join(directory, 'rust.lcov')]);
   const tests = fs
     .readdirSync(path.join(root, 'npm/test'))
     .filter((file) => file.endsWith('.test.js'))
@@ -99,7 +85,7 @@ function measure(root, directory) {
   const metadata = {
     schema_version: 1,
     metric: METRIC,
-    build_modes: ['default', 'tree-sitter'],
+    build_modes: ['default'],
     ...after,
     generated_at: new Date().toISOString(),
     repository_root: root,

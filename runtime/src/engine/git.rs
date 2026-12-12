@@ -2,12 +2,10 @@
 //!
 //! Every git operation is scoped to `skills/` and `specs/` through a pathspec, so status,
 //! log, and diff output excludes changes outside those two directories (Requirement 1.8).
-//! `changed_files_in_scope` is the default file set for the ontology gate (Requirement
-//! 4.7).
 //!
-//! Requirements: 1.8, 4.7. Design: Part II §1.
+//! Requirements: 1.8. Design: Part II §1.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
 
 use thiserror::Error;
@@ -110,19 +108,6 @@ pub fn diff(repo_root: &Path) -> Result<String, GitError> {
     run(repo_root, "diff", &["diff", "--"])
 }
 
-/// The files changed in scope, as repo-relative paths (Requirement 4.7).
-///
-/// The set is the default ontology scan scope. It covers tracked modifications and
-/// untracked files under `skills/` and `specs/`, drawn from the porcelain status.
-///
-/// # Errors
-///
-/// Returns [`GitError`] when git cannot run or exits non-zero.
-pub fn changed_files_in_scope(repo_root: &Path) -> Result<Vec<PathBuf>, GitError> {
-    let porcelain = status(repo_root)?;
-    Ok(parse_porcelain_paths(&porcelain))
-}
-
 /// Run a scoped git command, appending the cockpit directories as the pathspec.
 ///
 /// The `base_args` end with `--`, so the scope directories become the pathspec and git
@@ -142,29 +127,6 @@ fn run(repo_root: &Path, action: &str, base_args: &[&str]) -> Result<String, Git
     }
 
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
-}
-
-/// Parse repo-relative paths from `git status --porcelain` output.
-///
-/// Each porcelain line is `XY <path>`, where `XY` is the two-column status code. A rename
-/// line carries `old -> new`; the new path is taken. Every path is already within scope,
-/// because the status was produced with the scope pathspec.
-fn parse_porcelain_paths(porcelain: &str) -> Vec<PathBuf> {
-    porcelain
-        .lines()
-        .filter_map(|line| {
-            if line.len() < 4 {
-                return None;
-            }
-            // Columns 0..2 are the status code, column 2 is a space, path starts at 3.
-            let path_part = line[3..].trim();
-            let path = match path_part.rsplit_once(" -> ") {
-                Some((_, new_path)) => new_path,
-                None => path_part,
-            };
-            Some(PathBuf::from(path))
-        })
-        .collect()
 }
 
 // Tests live in a sibling file to hold this module under the size guidance. The

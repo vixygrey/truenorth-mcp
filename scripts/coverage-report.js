@@ -198,10 +198,10 @@ function evaluate(root, directory, now = Date.now()) {
   if (
     metadata.schema_version !== 1 ||
     metadata.metric !== METRIC ||
-    JSON.stringify(metadata.build_modes) !== '["default","tree-sitter"]'
+    JSON.stringify(metadata.build_modes) !== '["default"]'
   ) {
     throw new Error(
-      'report.json schema/metric/build_modes: expected native-mapped-lines-v1 with default and tree-sitter',
+      'report.json schema/metric/build_modes: expected native-mapped-lines-v1 with the default build',
     );
   }
   const generated = Date.parse(metadata.generated_at);

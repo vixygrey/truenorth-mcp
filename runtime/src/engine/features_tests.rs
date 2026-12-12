@@ -1,11 +1,11 @@
-//! Unit tests for the per-project feature flags (Property 16).
+//! Unit tests for the per-project feature flags.
 //!
 //! Included from `features.rs` via `#[path]`, so `super` is the features module.
 //!
 //! These cover the three onboarding shapes that resolve to the default (an absent
 //! `.agent/`, an absent `config/`, and an absent `rules.yml`), the present-file cases
-//! (no `features` block, no `ontology` key, explicit `true`/`false`), the unrelated-key
-//! tolerance, and the read and parse errors. The reader resolves without a layout contract.
+//! (no `features` block, no known key, explicit `true`/`false`), the removed `ontology`
+//! key, the unrelated-key tolerance, and the read and parse errors. The reader resolves without a layout contract.
 
 use std::fs;
 
@@ -37,7 +37,6 @@ fn absent_agent_dir_resolves_enabled() {
     assert_eq!(
         resolved,
         Features {
-            ontology: true,
             senior_developer: true,
         }
     );
@@ -52,7 +51,6 @@ fn absent_config_dir_resolves_enabled() {
     assert_eq!(
         resolved,
         Features {
-            ontology: true,
             senior_developer: true,
         }
     );
@@ -67,7 +65,6 @@ fn absent_rules_file_resolves_enabled() {
     assert_eq!(
         resolved,
         Features {
-            ontology: true,
             senior_developer: true,
         }
     );
@@ -82,51 +79,38 @@ fn no_features_block_resolves_enabled() {
     assert_eq!(
         resolved,
         Features {
-            ontology: true,
             senior_developer: true,
         }
     );
 }
 
 #[test]
-fn features_block_without_ontology_key_resolves_enabled() {
+fn features_block_without_known_keys_resolves_enabled() {
     let repo = seed_rules("features:\n  other: true\n");
-    let resolved = resolve(repo.path()).expect("no ontology key resolves");
+    let resolved = resolve(repo.path()).expect("no known key resolves");
     assert_eq!(
         resolved,
         Features {
-            ontology: true,
             senior_developer: true,
         }
     );
 }
 
 #[test]
-fn ontology_true_resolves_enabled() {
-    let repo = seed_rules("features:\n  ontology: true\n");
-    let resolved = resolve(repo.path()).expect("ontology true resolves");
-    assert_eq!(
-        resolved,
-        Features {
-            ontology: true,
-            senior_developer: true,
-        }
-    );
+fn removed_ontology_key_is_ignored() {
+    // 3.0.0 removed the ontology. An old rules.yml that still sets the key resolves to the
+    // defaults; the rules check reports the key as having no effect.
+    for body in [
+        "features:\n  ontology: true\n",
+        "features:\n  ontology: false\n",
+    ] {
+        let repo = seed_rules(body);
+        assert_eq!(
+            resolve(repo.path()).expect("removed key resolves"),
+            Features::default()
+        );
+    }
 }
-
-#[test]
-fn ontology_false_resolves_disabled() {
-    let repo = seed_rules("features:\n  ontology: false\n");
-    let resolved = resolve(repo.path()).expect("ontology false resolves");
-    assert_eq!(
-        resolved,
-        Features {
-            ontology: false,
-            senior_developer: true,
-        }
-    );
-}
-
 #[test]
 fn senior_developer_true_and_false_resolve_explicitly() {
     let enabled = seed_rules("features:\n  senior_developer: true\n");
@@ -156,15 +140,14 @@ fn senior_developer_invalid_type_returns_parse_error() {
 // ── Tolerance and errors ───────────────────────────────────────────────────────────────
 
 #[test]
-fn unrelated_key_alongside_ontology_still_resolves_and_is_left_on_disk() {
-    let body = "token_caps:\n  max: 1000\nfeatures:\n  ontology: false\n";
+fn unrelated_key_alongside_a_feature_still_resolves_and_is_left_on_disk() {
+    let body = "token_caps:\n  max: 1000\nfeatures:\n  senior_developer: false\n";
     let repo = seed_rules(body);
     let resolved = resolve(repo.path()).expect("unrelated key tolerated");
     assert_eq!(
         resolved,
         Features {
-            ontology: false,
-            senior_developer: true,
+            senior_developer: false,
         }
     );
     // The reader never writes, so the file is byte-for-byte unchanged (Requirement 1.9).
@@ -205,13 +188,12 @@ fn malformed_config_returns_parse_error() {
 #[test]
 fn resolve_needs_no_layout_contract() {
     // No layout.yml, no profile.yml: the reader still resolves (Requirement 1.10).
-    let repo = seed_rules("features:\n  ontology: false\n");
+    let repo = seed_rules("features:\n  senior_developer: false\n");
     let resolved = resolve(repo.path()).expect("resolves without a layout contract");
     assert_eq!(
         resolved,
         Features {
-            ontology: false,
-            senior_developer: true,
+            senior_developer: false,
         }
     );
 }
@@ -221,7 +203,6 @@ fn default_features_are_enabled() {
     assert_eq!(
         Features::default(),
         Features {
-            ontology: true,
             senior_developer: true,
         }
     );
@@ -234,7 +215,6 @@ fn retired_configuration_does_not_activate_a_feature_or_change_rules() {
     assert_eq!(
         resolve(repo.path()).expect("unknown fields do not activate capabilities"),
         Features {
-            ontology: false,
             senior_developer: true,
         }
     );
@@ -275,7 +255,7 @@ fn token_caps_ignore_the_removed_skill_lean_tokens_key() {
 #[test]
 fn token_caps_reject_zero_and_preserve_unrelated_keys() {
     let repo = seed_rules(
-        "features:\n  ontology: false\ntoken_caps:\n  tool_payload_tokens: 0\nother: retained\n",
+        "features:\n  senior_developer: false\ntoken_caps:\n  tool_payload_tokens: 0\nother: retained\n",
     );
     assert!(matches!(
         resolve_token_caps(repo.path()),
@@ -286,8 +266,7 @@ fn token_caps_reject_zero_and_preserve_unrelated_keys() {
     assert_eq!(
         resolve(repo.path()).expect("features still resolve"),
         Features {
-            ontology: false,
-            senior_developer: true,
+            senior_developer: false,
         }
     );
 }
@@ -309,7 +288,7 @@ fn token_caps_reject_invalid_type_and_negative_values() {
 
 #[test]
 fn token_caps_default_independently_and_preserve_unrelated_rules() {
-    let body = "features:\n  ontology: false\ntoken_caps:\n  tool_payload_tokens: 2500\nmethodology:\n  model: generic\n";
+    let body = "features:\n  senior_developer: false\ntoken_caps:\n  tool_payload_tokens: 2500\nmethodology:\n  model: generic\n";
     let repo = seed_rules(body);
     let caps = resolve_token_caps(repo.path()).expect("resolve partial caps");
     assert_eq!(caps.tool_payload_tokens, 2500);
