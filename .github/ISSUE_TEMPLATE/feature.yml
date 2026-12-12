@@ -48,7 +48,6 @@ body:
       description: The design correctness property this change affects, if any.
       options:
         - "none"
-        - "P1 ontology gate"
         - "P2 verify gate exit-0 semantics"
         - "P3 state preservation"
         - "P5 no dangling references"

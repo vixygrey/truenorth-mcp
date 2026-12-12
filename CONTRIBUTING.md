@@ -44,7 +44,7 @@ bash scripts/preflight.sh wrapper artifact-smoke
 bash scripts/preflight.sh evals
 ```
 
-The command checks the default and `tree-sitter` Rust builds, wrapper tests,
+The command checks the Rust build, wrapper tests,
 native and packed artifacts, formatting, documentation, shell scripts, skill
 paths, handoffs, script-bearing skills, and deterministic methodology scenarios.
 It reports missing prerequisites and unsupported artifact platforms with
@@ -80,7 +80,7 @@ core skill (ADR-0023). The scripted-skill verifier and the skill lints cover
 - Every new function gets a test. Every bug fix gets a regression test.
 - A property or golden test is required for anything covered by the
   [current design's correctness properties](ARCHITECTURE.md#correctness-properties)
-  (P1 to P21).
+  (P2 to P15).
 
 ## Writing
 

@@ -17,13 +17,12 @@ records the current direction.
 Tests and code comments cite these identities, for example "Property 12". Each one
 names behavior that a property or golden test pins. The historical sources are the
 designs that first defined each property, kept in Git history. Accepted ADRs decide
-whether a property still applies. ADR-0023 retires the ontology and methodology
-profiles, so P1, P10, P12, and P16 to P21 go when those features are removed. P4,
-the tier-transform invariant, went with the skill tiers in 3.0.0 (#743).
+whether a property still applies. ADR-0023 retires the methodology profiles, so P10
+and P12 go when profiles are removed. P4, the tier-transform invariant, went with the
+skill tiers in 3.0.0 (#743). P1 and P16 to P21 went with the ontology in 3.0.0 (#725).
 
 | Property | Identity and current interpretation                                                                                   | Historical source                                                                                                                                    |
 | -------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P1       | Ontology alias rejection applies when the ontology surface is enabled.                                                | [Refactor](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/truenorth-mcp-refactor/design.md)   |
 | P2       | A verification gate passes only on the observed zero exit result.                                                     | [Refactor](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/truenorth-mcp-refactor/design.md)   |
 | P3       | Mutations leave schema-valid state and preserve unowned fields.                                                       | [Refactor](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/truenorth-mcp-refactor/design.md)   |
 | P5       | Active references do not point to absent or retired targets.                                                          | [Refactor](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/truenorth-mcp-refactor/design.md)   |
@@ -37,9 +36,3 @@ the tier-transform invariant, went with the skill tiers in 3.0.0 (#743).
 | P13      | Greenfield scaffolding does not overwrite user content.                                                               | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |
 | P14      | Bug references validate input and preserve tags.                                                                      | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |
 | P15      | Active skill references resolve after cleanup.                                                                        | [Profiles](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/agent-workspace-profiles/design.md) |
-| P16      | Missing ontology feature settings preserve the enabled default.                                                       | [Ontology](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/optional-ontology/design.md)        |
-| P17      | Disabled ontology tools and resource are absent.                                                                      | [Ontology](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/optional-ontology/design.md)        |
-| P18      | Disabled ontology does not seed its backing file.                                                                     | [Ontology](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/optional-ontology/design.md)        |
-| P19      | Enabled ontology has one guarded writable backing path.                                                               | [Ontology](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/optional-ontology/design.md)        |
-| P20      | Generation replaces the shared empty stub only.                                                                       | [Ontology](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/optional-ontology/design.md)        |
-| P21      | Ontology verification identifies the empty stub.                                                                      | [Ontology](https://github.com/vixygrey/truenorth-mcp/blob/66dd79ec09089ef01d328eb7938576a9cfac507b/specs/archive/optional-ontology/design.md)        |

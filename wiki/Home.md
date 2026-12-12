@@ -45,9 +45,8 @@ Read the pages in this order for a first run.
 3. [Methodology profiles](Methodology-profiles): the workflow shape for your project.
 4. [The lifecycle](The-lifecycle): a worked Discover-to-Integrate run.
 5. [Resources](Resources): the live `truenorth://` resources.
-6. [The ontology feature](The-ontology-feature): the optional ontology surface.
-7. [Troubleshooting](Troubleshooting): repo-root resolution and a broken layout contract.
-8. [Compatibility](Compatibility): the v2 workspace, migration, MCP, and upgrade policy.
+6. [Troubleshooting](Troubleshooting): repo-root resolution and a broken layout contract.
+7. [Compatibility](Compatibility): the v2 workspace, migration, MCP, and upgrade policy.
 
 ## The skill reference
 

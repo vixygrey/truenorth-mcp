@@ -49,7 +49,6 @@ problem is worse than a red one. -->
 
 <!-- State the design property this change touches, or "none". -->
 
-- [ ] P1 ontology gate
 - [ ] P2 verify gate exit-0 semantics
 - [ ] P3 state preservation
 - [ ] P5 no dangling references (required for any file removal)

@@ -16,7 +16,7 @@ See the "Relationship to upstream" section in `README.md`.
    markdown.
 3. **Correctness is executable.** Pin load-bearing behavior with the
    [current design's correctness properties](ARCHITECTURE.md#correctness-properties)
-   (P1 to P21) and a test. Prefer a property or golden test.
+   (P2 to P15) and a test. Prefer a property or golden test.
 4. **Deep modules, narrow interfaces.** Hide complexity behind a small public
    surface.
 5. **Token economy.** Every emitted payload costs context. Be terse in output, in an
@@ -49,8 +49,7 @@ See the "Relationship to upstream" section in `README.md`.
 - `unwrap`, `expect`, and `panic!` are banned in library code. Return a typed
   `Result` and propagate with `?`.
 - An error message must include the offending value, the expected shape, and an
-  actionable remediation hint. Cite the constraint id where one applies (for example
-  `[Ontology Gate C-02]`).
+  actionable remediation hint. Cite the constraint id where one applies.
 - A function name describes its side effect. A function that writes disk or emits a
   notification says so (`write_state`, `emit_resource_updated`), not `handle` or
   `process`.
@@ -58,8 +57,8 @@ See the "Relationship to upstream" section in `README.md`.
   dead code. An `#[allow(dead_code)]` or other suppression must carry an inline reason.
 - Files under about 300 lines, split by concern, not arbitrarily. A single cohesive
   concern may sit modestly over the guideline rather than be fragmented across files.
-  A few modules do (for example `tools/catalog.rs`, `engine/ontology_scan.rs`,
-  `engine/graph.rs`): each is one concern whose logic reads better whole.
+  A few modules do (for example `tools/catalog.rs` and `engine/graph.rs`): each is one
+  concern whose logic reads better whole.
 - Use dependency injection over a global. Wrap a third-party crate behind a thin
   project-owned trait so a test can fake it.
 
@@ -72,7 +71,7 @@ See the "Relationship to upstream" section in `README.md`.
   `truenorth_verify_gate`). Ported legacy catalog tools keep their bare names for
   compatibility (`index_skills`, `get_skill`).
 - Resource URIs use the `truenorth://` scheme (`truenorth://state`, `://cockpit`,
-  `://conventions`, `://ontology`). A resource read reflects the current on-disk
+  `://conventions`, `://adr`). A resource read reflects the current on-disk
   content.
 - A write is transactional in spirit: on a write failure, leave the target file in
   its pre-invocation state, then emit a resource-updated notification after a
@@ -233,8 +232,7 @@ declares backlog ownership independently from the methodology profile. In `local
 mode its `backlog` list is authoritative. In `external` mode it contains only the
 provider pointer, and consumers must read current work from that tracker. The
 runtime never calls an external tracker in its default request path. The empty
-`execution-status.yml` seed has `stories` and `development_status` maps. The domain
-ontology is `.agent/ontology.yml`.
+`execution-status.yml` seed has `stories` and `development_status` maps.
 
 ## Accessibility
 
