@@ -1,3 +1,9 @@
+<!-- hedgewitch:pressed -->
+
+> **Pressed** (retired on purpose, and archived) on 2026-12-15, at [v2.0.1](https://github.com/vixygrey/truenorth-mcp/releases/tag/v2.0.1).
+> Its ideas live on in malefica-mcp.
+> Its successor is [malefica-mcp](https://github.com/vixygrey/malefica-mcp).
+
 # truenorth-mcp
 
 An active, protocol-first MCP execution runtime for spec-driven engineering
