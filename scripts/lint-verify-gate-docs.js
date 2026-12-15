@@ -4,7 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const repoRoot = path.resolve(__dirname, '..');
-const publicDocPaths = ['README.md', 'wiki', 'site'];
+const publicDocPaths = [
+  '.agent/product/glossary.yml',
+  '.agent/product/scope.yml',
+  'README.md',
+  'wiki',
+  'site',
+];
 const forbiddenPatterns = [
   /\bevidence\s+mode\b/i,
   /["']mode["']\s*:\s*["']evidence["']/i,
@@ -15,9 +21,7 @@ const forbiddenPatterns = [
 ];
 const requiredConfigurationNames = [
   'TRUENORTH_ROOT',
-  '.agent/config/gates.yml',
   'TRUENORTH_VERIFY_CMD',
-  'TRUENORTH_TEST_CMD',
   'TRUENORTH_GATE_ALLOWLIST',
   'TRUENORTH_GATE_ENV_ALLOWLIST',
 ];

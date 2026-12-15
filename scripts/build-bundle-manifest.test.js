@@ -28,13 +28,13 @@ test('current bundle manifest is deterministic and matches tracked skills', () =
   assert.strictEqual(manifest.workspace_schema_version, '3');
   assert.deepStrictEqual(
     manifest.skill_sets.map((set) => set.name),
-    ['core'],
+    ['core', 'integrations', 'maintainer', 'visual'],
   );
   const coreSkills = manifest.skill_sets.find((set) => set.name === 'core').skills;
-  assert.strictEqual(coreSkills.length, 16);
-  assert.strictEqual(manifest.skill_sets.flatMap((set) => set.skills).length, 16);
+  assert.strictEqual(coreSkills.length, 64);
+  assert.strictEqual(manifest.skill_sets.flatMap((set) => set.skills).length, 70);
   assert.ok(coreSkills.includes('senior-developer'));
-  assert.ok(coreSkills.includes('orchestrate-work'));
+  assert.ok(coreSkills.includes('execute-group'));
   assert.ok(!coreSkills.includes('build-group'));
   assert.ok(!coreSkills.includes('execute-plan'));
   assert.ok(!coreSkills.includes('run-planning'));
@@ -76,11 +76,11 @@ test('planning artifacts have one canonical writer and path', () => {
   assert.deepStrictEqual(ownership, {
     'release-index': {
       path: '.agent/tasks/release-plan.json',
-      writer: 'plan-work',
+      writer: 'plan-release',
     },
     'group-manifest': {
       path: '.agent/tasks/<capsule>/group.yml',
-      writer: 'plan-work',
+      writer: 'slice-tasks',
     },
     'traceability-report': {
       path: '.agent/tasks/traceability.yml',
@@ -88,7 +88,7 @@ test('planning artifacts have one canonical writer and path', () => {
     },
     'group-test-plan': {
       path: '.agent/tasks/<capsule>/test-plan.md',
-      writer: 'plan-work',
+      writer: 'plan-tests',
     },
     'work-item-specification': {
       path: '.agent/tasks/<capsule>/<task-id>-spec.md',
@@ -136,10 +136,10 @@ test('planning artifact validation rejects unknown or duplicate readers', () => 
   );
 
   const duplicateReader = structuredClone(catalog);
-  duplicateReader.planning_artifacts['group-manifest'].readers.push('orchestrate-work');
+  duplicateReader.planning_artifacts['group-manifest'].readers.push('plan-work');
   assert.throws(
     () => validatePlanningArtifacts(duplicateReader),
-    /planning artifact group-manifest repeats reader orchestrate-work/,
+    /planning artifact group-manifest repeats reader plan-work/,
   );
 
   const writerReader = structuredClone(catalog);

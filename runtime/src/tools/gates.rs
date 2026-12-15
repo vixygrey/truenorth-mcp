@@ -3,11 +3,9 @@
 //! The tool runs the project's configured verify or test command through the bounded gate
 //! executor and passes only on a real exit-0 observation (Requirement 3.1, Property 2).
 //!
-//! The verify command comes from the committed `.agent/config/gates.yml` at `HEAD`, or an
-//! explicit `TRUENORTH_VERIFY_CMD` override, and every receipt records which (#692). The
-//! command allowlist and environment-name allowlist come from operator configuration. The
-//! executor enforces the timeout, working directory, process-group kill, first-token
-//! command guardrail, and exact-name environment inheritance.
+//! The verify command, command allowlist, and environment-name allowlist come from operator
+//! configuration. The executor enforces the timeout, working directory, process-group kill,
+//! first-token command guardrail, and exact-name environment inheritance.
 //!
 //! Requirements: 3.1. Design: Part II §2, §5.
 
@@ -17,13 +15,11 @@ use rmcp::model::{CallToolResult, ContentBlock};
 use rmcp::{ErrorData, schemars, tool, tool_router};
 use serde::Deserialize;
 
-use crate::config::GateExecutionConfig;
 use crate::config::gate_environment::{GATE_ENV_ALLOWLIST_ENV, GateEnvironmentPolicy};
-use crate::engine::evidence::{self, EvidenceKind};
-use crate::engine::gate_runner::{GateOutcome, SystemCommandRunner, run_gate};
-use crate::engine::gates_config::{self, GATES_REL_PATH, GateKind, ResolvedCommand};
+use crate::config::{GateExecutionConfig, VERIFY_CMD_ENV, verify_command};
+use crate::engine::gate_runner::{GateOutcome, GateOutcomeStatus, SystemCommandRunner, run_gate};
 use crate::server::TrueNorthServer;
-use crate::tools::receipt::{self, GateReceipt, OperationReceipt};
+use crate::tools::receipt::{self, GateReceipt, GateStatus, OperationReceipt};
 
 /// The environment variable that extends the gate command allowlist (comma-separated).
 const ALLOWLIST_ENV: &str = "TRUENORTH_GATE_ALLOWLIST";
@@ -50,19 +46,15 @@ impl TrueNorthServer {
         let args = params.0;
 
         // Requirement 3.1: run the configured verify command through the bounded executor.
-        // The command comes from the committed gates file, or an explicit override (#692).
-        let resolved =
-            gates_config::resolve(&self.ctx.repo_root, GateKind::Verify).map_err(|error| {
-                ErrorData::invalid_params(
-                    format!(
-                        "no verify command is configured: {} Add `verify: <command>` to {GATES_REL_PATH} and commit it, or set {} for this client.",
-                        error.describe(GateKind::Verify),
-                        GateKind::Verify.env_name()
-                    ),
-                    None,
-                )
-            })?;
-        let command = resolved.command.clone();
+        let command = verify_command().ok_or_else(|| {
+            ErrorData::invalid_params(
+                format!(
+                    "no verify command configured. Set the `{VERIFY_CMD_ENV}` \
+                     environment variable to the project's verify or test command."
+                ),
+                None,
+            )
+        })?;
         let environment = GateEnvironmentPolicy::from_process().map_err(|error| {
             ErrorData::invalid_request(
                 format!(
@@ -77,17 +69,7 @@ impl TrueNorthServer {
             environment.allowed_names().to_vec(),
         );
         let outcome = run_gate(&command, &cfg, &SystemCommandRunner);
-        let result = gate_result(
-            &outcome,
-            &resolved,
-            &args.phase,
-            &request_id,
-            self.ctx.token_caps,
-        )?;
-        // The commit check accepts a change to only test or build files after a verify
-        // pass since the last commit (#695).
-        evidence::record_current(&self.ctx.repo_root, EvidenceKind::Verify);
-        Ok(result)
+        gate_result(&outcome, &args.phase, &request_id, self.ctx.token_caps)
     }
 }
 
@@ -118,12 +100,21 @@ fn allowlist(command: &str) -> Vec<String> {
 /// MCP error carrying the message and remediation hints (Property 2).
 fn gate_result(
     outcome: &GateOutcome,
-    command: &ResolvedCommand,
     phase: &str,
     request_id: &RequestId,
     caps: crate::engine::features::TokenCaps,
 ) -> Result<CallToolResult, ErrorData> {
-    let gate = GateReceipt::observed(outcome, receipt::GateExpectation::Zero, command);
+    let status = match outcome.status {
+        GateOutcomeStatus::Pass => GateStatus::Pass,
+        GateOutcomeStatus::Failure => GateStatus::Failure,
+        GateOutcomeStatus::Timeout => GateStatus::Timeout,
+    };
+    let gate = GateReceipt {
+        status,
+        expectation: receipt::GateExpectation::Zero,
+        duration_ms: outcome.duration_ms,
+        exit_code: outcome.exit_code,
+    };
     let receipt =
         OperationReceipt::new("truenorth_verify_gate", request_id, Vec::new(), Some(gate))
             .map_err(receipt_error)?;

@@ -18,8 +18,7 @@ issue data. Read issue status from GitHub before selecting or updating work.
    working.
 4. Open a PR. The template guides the summary, the testing, and the correctness
    properties.
-5. Rebase-merge, so each atomic commit lands on `main` unchanged. Fold any fixup into
-   the commit it fixes first.
+5. Squash-merge, so the PR becomes one commit on `main`.
 
 External pull requests must also pass the required `External contribution review` check.
 See [GOVERNANCE.md](GOVERNANCE.md) for merge, emergency, and release authority.
@@ -31,6 +30,7 @@ verification:
 
 ```bash
 npm ci --ignore-scripts --no-audit --no-fund
+node_modules/.bin/puppeteer browsers install chrome
 npm run preflight
 ```
 
@@ -44,12 +44,12 @@ bash scripts/preflight.sh wrapper artifact-smoke
 bash scripts/preflight.sh evals
 ```
 
-The command checks the Rust build, wrapper tests,
+The command checks the default and `tree-sitter` Rust builds, wrapper tests,
 native and packed artifacts, formatting, documentation, shell scripts, skill
 paths, handoffs, script-bearing skills, and deterministic methodology scenarios.
 It reports missing prerequisites and unsupported artifact platforms with
-remediation. A scripted skill whose prerequisite is missing reports `UNAVAILABLE` and
-fails the gate.
+remediation. Browser-bound scripted verification reports `UNAVAILABLE` and fails
+the hard gate until the Puppeteer-pinned Chrome build is installed.
 
 The methodology suite and baseline workflow are documented in
 [`evals/methodology/README.md`](evals/methodology/README.md). Model scenarios are
@@ -57,15 +57,6 @@ opt-in and are not part of preflight.
 
 The preflight never publishes, tags, or uses production credentials. Release
 rehearsal and cross-platform publication remain CI release responsibilities.
-
-## Maintainer skills
-
-Six skills maintain TrueNorth's own skills and wiki, and they live in `tools/skills/`
-instead of `skills/`, so the package does not ship them: `craft-skill`, `evolve-skill`,
-`maintain-wiki`, `run-benchmark`, `run-evals`, and `stocktake-skills`. Load one by path
-when you work on the skill library. `run-benchmark` is also the phase 2 test for keeping a
-core skill (ADR-0023). The scripted-skill verifier and the skill lints cover
-`tools/skills/` as well.
 
 ## Commits
 
@@ -79,14 +70,13 @@ core skill (ADR-0023). The scripted-skill verifier and the skill lints cover
 
 - Every new function gets a test. Every bug fix gets a regression test.
 - A property or golden test is required for anything covered by the
-  [current design's correctness properties](ARCHITECTURE.md#correctness-properties)
-  (P2 to P15).
+  [current design's correctness properties](specs/design.md#correctness-properties)
+  (P1 to P21).
 
 ## Writing
 
 The single house writing policy is [Writing in CONVENTIONS.md](CONVENTIONS.md#writing).
-It defines the agent, reader, and strict registers, terminology, safety text, and
-Markdown tables.
+It defines strict and loose prose, terminology, safety text, and Markdown tables.
 Apply its [document precedence](CONVENTIONS.md#document-precedence).
 This guide does not define another policy.
 

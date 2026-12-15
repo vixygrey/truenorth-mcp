@@ -22,10 +22,6 @@ through a large instruction file dumped into a context window. It advances lifec
 runs quality gates through a bounded executor, and drives a Red-Green-Refactor loop. The
 governed project can be any language.
 
-The guarantee: a gate or TDD step passes only when the server ran the project's committed
-command and observed the required exit code. The agent chooses which test to run, never
-the command. See [The lifecycle](The-lifecycle#execute).
-
 ## The two-layer model
 
 The repository has two layers.
@@ -42,21 +38,22 @@ Read the pages in this order for a first run.
 
 1. [Install and connect](Install-and-connect): install the wrapper and connect a client.
 2. [The .agent workspace](The-agent-workspace): the layout contract the runtime validates.
-3. [The workflow](The-workflow): tasks, commits, and branch cleanup.
+3. [Methodology profiles](Methodology-profiles): the workflow shape for your project.
 4. [The lifecycle](The-lifecycle): a worked Discover-to-Integrate run.
 5. [Resources](Resources): the live `truenorth://` resources.
-6. [Troubleshooting](Troubleshooting): repo-root resolution and a broken layout contract.
-7. [Compatibility](Compatibility): the v2 workspace, migration, MCP, and upgrade policy.
+6. [The ontology feature](The-ontology-feature): the optional ontology surface.
+7. [Troubleshooting](Troubleshooting): repo-root resolution and a broken layout contract.
+8. [Compatibility](Compatibility): the v2 workspace, migration, MCP, and upgrade policy.
 
 ## The skill reference
 
-The runtime serves 16 skills across the lifecycle. For the full reference:
+The runtime serves 72 skills across the lifecycle. For the full reference:
 
 - [The skill workflow](The-skill-workflow): how the skills chain from one to the next.
 - [Skill index](Skill-index): every skill, alphabetical, with its phase page.
 - Phase pages: [Discover](Skills-Discover), [Design](Skills-Design), [Plan](Skills-Plan),
-  [Build](Skills-Build), [Verify](Skills-Verify), [Release](Skills-Release), and
-  [Utility](Skills-Utility).
+  [Build](Skills-Build), [Verify](Skills-Verify), [Release](Skills-Release),
+  [Sustain](Skills-Sustain), and [Utility](Skills-Utility).
 
 ## Design references
 

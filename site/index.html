@@ -131,13 +131,13 @@
               </tr>
               <tr>
                 <th scope="row">Live resources</th>
-                <td><code>truenorth://</code> reads of the cockpit, conventions, and ADRs.</td>
+                <td><code>truenorth://</code> reads of the cockpit, conventions, ADRs, and optional ontology.</td>
                 <td><a href="https://github.com/vixygrey/truenorth-mcp/wiki/Resources">Resources</a></td>
               </tr>
               <tr>
                 <th scope="row">Skill library</th>
-                <td>Skills served as written, with declared handoffs and validation.</td>
-                <td><a href="https://github.com/vixygrey/truenorth-mcp/wiki/Skill-tools">Skill tools</a></td>
+                <td>Full, reasoning, and lean guidance with declared handoffs and validation.</td>
+                <td><a href="https://github.com/vixygrey/truenorth-mcp/wiki/Skills-and-tiers">Skills and tiers</a></td>
               </tr>
               <tr>
                 <th scope="row">Two-layer workspace</th>
@@ -181,6 +181,13 @@
             </p>
           </li>
           <li>
+            <h3>Optional ontology tooling</h3>
+            <p>
+              Projects can opt into a domain ontology resource and tools. It stays absent by
+              default and never blocks a standard adoption path.
+            </p>
+          </li>
+          <li>
             <h3>Compatibility by discovery</h3>
             <p>
               Clients discover the available tools and resources, including feature-gated
@@ -193,17 +200,16 @@
       <section id="start" class="start" aria-labelledby="start-heading">
         <h2 id="start-heading">Start with a governed workspace</h2>
         <p>
-          Bootstrap from an empty project directory, then list the skills before connecting an
-          MCP client.
+          Bootstrap from an empty project directory, then inspect the available skill sets before
+          connecting an MCP client.
         </p>
         <div class="code-card">
-          <pre><code>npx -y truenorth-mcp init
+          <pre><code>npx -y truenorth-mcp init --profile generic
 npx -y truenorth-mcp skills list</code></pre>
         </div>
         <p class="install-note">
-          Next, commit your project’s verify command in
-          <code>.agent/config/gates.yml</code> and configure the wrapper as an MCP stdio
-          server. The
+          Next, configure the wrapper as an MCP stdio server and set your project’s
+          <code>TRUENORTH_VERIFY_CMD</code>. The
           <a href="https://github.com/vixygrey/truenorth-mcp/wiki/Install-and-connect">install and connect guide</a>
           has client configuration, platform support, and first-run details.
         </p>

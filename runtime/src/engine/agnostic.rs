@@ -8,15 +8,13 @@
 //!
 //! `has_vendor_scaffolding` detects Anthropic-style XML wrappers and vendor-directed
 //! meta-instructions, so a test can assert an emitted payload carries none
-//! (Requirement 11.1). The gate runner is language-agnostic by construction, with no
-//! per-language configuration (Requirement 11.4).
+//! (Requirement 11.1). The gate runner and the ontology scanner are language-agnostic by
+//! construction, with no per-language configuration (Requirement 11.4).
 //!
 //! Requirements: 11.1, 11.2, 11.3, 11.4, 11.5. Design: Overview, Part II §4, §5, §6.
 
-#[cfg(test)]
 use std::sync::OnceLock;
 
-#[cfg(test)]
 use regex::Regex;
 
 /// The note appended to emitted content indicating no client adaptation (Requirement
@@ -33,16 +31,15 @@ pub const ADAPTATION_NOTE: &str = "No model-specific or harness-specific adaptat
 /// vendor-directed meta-instructions that name a specific model vendor (for example
 /// "you are Claude" or "as ChatGPT"). A payload that matches is not agnostic.
 ///
-/// `get_skill` returns each skill as written, so the agnosticism tests use it to assert
-/// the shipped skills carry no vendor scaffolding (Requirement 11.1). No tool calls it at
-/// runtime; it is compiled for tests only.
-#[cfg(test)]
+/// The agnosticism tests use it to assert emitted payloads carry no vendor scaffolding
+/// (Requirement 11.1). The transforms produce agnostic output by construction, so no tool
+/// calls this at runtime; it carries a non-test allow rather than being deleted.
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn has_vendor_scaffolding(text: &str) -> bool {
     vendor_pattern().is_match(text)
 }
 
 /// The vendor-scaffolding pattern.
-#[cfg(test)]
 fn vendor_pattern() -> &'static Regex {
     static PATTERN: OnceLock<Regex> = OnceLock::new();
     PATTERN.get_or_init(|| {

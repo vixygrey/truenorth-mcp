@@ -99,6 +99,7 @@ fn assert_resource_payloads(
             "truenorth://state",
             "truenorth://cockpit",
             "truenorth://conventions",
+            "truenorth://ontology",
             "truenorth://adr",
         ]
     );

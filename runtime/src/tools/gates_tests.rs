@@ -7,8 +7,6 @@
 //! Requirements: 3.1, 3.7, 3.8.
 
 use super::*;
-use crate::config::VERIFY_CMD_ENV;
-use crate::engine::gate_runner::GateOutcomeStatus;
 
 #[test]
 fn legacy_evidence_fields_are_rejected() {
@@ -40,7 +38,6 @@ fn gate_result_pass_is_success() {
     };
     let result = gate_result(
         &outcome,
-        &test_command(),
         "review",
         &rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(1)),
         crate::engine::features::TokenCaps::default(),
@@ -53,14 +50,6 @@ fn gate_result_pass_is_success() {
     assert_eq!(json["receipt"]["gate"]["duration_ms"], 12);
     assert_eq!(json["receipt"]["gate"]["exit_code"], 0);
     assert!(json["receipt"].get("command").is_none());
-    // Issue #692: the receipt names where the command came from, never the command.
-    assert_eq!(json["receipt"]["gate"]["command_source"], "repository");
-    assert_eq!(
-        json["receipt"]["gate"]["command_sha256"],
-        crate::engine::digest::sha256(b"cargo test --locked")
-    );
-    assert_eq!(json["receipt"]["gate"]["config_commit"], "0123abcd");
-    assert!(!text.text.contains("cargo test --locked"));
 }
 
 #[test]
@@ -75,7 +64,6 @@ fn gate_result_failure_is_error_with_hints() {
     };
     let error = gate_result(
         &outcome,
-        &test_command(),
         "review",
         &rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(1)),
         crate::engine::features::TokenCaps::default(),
@@ -105,7 +93,6 @@ fn gate_result_exposes_bounded_diagnostic_metadata() {
     };
     let error = gate_result(
         &outcome,
-        &test_command(),
         "review",
         &rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(1)),
         crate::engine::features::TokenCaps::default(),
@@ -141,14 +128,7 @@ async fn missing_verify_command_rejects_the_public_gate() {
         )
         .await
         .expect_err("missing verify command");
-    assert!(error.message.contains(VERIFY_CMD_ENV), "{}", error.message);
-    assert!(
-        error
-            .message
-            .contains(crate::engine::gates_config::GATES_REL_PATH),
-        "{}",
-        error.message
-    );
+    assert!(error.message.contains(VERIFY_CMD_ENV));
 }
 
 #[test]
@@ -163,7 +143,6 @@ fn gate_result_timeout_uses_fallback_message_and_structured_receipt() {
     };
     let error = gate_result(
         &outcome,
-        &test_command(),
         "integrate",
         &rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(2)),
         crate::engine::features::TokenCaps::default(),
@@ -183,94 +162,4 @@ fn gate_receipt_error_mapping_is_internal() {
     let error = receipt_error("invalid receipt".to_string());
     assert_eq!(error.code.0, -32603);
     assert!(error.message.contains("gate receipt"));
-}
-
-/// A resolved repository command for `gate_result` tests.
-fn test_command() -> crate::engine::gates_config::ResolvedCommand {
-    crate::engine::gates_config::ResolvedCommand {
-        command: "cargo test --locked".to_string(),
-        source: crate::engine::gates_config::CommandSource::Repository,
-        config_commit: Some("0123abcd".to_string()),
-    }
-}
-
-#[tokio::test]
-async fn a_committed_gates_file_runs_the_public_gate_without_an_override() {
-    // Issue #692: the committed file is the source of truth; no environment is set.
-    if !crate::isolated_process_tests::in_child(
-        "tools::gates::tests::a_committed_gates_file_runs_the_public_gate_without_an_override",
-        &[
-            ("GIT_CONFIG_GLOBAL", std::ffi::OsString::from("/dev/null")),
-            ("GIT_CONFIG_NOSYSTEM", std::ffi::OsString::from("1")),
-        ],
-    ) {
-        return;
-    }
-    let repo = tempfile::tempdir().expect("temp repo");
-    let git = |args: &[&str]| {
-        let output = std::process::Command::new("git")
-            .args(["-c", "user.email=t@e.st", "-c", "user.name=T"])
-            .args(args)
-            .current_dir(repo.path())
-            .output()
-            .expect("run git");
-        assert!(output.status.success(), "git {args:?}");
-        String::from_utf8(output.stdout)
-            .expect("utf-8")
-            .trim()
-            .to_string()
-    };
-    git(&["init", "-q", "-b", "main"]);
-    let gates = repo
-        .path()
-        .join(crate::engine::gates_config::GATES_REL_PATH);
-    std::fs::create_dir_all(gates.parent().expect("config dir")).expect("config dir");
-    std::fs::write(&gates, "version: 1\nverify: \"true\"\n").expect("gates file");
-    git(&["add", "-A"]);
-    git(&["commit", "-q", "-m", "chore: gates"]);
-    let head = git(&["rev-parse", "HEAD"]);
-    let server = TrueNorthServer::test_server(repo.path().to_path_buf());
-    let result = server
-        .truenorth_verify_gate(
-            Parameters(VerifyGateArgs {
-                phase: "review".to_string(),
-            }),
-            rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(4)),
-        )
-        .await
-        .expect("the committed verify command passes");
-    let text = &result.content[0].as_text().expect("text result").text;
-    let json: serde_json::Value = serde_json::from_str(text).expect("JSON result");
-    assert_eq!(json["passed"], true);
-    assert_eq!(json["receipt"]["gate"]["command_source"], "repository");
-    assert_eq!(json["receipt"]["gate"]["config_commit"], head);
-    assert_eq!(
-        json["receipt"]["gate"]["command_sha256"],
-        crate::engine::digest::sha256(b"true")
-    );
-
-    // Issue #695: a pass records verify evidence at HEAD for the commit check.
-    let recorded = crate::engine::evidence::read(repo.path());
-    assert_eq!(recorded.verify_head.as_deref(), Some(head.as_str()));
-    assert_eq!(recorded.tdd_head, None);
-
-    // A failing gate records nothing.
-    std::fs::write(&gates, "version: 1\nverify: \"false\"\n").expect("gates file");
-    git(&["commit", "-q", "-am", "chore: failing gate"]);
-    server
-        .truenorth_verify_gate(
-            Parameters(VerifyGateArgs {
-                phase: "review".to_string(),
-            }),
-            rmcp::handler::server::tool::RequestId(rmcp::model::NumberOrString::Number(5)),
-        )
-        .await
-        .expect_err("the committed verify command fails");
-    assert_eq!(
-        crate::engine::evidence::read(repo.path())
-            .verify_head
-            .as_deref(),
-        Some(head.as_str()),
-        "the failing run leaves the earlier record"
-    );
 }

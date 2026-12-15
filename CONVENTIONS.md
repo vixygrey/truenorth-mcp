@@ -15,8 +15,8 @@ See the "Relationship to upstream" section in `README.md`.
    not a longer instruction file. A new capability is a schema-backed tool, not more
    markdown.
 3. **Correctness is executable.** Pin load-bearing behavior with the
-   [current design's correctness properties](ARCHITECTURE.md#correctness-properties)
-   (P2 to P15) and a test. Prefer a property or golden test.
+   [current design's correctness properties](specs/design.md#correctness-properties)
+   (P1 to P21) and a test. Prefer a property or golden test.
 4. **Deep modules, narrow interfaces.** Hide complexity behind a small public
    surface.
 5. **Token economy.** Every emitted payload costs context. Be terse in output, in an
@@ -49,7 +49,8 @@ See the "Relationship to upstream" section in `README.md`.
 - `unwrap`, `expect`, and `panic!` are banned in library code. Return a typed
   `Result` and propagate with `?`.
 - An error message must include the offending value, the expected shape, and an
-  actionable remediation hint. Cite the constraint id where one applies.
+  actionable remediation hint. Cite the constraint id where one applies (for example
+  `[Ontology Gate C-02]`).
 - A function name describes its side effect. A function that writes disk or emits a
   notification says so (`write_state`, `emit_resource_updated`), not `handle` or
   `process`.
@@ -57,8 +58,8 @@ See the "Relationship to upstream" section in `README.md`.
   dead code. An `#[allow(dead_code)]` or other suppression must carry an inline reason.
 - Files under about 300 lines, split by concern, not arbitrarily. A single cohesive
   concern may sit modestly over the guideline rather than be fragmented across files.
-  A few modules do (for example `tools/catalog.rs` and `engine/graph.rs`): each is one
-  concern whose logic reads better whole.
+  A few modules do (for example `tools/catalog.rs`, `engine/ontology_scan.rs`,
+  `engine/graph.rs`): each is one concern whose logic reads better whole.
 - Use dependency injection over a global. Wrap a third-party crate behind a thin
   project-owned trait so a test can fake it.
 
@@ -71,7 +72,7 @@ See the "Relationship to upstream" section in `README.md`.
   `truenorth_verify_gate`). Ported legacy catalog tools keep their bare names for
   compatibility (`index_skills`, `get_skill`).
 - Resource URIs use the `truenorth://` scheme (`truenorth://state`, `://cockpit`,
-  `://conventions`, `://adr`). A resource read reflects the current on-disk
+  `://conventions`, `://ontology`). A resource read reflects the current on-disk
   content.
 - A write is transactional in spirit: on a write failure, leave the target file in
   its pre-invocation state, then emit a resource-updated notification after a
@@ -107,13 +108,8 @@ See the "Relationship to upstream" section in `README.md`.
   `main` and merge it back fast. Do not run a long-lived divergent branch.
 - No direct commit to `main`. Only commit when the user asks. Stage specific files,
   not `git add .`.
-- Rebase-merge every PR, so each of its atomic commits lands on `main` unchanged. Do not
-  use a merge commit or a squash-merge.
-- Every commit on the branch must stand on its own: it builds, passes the local gates,
-  and reads as a permanent history entry. Fold a fixup into the commit it fixes before
-  merging, and rebase the branch onto `main` when it falls behind.
-- A commit body references its issue with `Refs #NN` or `Closes #NN`, because a
-  rebase-merge does not add the PR number to the subject.
+- Squash-merge every PR, so each PR becomes one commit on `main`. Do not use a merge
+  commit or a rebase-merge.
 - Every unit of work starts as an issue. Open the issue before you branch. Name the
   branch and PR after the issue. Put `Closes #NN` in the PR body, or `Refs #NN` when
   the PR resolves part of the issue.
@@ -125,74 +121,66 @@ See the "Relationship to upstream" section in `README.md`.
 
 ## Writing
 
-This section is the single authoritative house writing policy. It sets three registers,
-each matched to its reader. The policy no longer follows ASD-STE100. The earlier
-STE-based rules stay in Git history and apply now only to the strict register.
+This section is the single authoritative house writing policy. It adapts
+ASD-STE100 Issue 9 principles. It does not claim certification or replace technical
+review. The historical source is `.kiro/steering/writing-rules.md` at Git revision
+`ad34e41974a58952da2ce4a6bf17042fc14b7920`, not a required current file.
 
-### Registers
+### Scope and tiers
 
-| Register | Reader     | Applies to                                                                          |
-| -------- | ---------- | ----------------------------------------------------------------------------------- |
-| Agent    | An agent   | Skill files, MCP initialization instructions, tool descriptions, and `AGENTS.md`    |
-| Reader   | A person   | The wiki, `README.md`, `npm/README.md`, `CONTRIBUTING.md`, the site, and CLI help   |
-| Strict   | A reviewer | Commits, pull requests, ADRs, release notes, CLI errors and output, and safety text |
+- **Strict:** commits, pull requests, specifications, technical documentation,
+  release notes, incident reports, error messages, CLI and UI text, and agent
+  instructions.
+- **Loose:** issues, comments, wiki pages, and conversation. Apply the mechanical
+  rules and house voice below. Sentence limits and the contraction restriction do
+  not apply.
+- Preserve literal code, identifiers, paths, flags, protocol keywords, quotations,
+  and proper names exactly. Do not change a contract to satisfy a prose rule.
+- Keep recovered historical originals verbatim. Archive status prevents their old
+  wording from becoming current policy.
+- Safety instructions override tier relaxation.
 
-Issues, code comments, and conversation follow the shared rules only.
+### House voice and mechanical rules
 
-Preserve literal code, identifiers, paths, flags, protocol keywords, quotations, and
-proper names exactly. Do not change a contract to satisfy a prose rule. Safety text
-always uses the strict register.
+Use calm, technical, direct language. Use American English and inclusive terms.
+State observed facts, decisions, risks, and uncertainty plainly.
+Remove praise, sales language, filler, canned encouragement, and unsupported
+certainty. Do not use an em dash in user-facing prose.
 
-### Shared rules
+Use one word for one meaning and one name for one concept. Define a technical noun
+or verb before an unusual use. Keep its part of speech consistent.
+Keep noun chains to three words. Define a shorter term for a longer chain.
+Do not turn a noun into a verb merely to shorten an instruction.
 
-- Use calm, technical, direct language in American English with inclusive terms.
-- State facts, decisions, risks, and uncertainty plainly. Keep confidence in line with the
-  evidence.
-- Remove praise, sales language, filler, canned encouragement, and unsupported certainty.
-- Do not use an em dash or a semicolon in prose. Expand `e.g.` and `i.e.`.
-- Use one word for one meaning and one name for one concept. Define an unusual term
-  before you use it.
-- Prefer the precise function or feature name to a marketing term.
-- Markdown tables use space-padded cells and matching delimiter widths (`| --- |`, not
-  `|---|`). Tables inside fenced code blocks stay verbatim.
+Use `can`, `will`, and `must` as the house modals. Preserve literal normative
+keywords from an external standard or protocol.
+Do not use a semicolon in prose. Expand Latin abbreviations such as `e.g.` and
+`i.e.` outside literal quotations.
 
-### Agent register
+Use plain replacements: `use` for `utilize`, `to` for `in order to`, `before` for
+`prior to`, and `make sure that` for `ensure`. Prefer the precise function or
+feature name to marketing terminology.
 
-Agents load this text into their context, so every word costs tokens in every session
-that uses it. Write the least text that changes the agent's behavior.
+Use `test`, `check`, and `work` as nouns in controlled prose, not verbs.
+Use `help` as a verb. Use `follow` for "come after," not "obey."
+Use `above` and `below` for physical position. Cite a section or step for document
+location. Literal identifiers and established technical names remain unchanged.
 
-- Open each skill with one sentence that says when to use it. The `description` does the
-  same, because an agent reads it to decide whether to load the skill.
-- Write procedures as imperative steps. Put the condition before the action.
-- Name the tool call that gates a step, such as `truenorth_verify_gate`.
-- Use `HARD GATE` only for a condition that a tool, git hook, or CI check enforces, and
-  name that mechanism beside it. Call every other condition a rule.
-- Contractions, ordinary verbs, and normal modals are fine. Keep sentences as short as
-  the meaning allows.
-- Leave out warmth, rationale the agent does not need, ticket IDs, time estimates, and
-  sequence labels such as "step 2 of 3".
-- A rewrite or merge does not grow the text. A merged skill is shorter than the skills it
-  replaces combined, and the pull request reports the word counts before and after.
+Markdown tables use space-padded cells and matching delimiter widths
+(`| --- |`, not `|---|`). Tables inside fenced code blocks remain verbatim.
 
-### Reader register
+### Strict prose
 
-This is the house Dracula-Sakura voice: calm, technically sharp, and warm. Keep it
-polished, composed, and lightly elegant, with tasteful softness used sparingly. Avoid
-roleplay, emoji, cuteness, and chirpy filler. Lead with what the reader can do, then
-explain.
-
-### Strict register
-
-- Use an imperative for a procedure. Give one instruction per sentence, with at most
-  20 words.
+- Use an imperative for a procedure. Give one instruction per sentence, with at
+  most 20 words.
 - Use simple present, past, or future for a description. Keep a sentence to at most
   25 words and a paragraph to one topic and six sentences.
-- Prefer active voice. A descriptive passive is acceptable when the actor is unknown. Do
-  not hide responsibility.
-- Do not use contractions. Use `can`, `will`, and `must` as the modals, and preserve
-  literal normative keywords from an external standard or protocol.
-- Avoid perfect and progressive verb forms. Use an `-ing` form only as an established
-  technical noun.
+- Prefer active voice. A descriptive passive is acceptable when the actor is
+  unknown. Do not hide responsibility.
+- Avoid perfect and progressive verb forms. Use an `-ing` form only as an
+  established technical noun.
+- Do not use contractions. Include the articles, relative pronouns, and other
+  grammar needed to make the relationship explicit.
 - Put a command or condition before its explanation. Separate actions that have
   different conditions.
 
@@ -201,16 +189,12 @@ explain.
 State the required action or condition before the risk.
 Use `WARNING` for a risk of injury and `CAUTION` for a risk of damage.
 Name the consequence and the prevention. Do not rely on color or tone alone.
-
 The human writer reviews technical accuracy, terminology, and any justified
 exception. Formatting and automated lint are not content approval.
 
 ## Output files
 
-This section describes what the runtime writes in a project that uses TrueNorth. This
-repository does not run TrueNorth on itself, so it has no `.agent/` workspace (ADR-0023).
-
-The product has two layers. `.agent/` is the machine workspace.
+The repository has two layers. `.agent/` is the machine workspace.
 Its guarded mutation paths stay under `.agent/`.
 Human-authored narrative lives under `specs/` and remains separate from machine state.
 
@@ -220,19 +204,18 @@ Fresh initialization rejects its enumerated top-level set and preserves other ge
 Its empty `specs/adr/.gitkeep` marker is the only authorized `specs/` seed.
 Managed upgrades can change ownership-planned generated and package-manifest paths.
 They preserve local edits and unowned collisions and do not manage `specs/**`.
-[ADR-0022](specs/adr/0022-harness-adapter-install-authority.md) adds the opt-in harness adapter install.
-It creates absent adapter files and adds one hook entry to an existing `.claude/settings.json` or `.codex/hooks.json`.
 These paths do not authorize mutation of existing human narrative or prove blanket runtime write confinement.
 
 The cockpit lives under `.agent/tasks/`: `state.json` carries the phase and the TDD
 loop, `release-plan.json` carries the recorded tasks, `execution-status.yml` carries
 story status, and `bugs.json` carries external-tracker bug references. The three are
 JSON, not YAML; see [ADR-0021](specs/adr/0021-cockpit-json-migration.md). `backlog.yml`
-declares backlog ownership. In `local`
+declares backlog ownership independently from the methodology profile. In `local`
 mode its `backlog` list is authoritative. In `external` mode it contains only the
 provider pointer, and consumers must read current work from that tracker. The
 runtime never calls an external tracker in its default request path. The empty
-`execution-status.yml` seed has `stories` and `development_status` maps.
+`execution-status.yml` seed has `stories` and `development_status` maps. The domain
+ontology is `.agent/ontology.yml`.
 
 ## Accessibility
 
@@ -246,14 +229,18 @@ encode meaning in color alone. State the problem and the fix in words. Respect t
 This file is the authoritative project engineering convention and writing policy.
 It applies to every contributor and agent.
 
-1. Accepted ADRs under `specs/adr/` determine the product contract. A later accepted
-   decision supersedes an earlier one.
+1. The reviewed current specifications under `specs/` and accepted ADRs determine
+   the product contract. An explicit later accepted decision supersedes the
+   historical baseline.
 2. `CONVENTIONS.md` determines engineering and writing policy.
 3. Formatter and linter defaults determine unspecified layout.
 
+The [specification index](specs/README.md) records provenance and review status.
 A draft awaiting human review is not an accepted override.
-Live execution status for this repository belongs to GitHub Issues and pull requests,
-not a narrative or an archived checkbox.
+Recovered originals under `specs/archive/` are historical evidence, not current
+authority or present verification.
+Live execution status belongs to `.agent/tasks/execution-status.yml`, not a
+narrative or an archived checkbox.
 
 Contributor guides and client adapters point here. They do not define competing
 writing rules or another precedence order. Kiro inclusion is an adapter, not a

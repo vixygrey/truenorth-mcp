@@ -170,6 +170,7 @@ function collect(options) {
       architecture: process.arch,
     },
     fixture: {
+      profile: 'generic',
       packaged_wrapper: true,
       install_scripts: false,
       disposable_workspace: true,

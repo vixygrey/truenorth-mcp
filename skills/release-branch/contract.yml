@@ -1,6 +1,6 @@
 schema_version: 1
 name: release-branch
-description: Write the commit messages and integrate a verified branch through the project's release route.
+description: Verify and integrate a completed branch through the configured release workflow.
 scale: workflow
 side_effects: true
 risks: true
@@ -12,7 +12,4 @@ handoffs:
   - skill: trace-requirement
     when: before-integration
     required: true
-  - skill: fix-bug
-    when: landed-checks-failed
-    required: false
-outputs: [commit_message, semver_assessment, integration_commit, release_verification]
+outputs: [integration_commit, release_verification]

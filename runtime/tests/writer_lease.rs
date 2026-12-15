@@ -120,6 +120,11 @@ fn seed_repo() -> TempDir {
     fs::create_dir_all(repo.path().join(".agent/tasks")).expect("create tasks");
     fs::write(repo.path().join(".agent/config/rules.yml"), "{}\n").expect("write config");
     fs::write(
+        repo.path().join(".agent/profile.yml"),
+        "profile: issue-per-task\n",
+    )
+    .expect("write profile");
+    fs::write(
         repo.path().join(".agent/tasks/state.json"),
         "{\"phase\": \"discover\"}",
     )
@@ -172,7 +177,7 @@ fn second_process_reads_but_cannot_mutate_and_recovers_after_owner_crash() {
             "truenorth_tdd_cycle",
             json!({
                 "step": "red",
-                "test_file": "tests/feature.sh",
+                "failing_test_cmd": "false",
                 "group_id": "writer-lease",
                 "files_to_modify": ["src/lib.rs"]
             }),
@@ -186,6 +191,10 @@ fn second_process_reads_but_cannot_mutate_and_recovers_after_owner_crash() {
                 "linked_ref": "contended task",
                 "tags": []
             }),
+        ),
+        (
+            "truenorth_generate_ontology",
+            json!({ "domain": "test", "source_paths": ["src"] }),
         ),
         ("build_skill_graph", json!({})),
     ];

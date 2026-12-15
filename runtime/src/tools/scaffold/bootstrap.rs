@@ -4,9 +4,8 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-use super::{Emission, result_json, scaffold_project, scaffold_sources, set_mode};
+use super::{Emission, resolve_scaffold_profile, result_json, scaffold_project, scaffold_sources};
 use crate::engine::agent_ws::{write_repo_seed, write_repo_seed_bytes, write_under_agent};
-use crate::engine::workflow::WORKFLOW_NAME;
 use crate::engine::workspace_upgrade::bundle::{DesiredFile, PackageBundle};
 use crate::engine::workspace_upgrade::manifest::{
     MANIFEST_VERSION, ManagedFile, WorkspaceManifest, sha256,
@@ -15,9 +14,11 @@ use crate::engine::workspace_upgrade::manifest::{
 /// Seed a fresh project from an installed package bundle.
 pub fn bootstrap_project(
     repo_root: &Path,
+    profile_name: Option<&str>,
     bundle_root: &Path,
     requested_skill_sets: &[String],
 ) -> Result<serde_json::Value, String> {
+    let profile = resolve_scaffold_profile(profile_name).map_err(|error| error.to_string())?;
     validate_fresh_target(repo_root)?;
     let bundle = PackageBundle::load(bundle_root).map_err(|error| error.to_string())?;
     let skill_sets = bundle
@@ -33,8 +34,8 @@ pub fn bootstrap_project(
         ));
     }
 
-    let generated = scaffold_sources();
-    let mut emissions = scaffold_project(repo_root).map_err(|error| error.to_string())?;
+    let generated = scaffold_sources(profile);
+    let mut emissions = scaffold_project(repo_root, profile).map_err(|error| error.to_string())?;
     seed_specs_marker(repo_root, &mut emissions)?;
     copy_bundle_files(repo_root, &bundle_files, &mut emissions)?;
 
@@ -45,7 +46,7 @@ pub fn bootstrap_project(
                 file.path,
                 ManagedFile {
                     source_sha256: sha256(file.body.as_bytes()),
-                    mode: file.mode.to_string(),
+                    mode: "0644".to_string(),
                 },
             )
         })
@@ -70,7 +71,7 @@ pub fn bootstrap_project(
         manifest_version: MANIFEST_VERSION.to_string(),
         bundle_version: bundle.manifest.bundle_version.clone(),
         workspace_schema_version: bundle.manifest.workspace_schema_version.clone(),
-        profile: WORKFLOW_NAME.to_string(),
+        profile: profile.name.to_string(),
         skill_sets,
         managed,
     };
@@ -79,14 +80,7 @@ pub fn bootstrap_project(
         .map_err(|error| format!("could not seed `.agent/workspace-manifest.yml`: {error}"))?;
     emissions.push(Emission::Wrote(".agent/workspace-manifest.yml".to_string()));
 
-    Ok(result_json(
-        &emissions,
-        crate::engine::gates_config::resolve(
-            repo_root,
-            crate::engine::gates_config::GateKind::Verify,
-        )
-        .is_ok(),
-    ))
+    Ok(result_json(profile, &emissions))
 }
 
 const BOOTSTRAP_TARGETS: [&str; 7] = [
@@ -134,5 +128,23 @@ fn copy_bundle_files(
         set_mode(&repo_root.join(relative), &file.mode)?;
         out.push(Emission::Wrote(file.path.clone()));
     }
+    Ok(())
+}
+
+#[cfg(unix)]
+fn set_mode(target: &Path, mode: &str) -> Result<(), String> {
+    use std::os::unix::fs::PermissionsExt;
+
+    let value = if mode == "0755" { 0o755 } else { 0o644 };
+    fs::set_permissions(target, fs::Permissions::from_mode(value)).map_err(|error| {
+        format!(
+            "could not preserve permissions for bundled file `{}`: {error}",
+            target.display()
+        )
+    })
+}
+
+#[cfg(not(unix))]
+fn set_mode(_target: &Path, _mode: &str) -> Result<(), String> {
     Ok(())
 }

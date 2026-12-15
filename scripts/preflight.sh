@@ -53,6 +53,10 @@ run_check() {
   # default build without repeating its compilation work.
   echo "preflight: [check] cargo test"
   cargo test --locked --manifest-path runtime/Cargo.toml --verbose
+  echo "preflight: [check] cargo clippy with tree-sitter"
+  cargo clippy --locked --manifest-path runtime/Cargo.toml --features tree-sitter --all-targets -- -D warnings
+  echo "preflight: [check] cargo test with tree-sitter"
+  cargo test --locked --manifest-path runtime/Cargo.toml --features tree-sitter --verbose
 }
 
 run_wrapper() {
@@ -99,6 +103,8 @@ run_artifact_smoke() {
   node --test scripts/certify-omp.test.js
   echo "preflight: [artifact-smoke] VS Code evidence tests"
   node --test scripts/certify-vscode.test.js
+  echo "preflight: [artifact-smoke] Zed evidence tests"
+  node --test scripts/certify-zed.test.js
   echo "preflight: [artifact-smoke] release build for $package"
   cargo build --locked --release --manifest-path runtime/Cargo.toml
 

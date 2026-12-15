@@ -7,9 +7,6 @@ use rmcp::model::NumberOrString;
 use serde::Serialize;
 
 use crate::engine::digest::sha256;
-use crate::engine::gate_runner::{GateOutcome, GateOutcomeStatus};
-use crate::engine::gates_config::{CommandSource, ResolvedCommand};
-use crate::engine::test_integrity::TestFileEvidence;
 
 /// The first version of the additive tool-receipt contract.
 pub const RECEIPT_SCHEMA_VERSION: u32 = 1;
@@ -56,39 +53,6 @@ pub struct GateReceipt {
     pub expectation: GateExpectation,
     pub duration_ms: u64,
     pub exit_code: Option<i32>,
-    /// Where the executed command came from (issue #692).
-    pub command_source: CommandSource,
-    /// The SHA-256 of the exact executed command. The command itself is never returned.
-    pub command_sha256: String,
-    /// The `HEAD` commit a repository command was read from, or `null`.
-    pub config_commit: Option<String>,
-    /// What green or refactor observed about red's test file (issue #694).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub test_file: Option<TestFileEvidence>,
-}
-
-impl GateReceipt {
-    /// Build a gate receipt for an outcome of `command`.
-    pub fn observed(
-        outcome: &GateOutcome,
-        expectation: GateExpectation,
-        command: &ResolvedCommand,
-    ) -> Self {
-        Self {
-            status: match outcome.status {
-                GateOutcomeStatus::Pass => GateStatus::Pass,
-                GateOutcomeStatus::Failure => GateStatus::Failure,
-                GateOutcomeStatus::Timeout => GateStatus::Timeout,
-            },
-            expectation,
-            duration_ms: outcome.duration_ms,
-            exit_code: outcome.exit_code,
-            command_source: command.source,
-            command_sha256: command.command_sha256(),
-            config_commit: command.config_commit.clone(),
-            test_file: None,
-        }
-    }
 }
 
 /// The additive receipt included in every successful mutation result.
@@ -97,12 +61,6 @@ pub struct OperationReceipt {
     pub schema_version: u32,
     pub operation: &'static str,
     pub runtime_version: &'static str,
-    /// A one-way digest of the MCP request identifier (issue #660).
-    ///
-    /// It is derived from the request identifier alone, so a client that knows its own
-    /// request id can match a receipt to the request. JSON-RPC request ids are unique only
-    /// within one connection, so receipts from different sessions, or from a restarted
-    /// server, can share a value. It is not a unique receipt id.
     pub correlation_id: String,
     pub changes: Vec<ChangedContent>,
     pub gate: Option<GateReceipt>,
@@ -221,31 +179,6 @@ mod tests {
         assert_ne!(numeric.correlation_id, string.correlation_id);
         assert!(!secret_receipt.correlation_id.contains(secret));
         assert_eq!(secret_receipt.correlation_id.len(), 75);
-    }
-
-    #[test]
-    fn correlation_depends_only_on_the_request_identifier() {
-        // Issue #660: two sessions that reuse a request id share the correlation id, by
-        // design. Nothing else in the receipt feeds it.
-        let same_id = request_id(NumberOrString::Number(5));
-        let first =
-            OperationReceipt::new("truenorth_record_bug", &same_id, Vec::new(), None).unwrap();
-        let second = OperationReceipt::new(
-            "truenorth_record_task",
-            &same_id,
-            vec![ChangedContent::new(".agent/tasks/release-plan.json", b"{}").unwrap()],
-            None,
-        )
-        .unwrap();
-        assert_eq!(first.correlation_id, second.correlation_id);
-        let next = OperationReceipt::new(
-            "truenorth_record_task",
-            &request_id(NumberOrString::Number(6)),
-            Vec::new(),
-            None,
-        )
-        .unwrap();
-        assert_ne!(first.correlation_id, next.correlation_id);
     }
 
     #[test]
