@@ -122,7 +122,7 @@ async function smokeCommand(
         'tools/call',
         params({
           name: 'get_skill',
-          arguments: { name: 'using-truenorth' },
+          arguments: { name: 'using-truenorth', tier: 'lean' },
         }),
       );
       assertObject(skill, 'get_skill result');

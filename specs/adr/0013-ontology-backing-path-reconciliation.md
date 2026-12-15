@@ -1,6 +1,6 @@
 # ADR-0013: Ontology Backing Path Reconciliation
 
-**Status:** Superseded by ADR-0023, which removed the ontology in 3.0.0 (#725)
+**Status:** Accepted
 **Date:** 2026-09-15
 
 ## Context

@@ -12,7 +12,8 @@ resource. Clients must use MCP discovery and ignore additive fields they do not
 need.
 
 A tool or resource can be conditional on a feature flag. It is supported only when
-it appears in `tools/list` or `resources/list` for that workspace. The
+it appears in `tools/list` or `resources/list` for that workspace. The ontology
+tools and `truenorth://ontology` depend on `features.ontology`. The independent
 `features.senior_developer` setting controls automatic baseline delivery; explicit
 skill retrieval remains available.
 
@@ -71,8 +72,10 @@ The runtime accepts layout version `"1"`. It requires these paths:
 - `.agent/memories/lessons.md`
 - `.agent/memories/glossary.md`
 - `.agent/layout.yml`
-  The runtime logs an invalid layout as a warning and preserves its last valid layout
-  cache. A missing layout remains valid for an unscaffolded workspace.
+- `.agent/profile.yml`
+
+The runtime logs an invalid layout as a warning and preserves its last valid layout
+cache. A missing layout remains valid for an unscaffolded workspace.
 
 `.agent/telemetry/runs.yml` is no longer required or scaffolded. Existing telemetry
 directories and files remain accepted as extra workspace content, but the runtime does not
@@ -84,8 +87,7 @@ mkdir -p .agent/telemetry
 test -e .agent/telemetry/runs.yml || printf 'runs: []\n' >.agent/telemetry/runs.yml
 ```
 
-3.0.0 removes the methodology profiles. A `profile.yml` left under `.agent/` by an earlier
-release is ignored and no longer required, and you can delete it. 2.x workspaces used these
+`profile.yml` has no independent version field. Its contract is one of these fixed
 profile names:
 
 | Profile           | Grouping requirement        |
@@ -96,16 +98,12 @@ profile names:
 | `kanban`          | No grouping requirement     |
 | `generic`         | No grouping requirement     |
 
-Every 3.0.0 workspace follows `issue-per-task`. If a project used another profile, two
-things change when the hooks are regenerated: every commit message must reference an issue
-or ticket id, and `truenorth_record_task` accepts only `ticket` as a `group_kind`. A legacy
-`epic_id` still works. `init --profile` and the `profile` argument of
-`truenorth_scaffold_project` are rejected, and `--check-config` no longer reports a profile
-section ([#726](https://github.com/vixygrey/truenorth-mcp/issues/726)).
+An absent `profile.yml` resolves to `issue-per-task`. An unknown or malformed
+profile is rejected without partial state.
 
 ## Backlog ownership
 
-Backlog ownership is declared separately. The optional
+Backlog ownership is independent from the methodology profile. The optional
 `.agent/tasks/backlog.yml` can hold an authoritative local list or point to an
 external provider.
 
@@ -187,50 +185,6 @@ The catalog tools `index_skills`, `get_skill`, `read_skill`, `search_skills`,
 the skill library. Use `tools/list` as the authoritative surface for a running
 workspace, especially when feature flags are set.
 
-`truenorth_tdd_cycle` changed its input in the next major release
-([#693](https://github.com/vixygrey/truenorth-mcp/issues/693)). `failing_test_cmd` is
-removed, and a call that still sends it is rejected as an unknown field. Send `test_file`
-and an optional `test_name` instead, and commit a `test` template in
-`.agent/config/gates.yml`. Green and refactor now run commands, so a step can fail where it
-used to only record. A cycle recorded before the change has no recorded test, so its next
-green asks for red again.
-
-The generated `commit-msg` hook gained the commit evidence check in the same release
-([#695](https://github.com/vixygrey/truenorth-mcp/issues/695)). Run `truenorth-mcp upgrade`
-to regenerate it. The hook calls the new `truenorth-mcp check-commit` command, which exits
-`2` for a blocked commit. Fixup and squash subjects still skip the format check, but they
-no longer skip the evidence check. With an older `truenorth-mcp` on `PATH`, the hook warns
-and skips the evidence check.
-
-The same release adds `truenorth-mcp check-edit`, `truenorth-mcp adapters print
-<harness>`, `truenorth-mcp adapters install [--check] <harness>...`, and the
-`init --harness <name>` option for the opt-in harness adapters. Nothing changes until you
-install an adapter.
-`check-edit` exits `2` for a blocked edit.
-
-The same release removes skill tiers
-([#743](https://github.com/vixygrey/truenorth-mcp/issues/743)). `get_skill` returns the
-skill as written. A call that still sends `tier` is rejected with an error that names the
-removal, and `TRUENORTH_TIER` has no effect. The `skill_lean_tokens` cap is gone too: the
-runtime ignores it, and `--check-config` warns when it is set, so `--strict` rejects it.
-Delete it from `.agent/config/rules.yml`. The `--check-config` report no longer includes
-it.
-
-The same release removes the `init --skill-set` and `upgrade --add-skill-set` and
-`--remove-skill-set` options ([#724](https://github.com/vixygrey/truenorth-mcp/issues/724)),
-because `core` is the only skill set. A command that still passes one fails with the usage
-message. When a workspace records an optional set that the new bundle no longer ships,
-`upgrade` drops that set. Its unchanged skill files are removed, and locally changed ones
-are kept and reported as conflicts.
-
-The same release removes the ontology
-([#725](https://github.com/vixygrey/truenorth-mcp/issues/725)): the
-`truenorth_generate_ontology` and `truenorth_verify_ontology` tools, the
-`truenorth://ontology` resource, and the optional `tree-sitter` build. A read of the
-ontology URI is an unknown resource. The runtime ignores `features.ontology`, and
-`--check-config` reports it as having no effect, so `--strict` rejects it. An existing
-`ontology.yml` under `.agent/` is left in place, and you can delete it.
-
 ### Operation receipts
 
 Successful repository mutations retain their existing result fields and add a
@@ -259,31 +213,8 @@ content. `correlation_id` is a one-way digest of the MCP request identifier, not
 identifier itself. Consumers must ignore unknown receipt fields so minor releases can
 extend the schema.
 
-`correlation_id` depends only on the request identifier. A client that knows its own
-request id can match a receipt to that request. JSON-RPC request ids are unique only
-within one connection, and most clients restart their numbering in each session. Two
-receipts from different sessions, or from a restarted server, can therefore share a
-`correlation_id`. Do not use it as a unique receipt id. To tell receipts apart across
-sessions, compare `operation` and the `changes` digests, and record the session or the
-Git commit beside the receipt.
-
 Gate operations add `receipt.gate` with `status` (`pass`, `failure`, or `timeout`),
-`expectation` (`zero` or `nonzero`), `duration_ms`, and nullable `exit_code`. It also records
-the command's provenance:
-
-- `command_source`: `repository`, `environment`, or `agent`
-- `command_sha256`: the SHA-256 of the exact command
-- `config_commit`: the `HEAD` commit of the repository command, or `null`
-
-TDD green and refactor receipts also carry `receipt.gate.test_file`, which describes the
-test that red recorded:
-
-- `path`: the test file
-- `exists`: whether it still exists
-- `changed`: whether its content differs from red
-- `shrank`: whether it is smaller than at red
-- `red_bytes` and `current_bytes`: its size at red and now
-
+`expectation` (`zero` or `nonzero`), `duration_ms`, and nullable `exit_code`.
 Gate failures carry the same receipt in MCP error data beside `remediation_hints`.
 The configured command is never returned. Mutation failures remain MCP errors and do
 not return a success receipt.
@@ -306,8 +237,8 @@ clean shutdown against the packaged TrueNorth-MCP version in its evidence file.
 | OpenCode                         | 2.0.16              | 2026-09-25 | Certified   | [`opencode.json`](../compatibility/opencode.json)             |
 | VS Code with GitHub Copilot Chat | 1.139.1 with 0.67.0 | 2026-09-25 | Certified   | [`vscode-copilot.json`](../compatibility/vscode-copilot.json) |
 | Kiro                             | 1.1.70              | 2026-09-26 | Certified   | [`kiro.json`](../compatibility/kiro.json)                     |
-| Zed                              | 1.21.0              | 2026-09-26 | Unsupported | Not retained                                                  |
-| Croft IDE                        | 0.1.700             | 2026-09-25 | Unsupported | Not retained                                                  |
+| Zed                              | 1.21.0              | 2026-09-26 | Unsupported | [`zed.json`](../compatibility/zed.json)                       |
+| Croft IDE                        | 0.1.700             | 2026-09-25 | Unsupported | [`croft.json`](../compatibility/croft.json)                   |
 
 The machine-readable [client matrix](../compatibility/mcp-clients.json) is the
 authoritative status index. The repository [README](../README.md#reproduce-the-vs-code-certification)
@@ -315,13 +246,26 @@ contains the repeatable VS Code disposable-profile procedure. The VS Code
 certificate records one non-blocking Copilot JSON Schema warning tracked in
 [issue #412](https://github.com/vixygrey/truenorth-mcp/issues/412).
 
-Zed 1.21.0 and Croft 0.1.700 are unsupported. Zed completes the tool operations but does
-not request `resources/list` or expose `resources/read`. Croft exposes no MCP resources, and
-its command model can supply at most one string argument, while `truenorth_record_task`
-needs two. The assessments are tracked in
-[issue #427](https://github.com/vixygrey/truenorth-mcp/issues/427) and
-[issue #406](https://github.com/vixygrey/truenorth-mcp/issues/406). Their evidence files
-are not retained in the repository.
+Zed 1.21.0 initializes the released TrueNorth-MCP 1.0.2 stdio
+artifact, discovers all 19 tools, completes `get_skill` and
+`truenorth_record_task`, and shuts the server down cleanly. Its native MCP
+integration does not request `resources/list` or expose `resources/read`, so it
+does not satisfy the full certification contract. The
+[Zed assessment](../compatibility/zed.json) records the project-local
+configuration, protocol trace, disposable mutation, and isolation evidence.
+[Issue #427](https://github.com/vixygrey/truenorth-mcp/issues/427) tracks the
+assessment.
+
+Croft 0.1.700 can initialize a local stdio server, discover tools, and invoke a
+predeclared zero-argument read tool. It cannot complete this certification
+contract because its client exposes no MCP resources and its deterministic
+command model can supply at most one string argument, while
+`truenorth_record_task` requires both `task_name` and `verify_command`. The
+[Croft assessment](../compatibility/croft.json) records the partial
+interoperability. [Issue #406](https://github.com/vixygrey/truenorth-mcp/issues/406)
+tracks the assessment, and
+[croft#685](https://github.com/vitali87/croft/issues/685) tracks forced sidecar
+shutdown.
 
 ## Upgrade from 1.x to 2.0.0
 
@@ -381,6 +325,7 @@ unexpected resource result.
 The runtime tests enforce this policy:
 
 - `engine::agent_ws::layout::tests` validates layout version and required paths.
+- `engine::profile::tests` validates the default and five supported profiles.
 - `engine::backlog::tests` validates missing, legacy, local, external, and invalid
   backlog ownership declarations.
 - `cli_diagnostics::external_backlog_rejects_cached_issue_entries` validates that

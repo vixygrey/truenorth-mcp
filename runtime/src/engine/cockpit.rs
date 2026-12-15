@@ -231,36 +231,6 @@ pub fn read_tdd_step(repo_root: &Path) -> Result<Option<TddStep>, CockpitError> 
     Ok(read_tdd_mutation(repo_root, None)?.current())
 }
 
-/// Read the recorded step of every TDD scope: the unscoped cycle and each group's cycle.
-///
-/// The edit check (issue #695) allows an implementation edit while any cycle is at red or
-/// green. A scope with no step, or an unknown step, is omitted.
-///
-/// # Errors
-///
-/// Returns [`CockpitError`] when the file exists but fails validation.
-pub fn read_tdd_steps(repo_root: &Path) -> Result<Vec<TddStep>, CockpitError> {
-    let state = read_state(repo_root)?;
-    let Some(tdd) = state.get("tdd") else {
-        return Ok(Vec::new());
-    };
-    let step = |scope: &Value| {
-        scope
-            .get("step")
-            .and_then(Value::as_str)
-            .and_then(TddStep::parse)
-    };
-    let scoped = tdd
-        .get("scopes")
-        .and_then(Value::as_object)
-        .into_iter()
-        .flat_map(|scopes| scopes.values());
-    Ok(std::iter::once(tdd)
-        .chain(scoped)
-        .filter_map(step)
-        .collect())
-}
-
 /// A TDD state read retained until the requested transition commits.
 pub struct TddMutation {
     state: StateFile,
@@ -268,52 +238,18 @@ pub struct TddMutation {
     precondition: WritePrecondition,
 }
 
-/// The test that the red step recorded for a TDD scope (issue #693).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RedTest {
-    /// The selector red ran.
-    pub selector: crate::engine::test_selector::TestSelector,
-    /// The SHA-256 of the test file when red observed it failing.
-    pub file_sha256: String,
-    /// The test file's size at red, when recorded (issue #694).
-    pub file_bytes: Option<u64>,
-    /// The skip-marker count of each file red could see change (issue #694).
-    pub skip_markers: std::collections::BTreeMap<String, usize>,
-}
-
-/// The state key that holds a scope's recorded red test.
-const RED_TEST_KEY: &str = "red_test";
-
 impl TddMutation {
-    /// The selected scope's object: `tdd` itself, or `tdd.scopes.<group_id>`.
-    fn scope(&self) -> Option<&Value> {
-        let tdd = self.state.get("tdd")?;
-        match self.group_id.as_deref() {
-            Some(group_id) => tdd.get("scopes").and_then(|value| value.get(group_id)),
-            None => Some(tdd),
-        }
-    }
-
     /// The currently recorded TDD step for this mutation's selected scope.
     pub fn current(&self) -> Option<TddStep> {
-        self.scope()?
-            .get("step")
-            .and_then(Value::as_str)
-            .and_then(TddStep::parse)
-    }
-
-    /// The test the last red step recorded for this scope, when one is recorded.
-    pub fn red_test(&self) -> Option<RedTest> {
-        let record = self.scope()?.get(RED_TEST_KEY)?;
-        Some(RedTest {
-            selector: serde_json::from_value(record.get("selector")?.clone()).ok()?,
-            file_sha256: record.get("file_sha256")?.as_str()?.to_string(),
-            file_bytes: record.get("file_bytes").and_then(Value::as_u64),
-            skip_markers: record
-                .get("skip_markers")
-                .and_then(|value| serde_json::from_value(value.clone()).ok())
-                .unwrap_or_default(),
-        })
+        let tdd = self.state.get("tdd")?;
+        let step = match self.group_id.as_deref() {
+            Some(group_id) => tdd
+                .get("scopes")
+                .and_then(|value| value.get(group_id))
+                .and_then(|value| value.get("step")),
+            None => tdd.get("step"),
+        };
+        step.and_then(Value::as_str).and_then(TddStep::parse)
     }
 }
 
@@ -375,35 +311,9 @@ pub fn commit_tdd_step(
 
 /// Prepare a validated TDD-state write without changing disk.
 pub fn prepare_tdd_step(
-    mutation: TddMutation,
-    step: TddStep,
-) -> Result<PreparedCockpitWrite, CockpitError> {
-    prepare_tdd_transition(mutation, step, None)
-}
-
-/// Prepare a TDD-state write that also records `red_test` when it is supplied.
-///
-/// A transition without a red test keeps the scope's recorded red test, so green and
-/// refactor still name the test that red observed.
-pub fn prepare_tdd_transition(
     mut mutation: TddMutation,
     step: TddStep,
-    red_test: Option<&RedTest>,
 ) -> Result<PreparedCockpitWrite, CockpitError> {
-    let set_fields = |scope: &mut serde_json::Map<String, Value>| {
-        scope.insert("step".to_string(), Value::String(step.as_str().to_string()));
-        if let Some(red_test) = red_test {
-            scope.insert(
-                RED_TEST_KEY.to_string(),
-                serde_json::json!({
-                    "selector": red_test.selector,
-                    "file_sha256": red_test.file_sha256,
-                    "file_bytes": red_test.file_bytes,
-                    "skip_markers": red_test.skip_markers,
-                }),
-            );
-        }
-    };
     let mut tdd = mutation
         .state
         .get("tdd")
@@ -418,11 +328,11 @@ pub fn prepare_tdd_transition(
             .get(&group_id)
             .and_then(|value| value.as_object().cloned())
             .unwrap_or_default();
-        set_fields(&mut scope);
+        scope.insert("step".to_string(), Value::String(step.as_str().to_string()));
         scopes.insert(group_id, Value::Object(scope));
         tdd.insert("scopes".to_string(), Value::Object(scopes));
     } else {
-        set_fields(&mut tdd);
+        tdd.insert("step".to_string(), Value::String(step.as_str().to_string()));
     }
     mutation.state.set("tdd", Value::Object(tdd));
 

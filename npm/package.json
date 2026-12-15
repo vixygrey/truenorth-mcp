@@ -26,7 +26,6 @@
     "@truenorth-mcp/linux-arm64": "2.0.1"
   },
   "scripts": {
-    "prepack": "node ../scripts/sync-npm-skills.js",
     "test": "node --test test/*.test.js"
   }
 }

@@ -1,8 +1,8 @@
 # truenorth-mcp
 
 An active, protocol-first MCP execution runtime for spec-driven engineering
-discipline. Written in Rust, distributed as a thin Node.js wrapper. Model and harness
-agnostic.
+discipline. Written in Rust, distributed as a thin Node.js wrapper. Token-lean and
+model and harness agnostic.
 
 > **Credit.** TrueNorth-MCP began as a fork of
 > [bigpowers](https://github.com/danielvm-git/bigpowers) by danielvm-git, under the MIT
@@ -35,8 +35,8 @@ rewritten files.
 truenorth-mcp is a Model Context Protocol server. It delivers a concise Senior
 Developer baseline in initialization instructions and exposes detailed engineering
 discipline through typed MCP tools and resources. An agent connects over stdio,
-calls a tool to advance a lifecycle phase, verify a gate, or record a task, and
-reads the project cockpit through a resource.
+calls a tool to advance a lifecycle phase, verify a gate, or check an ontology,
+and reads the project cockpit through a resource.
 
 ## Why
 
@@ -46,9 +46,7 @@ markdown instruction file does not stop this, because the model can read past it
 it burns context.
 
 truenorth-mcp moves the discipline into the protocol. A gate passes only when the
-server ran the command and saw exit 0, so the model cannot fake it. That covers
-`truenorth_verify_gate` and every `truenorth_tdd_cycle` step: the project commits the
-commands, and the agent only chooses which test to run. A phase advances
+server ran the command and saw exit 0, so the model cannot fake it. A phase advances
 only through a tool that records the work. The cockpit is live state the agent reads,
 not prose it interprets. The result is a workflow the runtime enforces, not one the
 agent is asked to remember.
@@ -74,9 +72,10 @@ produced. Integrate advances to Discover, starting the next lifecycle loop.
   and runs it. There is no business logic in the wrapper.
 - **The skills**: a library under `skills/`, served through the `get_skill`,
   `index_skills`, `read_skill`, and `search_skills` tools. Each skill is
-  model-agnostic and served as written.
+  model-agnostic and rendered at a full, reasoning, or lean tier.
 - **The cockpit**: the machine-facing project state under `.agent/`, served through the
-  `truenorth://state`, `truenorth://cockpit`, and `truenorth://conventions` resources.
+  `truenorth://state`, `truenorth://cockpit`, `truenorth://conventions`, and
+  `truenorth://ontology` resources.
 
 ## The two layers
 
@@ -92,7 +91,7 @@ It rejects an existing `specs/` target before that marker is created.
 Managed upgrades can change only ownership-planned generated and package-manifest paths.
 They preserve local edits and unowned collisions and do not manage `specs/**`.
 
-The `.agent/` tree holds the cockpit (`tasks/state.json`, `tasks/release-plan.json`), the config (`config/rules.yml`), the product scope, and the memories.
+The `.agent/` tree holds the cockpit (`tasks/state.json`, `tasks/release-plan.json`), the ontology (`ontology.yml`), the config (`config/rules.yml`), the product scope, and the memories.
 The `truenorth://adr` resource serves `specs/adr/` read-only.
 
 ## Install
@@ -101,14 +100,22 @@ Bootstrap an empty project with the npm wrapper. It resolves the platform binary
 versioned skill bundle, and creates the language-agnostic TrueNorth workspace:
 
 ```bash
-npx -y truenorth-mcp init
+npx -y truenorth-mcp init --profile generic
 ```
 
 New workspaces install the `core` set by default, including the explicitly
 retrievable `senior-developer` skill. The same canonical baseline is also delivered
 automatically in MCP initialization instructions unless the repository opts out.
-`core` is the only skill set, and it is always selected. Inspect the catalog with
-`npx -y truenorth-mcp skills list`.
+Inspect the catalog or add optional sets:
+
+```bash
+npx -y truenorth-mcp skills list
+npx -y truenorth-mcp init --profile generic --skill-set integrations --skill-set visual
+```
+
+The `integrations` set needs configured external MCP or issue tracker services. The `visual`
+set may need Node.js, Python, Chrome, or Puppeteer. The `maintainer` set is for work on the
+TrueNorth repository and needs its versioned wiki sources. `core` is always selected.
 
 `init` refuses to overwrite `.agent/`, `specs/`, `skills/`, or its workflow files.
 It creates the exclusive empty `specs/adr/.gitkeep` seed only when `specs/` is absent.
@@ -119,6 +126,13 @@ Upgrade an initialized workspace with the same npm package:
 ```bash
 npx -y truenorth-mcp upgrade --check
 npx -y truenorth-mcp upgrade
+```
+
+Change the selection through the same transactional upgrade path:
+
+```bash
+npx -y truenorth-mcp upgrade --add-skill-set visual
+npx -y truenorth-mcp upgrade --remove-skill-set visual
 ```
 
 The check command prints a deterministic JSON plan and does not write. Apply acquires the writer
@@ -150,9 +164,7 @@ Then register the wrapper as an MCP server in your client:
 ```
 
 Run the client from the repository root instead of setting `TRUENORTH_ROOT` when that is more
-convenient. Commit the project's verify command as `verify:` in `.agent/config/gates.yml`, so
-every client and CI job runs the same command. `TRUENORTH_VERIFY_CMD` overrides it for one
-client.
+convenient. Configure `TRUENORTH_VERIFY_CMD` for the project's own language and tooling.
 Gate commands inherit only `PATH`, `HOME`, `TMPDIR`, `TMP`, and `TEMP` by default. Add safe
 required names with `TRUENORTH_GATE_ENV_ALLOWLIST`. The
 [install and connect guide](https://github.com/vixygrey/truenorth-mcp/wiki/Install-and-connect)
@@ -187,22 +199,33 @@ npx -y truenorth-mcp --version
 npx -y truenorth-mcp --check-config [--strict]
 ```
 
-`--check-config` reports the repository root, workspace layout, backlog ownership, enabled features, effective token caps, verify-gate readiness, allowed
-gate environment names, git hook state, package version, platform, and configuration schema
-inspection. Pass `--strict` to
+`--check-config` reports the repository root, workspace layout, backlog ownership,
+enabled features, effective token caps, verify-gate readiness, allowed gate environment
+names, package version, platform, and configuration schema inspection. Pass `--strict` to
 enforce schema compliance and reject unknown or deprecated configuration keys.
 
-Set `runtime.token_caps.tool_payload_tokens` in `.agent/config/rules.yml` (version 2
-schema). Legacy top-level `token_caps` is supported for backward compatibility. The value
-must be a positive integer, and the default is 4000. Token counts are estimated as
-`ceil(characters / 4)`. The cap applies to the text of every successful MCP tool response.
-An oversized response fails without truncation, so reduce the input or raise the cap.
-`skill_lean_tokens` has no effect since 3.0.0, and `--check-config` warns when it is set.
+Set `runtime.token_caps.skill_lean_tokens` and `runtime.token_caps.tool_payload_tokens` in
+`.agent/config/rules.yml` (version 2 schema). Legacy top-level `token_caps` is supported for backward compatibility.
+Both values must be positive integers. Token counts are estimated as
+`ceil(characters / 4)`. The Lean cap is a rendering target: whole lines are not
+cut, and protected invariant or acceptance-criterion lines are always retained,
+so load-bearing content can exceed the target. The payload cap applies to
+the text of every successful MCP tool response; oversized responses fail
+without truncation. If `get_skill` exceeds the payload cap, request `tier: "lean"`
+or raise the configured cap. This does not prevent a client from following
+a skill it has already read.
 
-## The workflow
+## Methodology profiles
 
-Every project follows one workflow. Grouping is optional and uses the `ticket` kind, and every
-commit references an issue or ticket id. See [The workflow](https://github.com/vixygrey/truenorth-mcp/wiki/The-workflow).
+A project declares one methodology profile in `.agent/profile.yml`. The profile sets the
+grouping vocabulary, whether grouping is required, and the branch pattern. There are five
+built-in profiles:
+
+- **issue-per-task** (the default): optional ticket grouping.
+- **epic-based**: required epic grouping.
+- **milestone-based**: required milestone grouping.
+- **kanban**: no grouping, continuous flow.
+- **generic**: no grouping, minimal structure.
 
 ## Build from source
 
@@ -235,7 +258,8 @@ release workflow include this coverage gate.
 Each run clears only the coverage tool's generated workspace artifacts before measurement.
 
 Coverage uses native mapped source lines, not an average of layer percentages.
-The denominator combines LLVM LCOV lines from the default build with V8 LCOV lines from `npm/lib/runner.js` and `npm/bin/truenorth.js`.
+The denominator combines LLVM LCOV lines from default and `tree-sitter` builds
+with V8 LCOV lines from `npm/lib/runner.js` and `npm/bin/truenorth.js`.
 An unloaded wrapper source counts as uncovered.
 The metric counts unique LCOV `DA` records. LLVM summary fields can differ from these records and do not replace them.
 
@@ -258,12 +282,13 @@ Active tools drive the workflow:
 
 - `truenorth_advance_phase`, `truenorth_record_task`: drive the lifecycle.
 - `truenorth_verify_gate`: run a project gate command through the bounded gate executor, pass only on exit 0.
-- `truenorth_tdd_cycle`: run one red, green, or refactor step. Red runs the selected test
-  and needs it to fail, green reruns it and needs it to pass, and refactor runs the full
-  suite. The commands come from `.agent/config/gates.yml`.
-- `truenorth_scaffold_project`: seed a new project's `.agent/` tree.
+- `truenorth_tdd_cycle`: enforce the red-green-refactor order.
+- `truenorth_scaffold_project`: seed a new project's `.agent/` tree for a methodology profile.
 - `truenorth_record_bug`: record an external-tracker bug reference in `.agent/tasks/bugs.json`.
-  Catalog tools serve the skill library:
+- `truenorth_generate_ontology`, `truenorth_verify_ontology`: seed and enforce a
+  domain ontology. These two are present only when the ontology feature is enabled (see below).
+
+Catalog tools serve the skill library:
 
 - `get_skill`, `index_skills`, `read_skill`, `search_skills`: read and search skills.
 - `build_skill_graph`, `read_graph`, `search_nodes`, `open_nodes`, `get_dependencies`:
@@ -275,6 +300,8 @@ Active tools drive the workflow:
 - `truenorth://state`: the cockpit state (`.agent/tasks/state.json`).
 - `truenorth://cockpit`: the release plan (`.agent/tasks/release-plan.json`).
 - `truenorth://conventions`: the engineering conventions (`CONVENTIONS.md`).
+- `truenorth://ontology`: the domain ontology (`.agent/ontology.yml`), present only when
+  the ontology feature is enabled.
 - `truenorth://adr`: the Architecture Decision Records under `specs/adr/`, read-only.
 
 A resource reflects the current on-disk content. A disk edit emits a
@@ -300,6 +327,12 @@ retrieval remain available. Independent project requirements and runtime safegua
 still apply. The server supplies instructions but cannot guarantee client exposure
 or model compliance.
 
+## The ontology feature
+
+The ontology surface is a per-project choice. Set `features.ontology` in
+`.agent/config/rules.yml`. The default is enabled. When it is disabled, the two ontology
+tools and the `truenorth://ontology` resource are absent.
+
 ## Support
 
 TrueNorth-MCP v2 supports the npm wrapper on macOS ARM64/x64 and Linux ARM64/x64.
@@ -321,9 +354,12 @@ workspace, and clean client shutdown. See the
 [VS Code evidence](compatibility/vscode-copilot.json), and the
 [Kiro evidence](compatibility/kiro.json).
 
-Zed 1.21.0 and Croft 0.1.700 are unsupported. Neither exposes MCP resources, and Croft
-cannot send the multi-field task mutation. Other clients remain pending or untested and are
-not implied supported.
+Zed 1.21.0 and Croft 0.1.700 are unsupported for full certification. Zed
+completes the required tool operations but exposes no MCP resources; see the
+[Zed assessment](compatibility/zed.json). Croft exposes no MCP resources and
+cannot construct the required multi-field task mutation; see the
+[Croft assessment](compatibility/croft.json). Other clients remain pending or
+untested and are not implied supported.
 
 Reproduce the Inspector certification with a staged platform package:
 
@@ -414,7 +450,7 @@ Run that command, then complete these steps in the isolated window:
 
    ```text
    Use the TrueNorth MCP get_skill tool exactly once with name
-   "using-truenorth". Then use truenorth_record_task exactly
+   "using-truenorth" and tier "lean". Then use truenorth_record_task exactly
    once with task_name "Certify VS Code" and verify_command "true". Do not edit
    files directly. Stop after reporting both tool results.
    ```
@@ -441,12 +477,68 @@ identity. [Issue #412](https://github.com/vixygrey/truenorth-mcp/issues/412)
 tracks a non-blocking Copilot warning when compiling the standard JSON Schema
 2020-12 tool input dialect.
 
+### Reproduce the Zed assessment
+
+The recorded assessment covers Zed 1.21.0 stable on macOS ARM64 and the
+released TrueNorth-MCP 1.0.2 artifact. Download the pinned official Zed
+`Zed-aarch64.dmg`, extract `Zed.app`, and prepare an isolated session with a
+staged `darwin-arm64` platform package:
+
+```bash
+node scripts/certify-zed.js prepare \
+  --expected-version 1.0.2 \
+  --platform-package <platform-package-directory> \
+  --zed "<path-to-Zed.app>/Contents/MacOS/cli" \
+  --model-provider "<provider>" \
+  --model-id "<model>"
+```
+
+The helper verifies the pinned Zed and server versions. It creates a
+disposable initialized workspace, isolated Zed user-data directory,
+workspace-local `.zed/settings.json`, and a sanitizing stdio evidence proxy.
+Run the printed Zed command, then:
+
+1. Review and trust only the disposable workspace.
+2. Open **Settings**, **AI**, **MCP Servers** and confirm `truenorth427` is
+   active.
+3. Open a native Zed Agent thread and send:
+
+   ```text
+   Use only the truenorth427 MCP server. Call get_skill exactly once with name
+   using-truenorth and tier lean. Then call truenorth_record_task exactly once
+   with task_name Certify Zed MCP integration #427 and verify_command true. Do
+   not edit files directly. Stop after reporting both tool results.
+   ```
+
+4. Approve only those two tool calls. Inspect whether Zed exposes any MCP
+   resource list or read surface.
+5. Quit Zed normally, then collect, validate, and remove the session:
+
+   ```bash
+   node scripts/certify-zed.js collect \
+     --session <session-directory> \
+     --output compatibility
+   node scripts/certify-zed.js validate \
+     --evidence compatibility/zed.json
+   node scripts/certify-zed.js cleanup \
+     --session <session-directory>
+   ```
+
+The collector reports each required operation as pass, fail, or not exposed.
+Zed 1.21.0 does not request `resources/list` or expose `resources/read`, so the
+recorded run is unsupported rather than certified. Tool discovery, both tool
+calls, the disposable mutation, isolation, and clean shutdown passed.
+
+Use [GitHub Discussions](https://github.com/vixygrey/truenorth-mcp/discussions) for
+questions and the issue forms for reproducible non-security defects. Report vulnerabilities
+privately through the [security policy](SECURITY.md).
+
 ## Documentation
 
 - The [landing page](https://vixygrey.github.io/truenorth-mcp/) presents the project.
 - The [Wiki](https://github.com/vixygrey/truenorth-mcp/wiki/Home) is the full usage
-  manual: install and connect, the `.agent/` workspace, the lifecycle, the resources, and
-  troubleshooting.
+  manual: install and connect, the `.agent/` workspace, the lifecycle, the resources,
+  the ontology feature, and troubleshooting.
 - The [compatibility policy](https://github.com/vixygrey/truenorth-mcp/wiki/Compatibility)
   defines the v2 workspace, MCP, migration, and upgrade contract.
 

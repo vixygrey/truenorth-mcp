@@ -1,71 +1,133 @@
 ---
 name: develop-tdd
-description: "Build a planned behavior one test at a time through truenorth_tdd_cycle, which runs the tests itself. Use it for a task from a group plan or a bug fix plan from fix-bug."
+description: Test-driven development with a red-green-refactor loop using vertical slices. Use it for a feature from a group task or a bug planned in an external tracker issue.
 kind: prose
 ---
 
 # Develop TDD
 
-Use this skill to implement a planned task or a bug fix. The server runs every test
-itself: a step passes only on a result `truenorth_tdd_cycle` observed, and the commands
-come from the committed `.agent/config/gates.yml`. You choose only which test to run.
+> **HARD GATE**: Do NOT proceed on `main` or `master`. Run `kickoff-branch` first to create a feature branch or worktree.
+>
+> **HARD GATE**: Do NOT write code before you have a plan. New feature: use `plan-work` for task-group tasks. Bug: use the TDD plan in the external issue prepared by `investigate-bug`, or use the `fix-bug` orchestrator.
+>
+> **RECURSIVE DISCIPLINE**: this lifecycle applies to every task, including updating these skills. Never skip planning because a task is meta or documentation.
 
-## Before you start
+## Philosophy
 
-- Work on a feature branch from `kickoff-branch`, never on the default branch.
-- Have a plan: the task ledger from `plan-work`, or the fix plan `fix-bug` posted to the
-  tracker issue. Read the group's `test-plan.md` when there is one, and do P0 scenarios
-  before P1.
-- Confirm with the user which behaviors you'll test and in what order.
-- Design the interface for testability. See [interface-design.md](interface-design.md)
-  and [deep-modules.md](deep-modules.md).
+A test verifies behavior through the public interface, not an implementation
+detail. A good test reads like a specification. See [REFERENCE.md](REFERENCE.md)
+for the horizontal-slice anti-pattern and the TDD phase detail.
 
-## The cycle
+## Red flags
 
-One behavior per cycle. Never write all the tests first: see
-[REFERENCE.md](REFERENCE.md#vertical-slices).
+When you catch yourself thinking one of these, stop and reconsider. You are likely
+deviating from production-grade craft.
 
-1. **Red.** Write one test for one behavior, in a test file. Call `truenorth_tdd_cycle`
-   with step `red`, the `test_file`, and the `test_name` when the project's `test`
-   template uses `{name}`. Red passes only when the test fails. If it passes, the test is
-   wrong. Fix it before you write any code.
-2. **Green.** Write the least code that makes the test pass. Call step `green` with no
-   selector. The server reruns the test red recorded and needs exit 0.
-3. **Refactor.** Optionally clean up while green. Call step `refactor`. The server runs
-   the full verify suite and needs exit 0. Never refactor while red.
-4. **Commit** the test and the implementation together as one Conventional Commit, when
-   the user asked for commits or approved a plan that includes them. Never commit a
-   failing tree.
+| Red flag                                 | Reality                                                                                        |
+| :--------------------------------------- | :--------------------------------------------------------------------------------------------- |
+| "This is too simple to need a test."     | Simple code is where a bug hides. When it is simple, the test is cheap.                        |
+| "I will refactor this later."            | Later is when technical debt becomes bankruptcy. Refactor while green.                         |
+| "The tests are already comprehensive."   | When you add behavior, you need a new test. Coverage is not correctness.                       |
+| "I am just fixing a small bug."          | A small bug often indicates a deep interface flaw. Investigate the root cause.                 |
+| "I need to mock this internal class."    | Mocking an internal couples the test to the implementation. Mock only I/O.                     |
+| "This refactor is out of scope."         | Leave the code cleaner than you found it.                                                      |
+| "Preflight failed but it is unrelated."  | Always green: any reproducible gate failure routes quick-fix then fix-bug before forward work. |
+| "I will note the red gate and continue." | Narrating a failure is banned. Fix-or-log is mandatory.                                        |
 
-For grouped work, send the same `group_id` on every call. Each group has its own cycle.
+## Workflow
 
-## What the server checks
+### 1. Planning
 
-- Green and refactor fail if red's test file was deleted, or if a skip marker such as
-  `#[ignore]`, `.skip(`, or `@pytest.mark.skip` was added since red.
-- The receipt flags a test file that changed or shrank since red, for the reviewer.
-- With a harness adapter installed, an edit to an implementation file is blocked until a
-  cycle is at red or green. Write the test in its own file first. In Rust, use a separate
-  `tests.rs` module unless the project sets `inline_tests: true`.
-- The `commit-msg` hook blocks an implementation commit without a green or refactor step
-  since the last commit.
+- [ ] Read the active task ledger or the external bug issue. Understand the verify steps.
+- [ ] When a test plan exists for the active group, read it before the first test. Implement the P0 scenarios before P1. P2 and P3 are optional per the time budget.
+- [ ] Confirm the interface changes and the behaviors to test. Prioritize them.
+- [ ] Design the interfaces for testability. Identify deep-module opportunities.
+- [ ] Get user approval on the plan.
 
-## Test quality
+Apply the enforce-first F.I.R.S.T rubric: Fast, Independent, Repeatable,
+Self-Validating, Timely.
 
-- Test behavior through the public interface, not private state. A good test survives an
-  internal refactor. See [tests.md](tests.md).
-- Mock only I/O boundaries, never internal classes. See [mocking.md](mocking.md).
-- Cover the boundaries: empty, minimum, maximum, and off by one.
-- Write no speculative code. Justify each new abstraction.
-- Check the tests against the F.I.R.S.T rubric in [REFERENCE.md](REFERENCE.md#first).
-- For UI, test the logic test-first and verify the view as a visual slice. See
-  [REFERENCE.md](REFERENCE.md#visual-slices).
-- When a gate fails for an unrelated reason, take it through `fix-bug`. Don't note it and
-  move on.
+### 2. Tracer bullet
+
+Write ONE test that confirms ONE thing about the system. Drive the cycle through
+the `truenorth_tdd_cycle` tool, which enforces the red-green-refactor order and the
+red-stage exit-code semantics. For grouped work, send the selected `group_id` on every
+cycle call. Each group has its own recorded step.
+
+```text
+RED:      write one behavior test, run it through truenorth_tdd_cycle, and keep the failure local
+GREEN:    write the minimum code, run the scoped verification, and advance the cycle
+REFACTOR: (optional) clean up while the scoped verification remains green
+COMMIT:   commit the test and implementation together as one verified behavior slice
+```
+
+> **Atomic green slice policy** (HARD GATE): RED evidence stays in the local
+> working tree. Do not commit or push a deliberately failing test. After GREEN
+> and any REFACTOR work, run the scoped verification and commit the behavior test
+> and implementation together. The shared commit must pass that verification.
+
+Run the RED stage through `truenorth_tdd_cycle`. It reports RED passed only when
+the failing test command exits non-zero. Retain the tool result as local evidence
+before writing the implementation. If the command exits zero, the RED gate is
+violated. Stop and fix the test before GREEN.
+
+> **tasks ledger**: after each task's `verify:` exits 0, set that task's `status: passing`. The story-level status is `passing` only when every task passes.
+
+### 3. Incremental loop
+
+Before each RED-to-GREEN or GREEN-to-REFACTOR transition, create a local
+checkpoint so a failed transition rolls back cleanly. Never refactor while RED.
+
+For each remaining behavior: RED, then GREEN, then REFACTOR (optional). One test
+at a time. After the scoped verification passes, commit the behavior test and its
+implementation as one atomic green slice.
+
+### 4. Visual slices (UI alternate workflow)
+
+For a UI component where behavioral unit testing is brittle, extract the logic into
+a controller, view model, or hook (pure TDD), then use visual slices for the view
+layer. See [REFERENCE.md](REFERENCE.md) for the full procedure.
+
+### 5. Refactor
+
+After every test passes, extract duplication, deepen modules, and apply SOLID
+principles. Never refactor while RED.
+
+### 6. Verify
+
+After every behavior cycle, run the verify command from the active group task or external bug issue through the `truenorth_verify_gate` tool. Show the evidence before you declare the step done.
+
+### 6a. CI dry-run sub-step
+
+When this cycle modified a file under `.github/workflows/`, run the CI dry-run
+procedure in [REFERENCE.md](REFERENCE.md#ci-dry-run).
+
+### 7. Manual verification handover
+
+Once every test passes, locate the verification script in the active task group,
+present it to the user step by step, and wait for confirmation of behavioral
+correctness.
+
+## Checklist per cycle
+
+```text
+[ ] The test describes behavior, not implementation
+[ ] No test is ignored without an explicit ambiguity note
+[ ] Boundary conditions tested: empty, max, min, off-by-one
+[ ] The test verifies behavior through the public interface only, no private methods
+[ ] The test would survive an internal refactor
+[ ] The code is minimal for this test
+[ ] No speculative feature added
+[ ] Every new abstraction has an explicit reason-for-depth justification
+[ ] The verified behavior test and implementation are ready for one atomic Conventional Commit
+[ ] The scoped verify command passes
+```
 
 ## Verify
 
-After the last cycle, run `truenorth_verify_gate` and show the result. Then walk the user
-through the task's manual check and wait for their confirmation.
+Run the verify command from the active group task or external bug issue through the `truenorth_verify_gate` tool. A pass returns exit 0.
 
-Next: verify-work
+## Handoff
+
+Gate: READY. Next: verify-work.
+Writes: `.agent/tasks/state.json` `handoff.next_skill = verify-work`.

@@ -42,20 +42,20 @@ fn main() -> ExitCode {
         }
         Ok(cli::Mode::CheckConfig { strict }) => cli::check_config(strict),
         Ok(cli::Mode::Init {
+            profile,
             bundle_dir,
-            harnesses,
-        }) => cli::init(harnesses, bundle_dir),
-        Ok(cli::Mode::Upgrade { check, bundle_dir }) => cli::upgrade(check, bundle_dir),
+            skill_sets,
+        }) => cli::init(profile, skill_sets, bundle_dir),
+        Ok(cli::Mode::Upgrade {
+            check,
+            bundle_dir,
+            add_skill_sets,
+            remove_skill_sets,
+        }) => cli::upgrade(check, bundle_dir, add_skill_sets, remove_skill_sets),
         Ok(cli::Mode::MigrateCockpitJsonCheck) => cli::migrate_cockpit_json_check(),
         Ok(cli::Mode::MigrateCockpitJsonResume) => cli::recover_cockpit_json_migration(false),
         Ok(cli::Mode::MigrateCockpitJsonRollback) => cli::recover_cockpit_json_migration(true),
         Ok(cli::Mode::SkillsList { bundle_dir }) => cli::list_skills(bundle_dir),
-        Ok(cli::Mode::CheckCommit { message_file }) => cli::check_commit(message_file),
-        Ok(cli::Mode::CheckEdit { input }) => cli::check_edit(input),
-        Ok(cli::Mode::AdaptersPrint { harness }) => cli::print_adapter(harness),
-        Ok(cli::Mode::AdaptersInstall { check, harnesses }) => {
-            cli::install_adapters(check, harnesses)
-        }
         Err(usage) => {
             eprintln!("truenorth-mcp: {usage}");
             ExitCode::FAILURE

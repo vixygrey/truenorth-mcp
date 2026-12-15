@@ -37,33 +37,6 @@ fn seed_repo(root: &std::path::Path) {
     .expect("plan");
 }
 
-/// Commit `.agent/config/gates.yml` with `test: sh {file}` and a failing test file.
-fn commit_tdd_fixture(root: &std::path::Path) {
-    fs::create_dir_all(root.join(".agent/config")).expect("config dir");
-    fs::write(
-        root.join(".agent/config/gates.yml"),
-        "version: 1\nverify: \"true\"\ntest: sh {file}\n",
-    )
-    .expect("gates file");
-    fs::create_dir_all(root.join("tests")).expect("tests dir");
-    fs::write(root.join("tests/feature.sh"), "exit 1\n").expect("failing test");
-    for args in [
-        &["init", "-q", "-b", "main"][..],
-        &["add", "-A"][..],
-        &["commit", "-q", "-m", "chore: tdd fixture"][..],
-    ] {
-        let status = std::process::Command::new("git")
-            .args(["-c", "user.email=t@e.st", "-c", "user.name=T"])
-            .args(args)
-            .current_dir(root)
-            .env("GIT_CONFIG_GLOBAL", "/dev/null")
-            .env("GIT_CONFIG_NOSYSTEM", "1")
-            .status()
-            .expect("run git");
-        assert!(status.success(), "git {args:?}");
-    }
-}
-
 #[tokio::test]
 async fn full_lifecycle_over_in_process_client() -> anyhow::Result<()> {
     let dir = tempdir().expect("temp dir");
@@ -79,12 +52,12 @@ async fn full_lifecycle_over_in_process_client() -> anyhow::Result<()> {
     });
     let client = ().serve(client_transport).await?;
 
-    // resources/list returns the four served resources (Requirements 5.1, 9.2).
+    // resources/list returns the five served resources (Requirements 5.1, 9.2).
     let resources = client.list_all_resources().await?;
     let uris: Vec<&str> = resources.iter().map(|r| r.uri.as_str()).collect();
     assert!(uris.contains(&"truenorth://state"));
     assert!(uris.contains(&"truenorth://cockpit"));
-    assert!(!uris.contains(&"truenorth://ontology"));
+    assert!(uris.contains(&"truenorth://ontology"));
     assert!(uris.contains(&"truenorth://conventions"));
     assert!(uris.contains(&"truenorth://adr"));
 
@@ -591,8 +564,12 @@ async fn scaffolds_a_project_over_the_client() -> anyhow::Result<()> {
 
     let (client, handle) = connect(root.clone()).await?;
 
-    let scaffold_result =
-        call_tool(&client, "truenorth_scaffold_project", serde_json::json!({})).await?;
+    let scaffold_result = call_tool(
+        &client,
+        "truenorth_scaffold_project",
+        serde_json::json!({ "profile": "kanban" }),
+    )
+    .await?;
     assert_receipt_change(
         &result_json(&scaffold_result)?,
         "truenorth_scaffold_project",
@@ -601,7 +578,7 @@ async fn scaffolds_a_project_over_the_client() -> anyhow::Result<()> {
     )?;
 
     assert!(root.join(".agent/layout.yml").is_file());
-    assert!(!root.join(".agent/profile.yml").exists());
+    assert!(root.join(".agent/profile.yml").is_file());
     assert!(root.join("AGENTS.md").is_file());
     assert!(root.join(".githooks/commit-msg").is_file());
     // Language-agnostic: no code manifests.
@@ -614,21 +591,86 @@ async fn scaffolds_a_project_over_the_client() -> anyhow::Result<()> {
 }
 
 #[tokio::test]
-async fn ontology_uri_is_an_unknown_resource() -> anyhow::Result<()> {
-    // 3.0.0 removed the ontology resource. A read of its URI fails, and no file is seeded.
+async fn disabled_ontology_is_absent_over_the_client() -> anyhow::Result<()> {
+    // Requirement 3.2, 3.3, 3.4: with the ontology feature disabled, the resource is not
+    // listed, a read of its URI errors as unknown, and no ontology file is seeded.
     let dir = tempdir().expect("temp dir");
     let root = dir.path().to_path_buf();
-    let (client, handle) =
-        connect_with(root.clone(), crate::engine::features::Features::default()).await?;
+
+    let (client, handle) = connect_with(
+        root.clone(),
+        crate::engine::features::Features {
+            ontology: false,
+            ..Default::default()
+        },
+    )
+    .await?;
+
+    // The ontology resource is not listed; the others still are (Requirement 3.2, 3.6).
+    let resources = client.list_all_resources().await?;
+    let uris: Vec<&str> = resources.iter().map(|r| r.uri.as_str()).collect();
+    assert!(
+        !uris.contains(&"truenorth://ontology"),
+        "ontology is not listed"
+    );
+    assert!(uris.contains(&"truenorth://state"), "state is still listed");
+    assert!(
+        uris.contains(&"truenorth://conventions"),
+        "conventions is still listed"
+    );
+
+    // A read of the ontology URI errors as an unknown resource (Requirement 3.3).
     let read = client
         .read_resource(ReadResourceRequestParams::new("truenorth://ontology"))
         .await;
-    assert!(read.is_err(), "reading the removed ontology URI errors");
-    assert!(!root.join(".agent/ontology.yml").exists());
+    assert!(read.is_err(), "reading a disabled ontology URI errors");
+
+    // No ontology file was seeded (Requirement 3.4).
+    assert!(
+        !root.join(".agent/ontology.yml").exists(),
+        "no ontology file is seeded when the feature is disabled"
+    );
+
     client.cancel().await?;
     handle.abort();
     Ok(())
 }
+
+#[tokio::test]
+async fn enabled_ontology_is_listed_and_seeds_on_read() -> anyhow::Result<()> {
+    // Requirement 3.1, 3.5: the enabled default lists the ontology resource and seeds the
+    // backing file on first read.
+    let dir = tempdir().expect("temp dir");
+    let root = dir.path().to_path_buf();
+
+    let (client, handle) = connect_with(
+        root.clone(),
+        crate::engine::features::Features {
+            ontology: true,
+            ..Default::default()
+        },
+    )
+    .await?;
+
+    let resources = client.list_all_resources().await?;
+    let uris: Vec<&str> = resources.iter().map(|r| r.uri.as_str()).collect();
+    assert!(uris.contains(&"truenorth://ontology"), "ontology is listed");
+
+    // First read seeds the backing file under .agent/ (Requirement 3.5).
+    let ontology = read_text(&client, "truenorth://ontology").await?;
+    assert!(ontology.contains("entities"), "the seeded ontology parses");
+    assert!(
+        root.join(".agent/ontology.yml").is_file(),
+        "seeded under .agent/"
+    );
+
+    client.cancel().await?;
+    handle.abort();
+    Ok(())
+}
+
+#[path = "profile_workflow_tests.rs"]
+mod profile_workflow_tests;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn concurrent_task_mutations_retain_every_accepted_update() -> anyhow::Result<()> {
@@ -762,12 +804,9 @@ async fn concurrent_mutation_matrix_remains_serializable() -> anyhow::Result<()>
         1
     );
 
-    // Issue #693: red runs the committed test template, so the fixture commits one and a
-    // failing test. The first red call succeeds; every later one is an invalid transition.
-    commit_tdd_fixture(&root);
     let tdd_args = serde_json::json!({
         "step": "red",
-        "test_file": "tests/feature.sh",
+        "failing_test_cmd": "false",
         "group_id": "concurrency",
         "files_to_modify": ["src/lib.rs"]
     });
@@ -781,6 +820,26 @@ async fn concurrent_mutation_matrix_remains_serializable() -> anyhow::Result<()>
         tdd_outcomes.into_iter().filter(|success| *success).count(),
         1
     );
+
+    let ontology_args = serde_json::json!({
+        "domain": "concurrency",
+        "source_paths": ["src"]
+    });
+    let ontology_outcomes = concurrent_tool_calls(
+        std::sync::Arc::clone(&client),
+        "truenorth_generate_ontology",
+        vec![ontology_args; 16],
+    )
+    .await;
+    assert_eq!(
+        ontology_outcomes
+            .into_iter()
+            .filter(|success| *success)
+            .count(),
+        1
+    );
+    let _: crate::engine::spec::Ontology =
+        crate::engine::yaml::from_str(&fs::read_to_string(root.join(".agent/ontology.yml"))?)?;
 
     let graph_outcomes = concurrent_tool_calls(
         std::sync::Arc::clone(&client),

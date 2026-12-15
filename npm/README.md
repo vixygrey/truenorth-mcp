@@ -14,13 +14,22 @@ mutation and multi-user or centralized-policy operation are unsupported. See the
 From an empty project directory, run:
 
 ```bash
-npx -y truenorth-mcp init
+npx -y truenorth-mcp init --profile generic
 ```
 
 `core` is always installed, including the explicitly retrievable
 `senior-developer` skill. Its canonical baseline is also delivered automatically
 in MCP initialization instructions unless the repository opts out. List the
-catalog with `npx -y truenorth-mcp skills list`. `core` is the only skill set.
+catalog and select independent optional sets with:
+
+```bash
+npx -y truenorth-mcp skills list
+npx -y truenorth-mcp init --profile generic --skill-set integrations --skill-set visual
+```
+
+`integrations` requires configured external services. `visual` may require Node.js, Python,
+Chrome, or Puppeteer. `maintainer` is only for TrueNorth repository maintenance and requires
+the versioned wiki sources.
 
 The wrapper selects the matching native package, forwards the bundled skills to the runtime,
 and creates a language-agnostic `.agent/`, `specs/`, and `skills/` workspace. It does not
@@ -34,6 +43,13 @@ Preview the versioned workspace plan before applying it:
 ```bash
 npx -y truenorth-mcp upgrade --check
 npx -y truenorth-mcp upgrade
+```
+
+Add or remove optional sets through the transactional upgrade:
+
+```bash
+npx -y truenorth-mcp upgrade --add-skill-set visual
+npx -y truenorth-mcp upgrade --remove-skill-set visual
 ```
 
 Apply acquires the writer lease, validates repository-owned configuration, then requires a clean
@@ -61,9 +77,8 @@ Register the wrapper as a stdio MCP server:
 ```
 
 The server reads and writes the governed project's `.agent/` workspace. Bootstrap before
-connecting, then commit the project's verify command as `verify:` in
-`.agent/config/gates.yml` before using lifecycle, task, and quality-gate tools.
-`TRUENORTH_VERIFY_CMD` in the MCP client environment overrides it.
+connecting, then configure the project's own `TRUENORTH_VERIFY_CMD` in the MCP client
+environment before using lifecycle, task, and quality-gate tools.
 
 By default, initialization instructions include the Senior Developer baseline.
 A conversation opt-out lasts only for that conversation. Persist a repository

@@ -45,9 +45,10 @@ fn seed_complete_repo() -> TempDir {
         fs::create_dir_all(agent.join(directory)).expect("create layout directory");
     }
     fs::write(agent.join("layout.yml"), "version: \"1\"\n").expect("write layout");
+    fs::write(agent.join("profile.yml"), "profile: issue-per-task\n").expect("write profile");
     fs::write(
         agent.join("config/rules.yml"),
-        "features:\n  senior_developer: false\n",
+        "features:\n  ontology: false\n",
     )
     .expect("write rules");
     fs::write(agent.join("spec/requirements.md"), "# Requirements\n").expect("write requirements");
@@ -132,11 +133,11 @@ fn complete_configuration_reports_ready_without_mutation() {
     assert_eq!(report["layout"]["status"], "ok");
     assert_eq!(report["backlog"]["status"], "ok");
     assert_eq!(report["features"]["status"], "ok");
-    assert!(report["features"].get("ontology").is_none());
-    assert_eq!(report["features"]["senior_developer"], false);
+    assert_eq!(report["features"]["ontology"], false);
+    assert_eq!(report["features"]["senior_developer"], true);
     assert!(report["features"].get("jev").is_none());
     assert_eq!(report["token_caps"]["status"], "ok");
-    assert!(report["token_caps"].get("skill_lean_tokens").is_none());
+    assert_eq!(report["token_caps"]["skill_lean_tokens"], 1500);
     assert_eq!(report["token_caps"]["tool_payload_tokens"], 4000);
     assert_eq!(report["token_caps"]["estimation"], "ceil(characters / 4)");
     assert_eq!(report["verify_gate"]["status"], "ok");
@@ -204,27 +205,6 @@ fn credential_gate_environment_name_fails_without_echoing_its_value() {
     );
     assert!(text.contains("GITHUB_TOKEN"));
     assert!(!text.contains(marker));
-    let stderr = String::from_utf8(output.stderr).expect("stderr is UTF-8");
-    assert!(stderr.contains("verify_gate"), "{stderr}");
-    assert!(!stderr.contains(marker), "stderr must not echo the value");
-}
-
-#[test]
-fn failure_stderr_never_echoes_the_configured_verify_command() {
-    // Issue #652: the stderr summary repeats section errors, never configured values.
-    let repo = seed_complete_repo();
-    fs::remove_file(repo.path().join(".agent/layout.yml")).expect("remove layout");
-    let marker = "verify-command-value-must-stay-private";
-    let output = run(repo.path(), &["--check-config"], Some(marker));
-    assert!(!output.status.success());
-    let stderr = String::from_utf8(output.stderr).expect("stderr is UTF-8");
-    assert!(stderr.contains("layout"), "{stderr}");
-    assert!(!stderr.contains(marker), "{stderr}");
-    assert!(
-        !String::from_utf8(output.stdout)
-            .expect("stdout is UTF-8")
-            .contains(marker)
-    );
 }
 
 #[test]
@@ -313,13 +293,15 @@ fn token_cap_overrides_are_reported_and_invalid_values_fail() {
     let rules = repo.path().join(".agent/config/rules.yml");
     fs::write(
         &rules,
-        "version: 2\nfeatures:\n  senior_developer: false\nruntime:\n  token_caps:\n    tool_payload_tokens: 3000\nadvisory:\n  custom: true\n",
+        "version: 2\nfeatures:\n  ontology: false\nruntime:\n  token_caps:\n    skill_lean_tokens: 1200\n    tool_payload_tokens: 3000\nadvisory:\n  custom: true\n",
     )
     .expect("override rules");
     let output = run(repo.path(), &["--check-config"], Some("true"));
     assert!(output.status.success());
     let report = parse_report(&output);
-    assert_eq!(report["features"]["senior_developer"], false);
+    assert_eq!(report["features"]["ontology"], false);
+    assert_eq!(report["features"]["senior_developer"], true);
+    assert_eq!(report["token_caps"]["skill_lean_tokens"], 1200);
     assert_eq!(report["token_caps"]["tool_payload_tokens"], 3000);
     assert_eq!(report["rules_config"]["version"], 2);
     assert_eq!(report["rules_config"]["blocks"]["runtime"], "enforced");
@@ -377,7 +359,7 @@ fn strict_mode_rejects_unknown_keys_and_legacy_unnamespaced_blocks() {
     // Strict check passes on clean v2 rules
     fs::write(
         &rules,
-        "version: 2\nfeatures:\n  senior_developer: true\nruntime:\n  token_caps:\n    tool_payload_tokens: 4000\nadvisory:\n  quality_gates:\n    coverage: 80\n",
+        "version: 2\nfeatures:\n  ontology: true\nruntime:\n  token_caps:\n    skill_lean_tokens: 1500\n    tool_payload_tokens: 4000\nadvisory:\n  quality_gates:\n    coverage: 80\n",
     )
     .expect("write clean v2 rules");
     let output = run(repo.path(), &["--check-config", "--strict"], Some("true"));
@@ -386,7 +368,7 @@ fn strict_mode_rejects_unknown_keys_and_legacy_unnamespaced_blocks() {
     // Strict check fails on unknown keys
     fs::write(
         &rules,
-        "version: 2\nfeatures:\n  senior_developer: true\nunknown_section:\n  bar: 1\n",
+        "version: 2\nfeatures:\n  ontology: true\nunknown_section:\n  bar: 1\n",
     )
     .expect("write unknown section");
     let output = run(repo.path(), &["--check-config", "--strict"], Some("true"));
@@ -414,7 +396,6 @@ fn retired_rules_warn_in_lenient_inspection_and_fail_strict_inspection() {
     .expect("write stale rules");
     let before = snapshot(repo.path());
     let expected = [
-        "`features.ontology` has no effect since 3.0.0 removed the ontology; delete it",
         "unknown key `features.jev`",
         "unknown configuration key `jev`",
         "unknown configuration key `protected_paths`",
@@ -488,268 +469,4 @@ fn upgrade_rejects_specs_package_path() {
         "upgrade must reject bundle declaring specs files"
     );
     assert!(String::from_utf8_lossy(&output.stderr).contains("specs"));
-}
-
-/// Initialize `root` as a git repository and add both scaffolded hooks at `mode`.
-fn seed_git_hooks(root: &Path, mode: u32) {
-    let ok = Command::new("git")
-        .args(["init", "-q", "-b", "main"])
-        .current_dir(root)
-        .env("GIT_CONFIG_GLOBAL", "/dev/null")
-        .env("GIT_CONFIG_NOSYSTEM", "1")
-        .status()
-        .expect("git init")
-        .success();
-    assert!(ok, "git init");
-    let hooks = root.join(".githooks");
-    fs::create_dir_all(&hooks).expect("hooks dir");
-    for name in ["commit-msg", "post-merge"] {
-        let path = hooks.join(name);
-        fs::write(&path, "#!/bin/sh\nexit 0\n").expect("hook");
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            fs::set_permissions(&path, fs::Permissions::from_mode(mode)).expect("hook mode");
-        }
-        #[cfg(not(unix))]
-        let _ = mode;
-    }
-}
-
-#[test]
-fn inactive_hooks_are_reported_without_failing_strict_diagnostics() {
-    // Issue #657: hooks are optional, so their state is advisory under --strict too.
-    let repo = seed_complete_repo();
-    seed_git_hooks(repo.path(), 0o755);
-    let before = snapshot(repo.path());
-    for args in [vec!["--check-config"], vec!["--check-config", "--strict"]] {
-        let output = run(repo.path(), &args, Some("cargo test"));
-        let report = parse_report(&output);
-        assert!(output.status.success(), "{args:?}: {report}");
-        let hooks = &report["git_hooks"];
-        assert_eq!(hooks["installed"], true);
-        assert_eq!(hooks["active"], false);
-        assert_eq!(hooks["hooks_path"], Value::Null);
-        let message = hooks["warnings"][0]["message"].as_str().expect("warning");
-        assert!(message.contains("core.hooksPath is not set"), "{message}");
-    }
-    assert_eq!(snapshot(repo.path()), before, "diagnostics change nothing");
-}
-
-#[cfg(unix)]
-#[test]
-fn active_hooks_report_a_non_executable_file() {
-    let repo = seed_complete_repo();
-    seed_git_hooks(repo.path(), 0o755);
-    let ok = Command::new("git")
-        .args(["config", "core.hooksPath", ".githooks"])
-        .current_dir(repo.path())
-        .status()
-        .expect("git config")
-        .success();
-    assert!(ok, "git config");
-    {
-        use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(
-            repo.path().join(".githooks/post-merge"),
-            fs::Permissions::from_mode(0o644),
-        )
-        .expect("hook mode");
-    }
-    let output = run(repo.path(), &["--check-config"], Some("cargo test"));
-    let report = parse_report(&output);
-    assert!(output.status.success(), "{report}");
-    let hooks = &report["git_hooks"];
-    assert_eq!(hooks["active"], true);
-    assert_eq!(hooks["hooks_path"], ".githooks");
-    assert_eq!(hooks["hooks"][1]["name"], "post-merge");
-    assert_eq!(hooks["hooks"][1]["executable"], false);
-    assert_eq!(hooks["warnings"].as_array().expect("warnings").len(), 1);
-    let warning = &hooks["warnings"][0];
-    assert!(
-        warning["remediation"]
-            .as_str()
-            .expect("remediation")
-            .contains("chmod +x .githooks/post-merge")
-    );
-}
-
-#[test]
-fn a_workspace_without_githooks_reports_no_hook_warnings() {
-    let repo = seed_complete_repo();
-    let output = run(repo.path(), &["--check-config"], Some("cargo test"));
-    let report = parse_report(&output);
-    assert!(output.status.success(), "{report}");
-    assert_eq!(report["git_hooks"]["installed"], false);
-    assert_eq!(report["git_hooks"]["warnings"], serde_json::json!([]));
-}
-
-#[test]
-fn the_report_has_no_profile_section_and_ignores_a_leftover_profile_file() {
-    // 3.0.0 has one workflow. A profile.yml left by an earlier release changes nothing.
-    let repo = seed_complete_repo();
-    fs::write(repo.path().join(".agent/profile.yml"), "profile: sprint\n").expect("profile");
-    let output = run(repo.path(), &["--check-config", "--strict"], Some("true"));
-    let report = parse_report(&output);
-    assert!(report.get("profile").is_none(), "{report}");
-    assert!(
-        !report["failed_checks"]
-            .as_array()
-            .expect("failed checks")
-            .iter()
-            .any(|name| name == "profile")
-    );
-}
-
-#[test]
-fn a_failed_check_is_named_in_failed_checks_and_on_stderr() {
-    // Issue #652: in CI, a missing verify command must not look like a layout failure.
-    let repo = seed_complete_repo();
-    let output = run(repo.path(), &["--check-config", "--strict"], None);
-    let report = parse_report(&output);
-    assert!(!output.status.success());
-    assert_eq!(report["failed_checks"], serde_json::json!(["verify_gate"]));
-    let message = report["verify_gate"]["error"]["message"]
-        .as_str()
-        .expect("gate message");
-    assert!(
-        message.contains("TRUENORTH_VERIFY_CMD is not set"),
-        "{message}"
-    );
-    let remediation = report["verify_gate"]["error"]["remediation"]
-        .as_str()
-        .expect("gate remediation");
-    assert!(remediation.contains("CI"), "{remediation}");
-    let stderr = String::from_utf8(output.stderr).expect("stderr is UTF-8");
-    assert!(stderr.contains("verify_gate"), "{stderr}");
-    assert!(stderr.contains("TRUENORTH_VERIFY_CMD"), "{stderr}");
-}
-
-#[test]
-fn a_ready_report_has_no_failed_checks_and_no_stderr() {
-    let repo = seed_complete_repo();
-    let output = run(repo.path(), &["--check-config"], Some("cargo test"));
-    let report = parse_report(&output);
-    assert!(output.status.success(), "{report}");
-    assert_eq!(report["failed_checks"], serde_json::json!([]));
-    assert!(
-        output.stderr.is_empty(),
-        "a ready report prints nothing on stderr"
-    );
-}
-
-/// Run `git` in `root` with no global or system config and a fixed identity.
-fn fixture_git(root: &Path, args: &[&str]) -> String {
-    let output = Command::new("git")
-        .args(["-c", "user.email=t@e.st", "-c", "user.name=T"])
-        .args(args)
-        .current_dir(root)
-        .env("GIT_CONFIG_GLOBAL", "/dev/null")
-        .env("GIT_CONFIG_NOSYSTEM", "1")
-        .output()
-        .expect("run git");
-    assert!(output.status.success(), "git {args:?}");
-    String::from_utf8(output.stdout)
-        .expect("utf-8")
-        .trim()
-        .to_string()
-}
-
-/// Write `.agent/config/gates.yml`, then commit the whole fixture. Returns `HEAD`.
-fn commit_gates(root: &Path, body: &str) -> String {
-    fs::write(root.join(".agent/config/gates.yml"), body).expect("gates file");
-    fixture_git(root, &["init", "-q", "-b", "main"]);
-    fixture_git(root, &["add", "-A"]);
-    fixture_git(root, &["commit", "-q", "-m", "chore: gates"]);
-    fixture_git(root, &["rev-parse", "HEAD"])
-}
-
-#[test]
-fn a_committed_gates_file_configures_the_verify_gate_without_an_override() {
-    // Issue #692: the committed file is enough; CI and clients need no variable.
-    let repo = seed_complete_repo();
-    let head = commit_gates(repo.path(), "version: 1\nverify: cargo test --locked\n");
-    let output = run(repo.path(), &["--check-config", "--strict"], None);
-    let report = parse_report(&output);
-    assert!(output.status.success(), "{report}");
-    let gate = &report["verify_gate"];
-    assert_eq!(gate["status"], "ok");
-    assert_eq!(gate["configured"], true);
-    assert_eq!(gate["source"], "repository");
-    assert_eq!(gate["config_commit"], head);
-    assert_eq!(gate["uncommitted_changes"], false);
-    assert_eq!(report["test_command"]["configured"], false);
-    assert!(
-        !String::from_utf8(output.stdout)
-            .expect("stdout")
-            .contains("cargo test --locked"),
-        "the command is never printed"
-    );
-}
-
-#[test]
-fn an_environment_override_is_reported_as_the_source() {
-    let repo = seed_complete_repo();
-    commit_gates(
-        repo.path(),
-        "version: 1\nverify: cargo test --locked\ntest: cargo test --locked {name}\n",
-    );
-    let output = run(repo.path(), &["--check-config"], Some("make check"));
-    let report = parse_report(&output);
-    assert!(output.status.success(), "{report}");
-    assert_eq!(report["verify_gate"]["source"], "environment");
-    assert_eq!(report["verify_gate"]["config_commit"], Value::Null);
-    assert_eq!(report["test_command"]["configured"], true);
-    assert_eq!(report["test_command"]["source"], "repository");
-}
-
-#[test]
-fn an_uncommitted_gates_edit_is_flagged_and_does_not_apply() {
-    let repo = seed_complete_repo();
-    commit_gates(repo.path(), "version: 1\nverify: cargo test --locked\n");
-    fs::write(
-        repo.path().join(".agent/config/gates.yml"),
-        "version: 1\nverify: \"true\"\n",
-    )
-    .expect("edit gates file");
-    let output = run(repo.path(), &["--check-config"], None);
-    let report = parse_report(&output);
-    assert!(output.status.success(), "{report}");
-    assert_eq!(report["verify_gate"]["uncommitted_changes"], true);
-    let warning = report["verify_gate"]["warning"]["message"]
-        .as_str()
-        .expect("warning");
-    assert!(warning.contains("not committed"), "{warning}");
-}
-
-#[test]
-fn an_invalid_committed_gates_file_fails_the_verify_gate() {
-    let repo = seed_complete_repo();
-    commit_gates(repo.path(), "version: 9\nverify: cargo test\n");
-    let output = run(repo.path(), &["--check-config"], None);
-    let report = parse_report(&output);
-    assert!(!output.status.success(), "{report}");
-    assert_eq!(report["failed_checks"], serde_json::json!(["verify_gate"]));
-    let message = report["verify_gate"]["error"]["message"]
-        .as_str()
-        .expect("message");
-    assert!(message.contains(".agent/config/gates.yml"), "{message}");
-    assert!(message.contains("version"), "{message}");
-}
-
-#[test]
-fn a_missing_verify_command_names_the_gates_file_first() {
-    let repo = seed_complete_repo();
-    let output = run(repo.path(), &["--check-config"], None);
-    let report = parse_report(&output);
-    let remediation = report["verify_gate"]["error"]["remediation"]
-        .as_str()
-        .expect("remediation");
-    let file = remediation
-        .find(".agent/config/gates.yml")
-        .expect("names the file");
-    let variable = remediation
-        .find("TRUENORTH_VERIFY_CMD")
-        .expect("names the override");
-    assert!(file < variable, "{remediation}");
 }

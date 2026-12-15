@@ -13,16 +13,21 @@ phase hands off to the next.
 
 ```text
 BOOTSTRAP   using-truenorth (first time only)
-DISCOVER    using-truenorth, elaborate-spec
-DESIGN      grill-me (design, docs, domain, or glossary mode)
-PLAN        plan-work
-INITIATE    kickoff-branch, guard-git
-EXECUTE     orchestrate-work, develop-tdd
-VERIFY      verify-work
-BUG?        fix-bug, verify-work
-REVIEW      review, security-review,
+DISCOVER    survey-context, research-first, elaborate-spec, map-codebase
+DESIGN      model-domain, define-language, grill-me (context-only or docs mode),
+            deepen-architecture, design-interface
+PLAN        scope-work, slice-tasks, plan-work, plan-tests, plan-release, plan-refactor,
+            assess-impact, change-request, seed-conventions
+INITIATE    kickoff-branch, guard-git, hook-commits, setup-environment
+SPIKE?      spike-prototype (feeds back to plan-work)
+EXECUTE     execute-group, develop-tdd + enforce-first, delegate-task, dispatch-agents
+VERIFY      verify-work, run-evals, validate-contracts, smoke-test
+BUG?        investigate-bug, fix-bug, validate-fix
+REVIEW      audit-code, request-review, respond-review, security-review,
             trace-requirement (report and gate modes)
-INTEGRATE   release-branch
+INTEGRATE   commit-message, release-branch, deploy, publish-package
+SUSTAIN     session-state, organize-workspace, stocktake-skills (ongoing)
+UTILITY     craft-skill, write-document (any phase)
 ```
 
 ## The core loop
@@ -30,17 +35,20 @@ INTEGRATE   release-branch
 ```mermaid
 flowchart TD
     Start([new session]) --> UT[using-truenorth]
-    UT --> Discover[Discover: elaborate-spec]
-    Discover --> Design[Design: grill-me]
-    Design --> Plan[Plan: plan-work]
+    UT --> SC[survey-context]
+    SC --> Discover[Discover: research-first, elaborate-spec]
+    Discover --> Design[Design: model-domain, grill-me, deepen-architecture]
+    Design --> Plan[Plan: scope-work, slice-tasks, plan-work]
     Plan --> Kickoff[kickoff-branch]
     Kickoff --> TDD[develop-tdd]
     TDD --> Verify[verify-work]
-    Verify --> Review[review]
-    Review --> Release[release-branch]
+    Verify --> Audit[audit-code]
+    Audit --> Review[request-review, respond-review]
+    Review --> Commit[commit-message]
+    Commit --> Release[release-branch]
     Release --> Done([merged])
 
-    TDD -.bug found.-> FixBug[fix-bug: verify-work]
+    TDD -.bug found.-> FixBug[fix-bug: investigate-bug, validate-fix]
     FixBug -.-> Verify
     Audit -.audit fails.-> TDD
     Review -.blocking finding.-> TDD
@@ -50,73 +58,77 @@ flowchart TD
 
 The `using-truenorth` bootstrap routes you from your situation to the first action.
 
-| Your situation                    | First action                              |
-| --------------------------------- | ----------------------------------------- |
-| An existing project, a new task   | Call `using-truenorth`                    |
-| A vague idea that needs shaping   | Call `elaborate-spec`                     |
-| A plan exists, ready to implement | Call `kickoff-branch`, then `develop-tdd` |
-| A bug to fix                      | Call `fix-bug`                            |
-| Code ready for review             | Call `review-change`                      |
-| Shipping a feature                | Call `release-branch`                     |
-| Unsure which skill fits           | Call the `search_skills` tool directly    |
+| Your situation                       | First action                                 |
+| ------------------------------------ | -------------------------------------------- |
+| A greenfield project, nothing set up | Call `seed-conventions`                      |
+| An existing project, a new task      | Call `survey-context`                        |
+| A vague idea that needs shaping      | Call `elaborate-spec`                        |
+| A plan exists, ready to implement    | Call `kickoff-branch`, then `develop-tdd`    |
+| A bug to fix                         | Call `investigate-bug`                       |
+| Code ready for review                | Call `audit-code`                            |
+| Shipping a feature                   | Call `commit-message`, then `release-branch` |
+| Unsure which skill fits              | Call the `search_skills` tool directly       |
 
 ## The planning spine
 
 Three skills run in strict order, and each states it is not a substitute for the others.
 
 ```text
-elaborate-spec  ->  plan-work
+scope-work  ->  slice-tasks  ->  plan-work
 (what/why)      (vertical slices)  (verifiable tasks)
 ```
 
-`plan-work` writes a test plan first for P0 or P1 work.
-`elaborate-spec` measures the impact before `plan-work` when a change touches a shared module.
+`plan-tests` slots between `slice-tasks` and `plan-work` for a P0 or P1 group.
+`assess-impact` runs before `plan-work` when a change touches a shared module.
 
 ## The bug-fix chain
 
 ```text
-fix-bug  ->  develop-tdd  ->  verify-work  ->  release-branch
+investigate-bug  ->  develop-tdd  ->  validate-fix  ->  release-branch
 ```
 
-`fix-bug` owns intake and the four-phase root-cause analysis, then hands the fix to
-`develop-tdd`. Its fast mode covers a guarded data-only fix.
+`investigate-bug` owns the four-phase root-cause analysis.
+`fix-bug` orchestrates the whole chain and sets the `fix_bug` flow.
 
 ## The review and integrate arc
 
 ```text
-verify-work  ->  review  ->  release-branch
+verify-work  ->  audit-code  ->  request-review  ->  respond-review  ->  commit-message  ->  release-branch
 ```
 
-`review-change` runs a self-audit first, then scales independent reviewers and specialist focus
-by risk. It passes only with no open blocking finding. `security-review` and `trace-requirement gate` block an
+`audit-code` is self-review, run first. `request-review` scales independent
+reviewer count and specialist focus from story risk; its pass rule is zero
+unresolved blockers. `security-review` and `trace-requirement gate` block an
 unsafe or untraceable merge in `release-branch`.
 
 ## Orchestration
 
-`orchestrate-work` carries a planned scope from branch to release and coordinates any
-subagents. Its reference lists the common skill chains:
+`orchestrate-project` coordinates a multi-phase project through the core loop with hard
+gates, calling `execute-group` as the sole conductor during Execute. `compose-workflow`
+chains skills into a named recipe. The Standard Recipe Library maps a command to a skill chain:
 
-| Command        | Skill chain                                     |
-| -------------- | ----------------------------------------------- |
-| `/check-stack` | using-truenorth, elaborate-spec, kickoff-branch |
-| `/plan`        | using-truenorth, elaborate-spec, plan-work      |
-| `/tdd`         | develop-tdd, verify-work                        |
-| `/build-fix`   | fix-bug, develop-tdd, verify-work               |
-| `/code-review` | review                                          |
-| `/ship`        | review, release-branch                          |
+| Command        | Skill chain                                      |
+| -------------- | ------------------------------------------------ |
+| `/check-stack` | survey-context, assess-impact, setup-environment |
+| `/plan`        | survey-context, research-first, plan-work        |
+| `/tdd`         | develop-tdd, enforce-first                       |
+| `/build-fix`   | investigate-bug, develop-tdd, validate-fix       |
+| `/code-review` | audit-code, request-review, respond-review       |
+| `/e2e`         | smoke-test, verify-work                          |
+| `/ship`        | audit-code, commit-message, release-branch       |
 
 ## security-review touches many phases
 
-`security-review` is a cross-phase skill. `orchestrate-work` runs it to threat-model a
-scope, `review-change` runs it when a change touches user data, authentication, or an
-external API, and `fix-bug` rates each bug's security impact. `plan-work` tasks carry a
-`security:` level. Its report gates `verify-work` and `release-branch`.
+`security-review` is a cross-phase skill. It integrates at nine touchpoints: `execute-group`
+threat modeling, `plan-work` (the `security:` field), conditional release prioritization,
+`audit-code`, `request-review`, `investigate-bug`, `validate-fix`, `verify-work` phase 5,
+and `release-branch` (the merge gate).
 
 ## A note on phase names
 
 The lifecycle uses one vocabulary: discover, design, plan, execute, review, and integrate.
 This is the runtime's phase enum, the typed contract the tools enforce. The six-phase lists
-in `orchestrate-work` and `using-truenorth` use these names. This manual uses the same
+in `orchestrate-project` and `survey-context` use these names. This manual uses the same
 vocabulary throughout.
 
 A few skills name a finer-grained activity within a phase, for example `kickoff-branch` as

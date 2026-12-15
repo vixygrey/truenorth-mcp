@@ -17,19 +17,45 @@ pub fn phase_for_skill(name: &str) -> String {
 /// The raw phase lookup, mirroring the legacy `PHASE_MAP` (`phase-map.ts`).
 fn phase_lookup(name: &str) -> Option<&'static str> {
     let phase = match name {
-        "using-truenorth" | "elaborate-spec" => "Discover",
+        "survey-context" | "research-first" | "using-truenorth" | "map-codebase"
+        | "elaborate-spec" => "Discover",
 
-        "grill-me" => "Design",
+        "model-domain"
+        | "define-language"
+        | "grill-me"
+        | "deepen-architecture"
+        | "design-interface" => "Design",
 
-        "plan-work" => "Plan",
+        "scope-work" | "slice-tasks" | "plan-work" | "plan-release" | "plan-refactor"
+        | "assess-impact" | "change-request" | "seed-conventions" | "plan-tests" => "Plan",
 
-        "develop-tdd" | "kickoff-branch" | "orchestrate-work" | "wire-ci" | "guard-git" => "Build",
+        "develop-tdd"
+        | "kickoff-branch"
+        | "execute-group"
+        | "spike-prototype"
+        | "craft-skill"
+        | "quick-fix"
+        | "setup-environment"
+        | "wire-observability"
+        | "wire-ci"
+        | "publish-package"
+        | "align-grid"
+        | "orchestrate-project"
+        | "guard-git"
+        | "hook-commits"
+        | "deploy"
+        | "smoke-test"
+        | "validate-contracts" => "Build",
 
-        "verify-work" | "review-change" | "fix-bug" | "trace-requirement" | "security-review" => {
-            "Verify"
-        }
+        "verify-work" | "validate-fix" | "audit-code" | "enforce-first" | "run-evals"
+        | "investigate-bug" | "fix-bug" | "inspect-quality" | "request-review"
+        | "respond-review" | "trace-requirement" | "security-review" => "Verify",
 
-        "release-branch" => "Release",
+        "release-branch" | "commit-message" => "Release",
+
+        "session-state" | "compose-workflow" | "delegate-task" | "dispatch-agents"
+        | "evolve-skill" | "migrate-spec" | "organize-workspace" | "reset-baseline"
+        | "stocktake-skills" | "write-document" => "Sustain",
 
         _ => return None,
     };

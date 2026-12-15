@@ -1,6 +1,6 @@
 # ADR-0009: Methodology Profiles as Fixed Data
 
-**Status:** Superseded by ADR-0023, which removed the methodology profiles in 3.0.0 (#726)
+**Status:** Accepted
 **Date:** 2026-09-13
 
 ## Context

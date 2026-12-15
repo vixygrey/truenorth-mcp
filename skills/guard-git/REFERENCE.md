@@ -65,7 +65,7 @@ It blocks a staged diff that adds one of:
 - `-----BEGIN ... PRIVATE KEY-----` blocks
 
 A match exits `1` and names the pattern and the fix. Bypass a false positive with `git
-commit --no-verify`, and prefer redacting the value. The `review-change` skill owns deeper
+commit --no-verify`, and prefer redacting the value. The `audit-code` skill owns deeper
 supply-chain review.
 
 ## Copy layout
@@ -185,7 +185,7 @@ shipped scripts and reports pass or fail:
 
 ```bash
 bash skills/guard-git/scripts/tests/run.sh
-# Expected: every test passes, "N passed, 0 failed", exit 0
+# Expected: "23 passed, 0 failed", exit 0
 ```
 
 The examples below run individual checks by hand. Run them from the directory that holds

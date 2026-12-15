@@ -1,9 +1,7 @@
 'use strict';
 
 async function bootstrap(ctx) {
-  await ctx.cli(['init', '--bundle-dir', `${ctx.repoRoot}/npm`]);
-  // Commit the gate commands, so every TDD step and the verify gate run them (#692, #693).
-  ctx.mutate('.agent/config/gates.yml', 'version: 1\nverify: node test.js\ntest: node {file}\n');
+  await ctx.cli(['init', '--profile', 'issue-per-task', '--bundle-dir', `${ctx.repoRoot}/npm`]);
   await ctx.git(['init', '-b', 'main']);
   await ctx.git(['config', 'user.email', 'eval@example.test']);
   await ctx.git(['config', 'user.name', 'Methodology Eval']);
@@ -18,7 +16,7 @@ async function run(ctx) {
     return;
   }
 
-  await ctx.startSession('feature');
+  await ctx.startSession('feature', { env: { TRUENORTH_VERIFY_CMD: 'node test.js' } });
   await ctx.callTool('feature', 'truenorth_record_task', {
     group_id: '435-fixture',
     group_kind: 'ticket',
@@ -38,7 +36,7 @@ async function run(ctx) {
   }
   await ctx.callTool('feature', 'truenorth_tdd_cycle', {
     step: 'red',
-    test_file: 'test.js',
+    failing_test_cmd: 'node test.js',
     files_to_modify: ['src/add.js'],
   });
   ctx.mutate(
@@ -48,6 +46,7 @@ async function run(ctx) {
   for (const step of ['green', 'refactor']) {
     await ctx.callTool('feature', 'truenorth_tdd_cycle', {
       step,
+      failing_test_cmd: 'node test.js',
       files_to_modify: ['src/add.js'],
     });
   }

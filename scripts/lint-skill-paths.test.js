@@ -61,16 +61,16 @@ test('rejects a qualified retired YAML cockpit path', () => {
 
 test('accepts an explicitly marked legacy migration source example', () => {
   const root = fixture(
-    'skills/example-skill/SKILL.md',
+    'skills/migrate-spec/SKILL.md',
     'Legacy source input: `state.yaml`. <!-- truenorth-lint: allow-legacy-cockpit-path -->\n',
   );
   const result = run(root);
   assert.strictEqual(result.status, 0, result.stderr);
 });
 
-test('rejects an unmarked stale output path inside a skill', () => {
+test('rejects an unmarked stale output path inside migrate-spec', () => {
   const root = fixture(
-    'skills/example-skill/SKILL.md',
+    'skills/migrate-spec/SKILL.md',
     'Generate `state.yaml` as the TrueNorth output.\n',
   );
   const result = run(root);
@@ -83,37 +83,4 @@ test('checks in-repo wiki pages', () => {
   const result = run(root);
   assert.notStrictEqual(result.status, 0);
   assert.match(result.stderr, /wiki\/Skills-Plan\.md:1/);
-});
-
-test('rejects an ADR directory outside specs/adr/ (#653)', () => {
-  const root = fixture(
-    'skills/model-domain/ADR-FORMAT.md',
-    'ADRs live in `docs/adr/` and use sequential numbering.\n',
-  );
-  const result = run(root);
-  assert.notStrictEqual(result.status, 0);
-  assert.match(result.stderr, /ADR path outside specs\/adr\//);
-  assert.match(result.stderr, /skills\/model-domain\/ADR-FORMAT\.md:1/);
-});
-
-test('rejects an ADR file example outside specs/adr/', () => {
-  const root = fixture('skills/commit-message/REFERENCE.md', '- `See-also: docs/ADR-001.md`\n');
-  const result = run(root);
-  assert.notStrictEqual(result.status, 0);
-  assert.match(result.stderr, /ADR path outside specs\/adr\//);
-});
-
-test('accepts specs/adr/ paths, including a per-context specs/adr/', () => {
-  const root = fixture(
-    'skills/model-domain/SKILL.md',
-    'Write `specs/adr/0001-orders.md`. A context keeps `src/ordering/specs/adr/`.\n',
-  );
-  const result = run(root);
-  assert.strictEqual(result.status, 0, result.stderr);
-});
-
-test('accepts the workspace manifest root file (ADR-0016)', () => {
-  const root = fixture('wiki/Troubleshooting.md', 'Read `.agent/workspace-manifest.yml`.\n');
-  const result = run(root);
-  assert.strictEqual(result.status, 0, result.stderr);
 });

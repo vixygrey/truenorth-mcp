@@ -54,7 +54,7 @@ compute the version.
 
 Use a runtime domain as the scope:
 
-- `engine` — the analysis and transform core (gate runner, watcher, git).
+- `engine` — the analysis and transform core (gate runner, ontology, tier, git).
 - `tools` — the MCP tools (`truenorth_*` and the ported catalog tools).
 - `resources` — the `truenorth://` resource layer.
 - `server` — the server wiring, the handler, and the watcher.
@@ -71,9 +71,10 @@ Be specific. Write `fix(engine)`, not `fix(core)`.
 A feature (0.1.0 to 0.2.0):
 
 ```text
-feat(tools): add truenorth_record_bug
-Record an external-tracker bug reference in .agent/tasks/bugs.json. Reject an
-invalid status with the allowed values and a remediation hint.
+feat(tools): add truenorth_verify_ontology
+
+Scan the changed files against the ontology baseline. Return the first violation
+with its constraint id and a remediation hint.
 
 Closes #22
 ```
@@ -100,9 +101,8 @@ client tool name.
 
 ## Pull requests
 
-- A PR merges with rebase, so every commit on the branch is a permanent history entry
-  on `main`. Each commit message follows this guide, and each commit body references
-  its issue.
+- One PR is one squash-merge commit on `main`. The squash subject and body follow
+  this guide, because that message is the permanent history entry.
 - Keep the PR title under 70 characters. Use the body for detail.
 - Structure the body as a summary of the change, what you tested, and any risk.
 - An AI co-author footer is allowed. Use a standard `Co-authored-by:` trailer when an

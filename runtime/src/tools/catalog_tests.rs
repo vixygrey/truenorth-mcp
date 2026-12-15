@@ -27,6 +27,7 @@ async fn catalog_json_respects_the_same_payload_cap() {
         repo.path().to_path_buf(),
         crate::engine::features::Features::default(),
         crate::engine::features::TokenCaps {
+            skill_lean_tokens: 100,
             tool_payload_tokens: 1,
         },
     ));
@@ -45,6 +46,7 @@ async fn oversized_graph_receipt_rejects_before_writing_cache() {
         repo.path().to_path_buf(),
         crate::engine::features::Features::default(),
         crate::engine::features::TokenCaps {
+            skill_lean_tokens: 100,
             tool_payload_tokens: 1,
         },
     ));

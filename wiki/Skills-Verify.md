@@ -16,49 +16,149 @@ what was promised". `verify-work` runs first, then the review chain.
 
 ### verify-work
 
-Proves that finished work does what it promised, through `truenorth_verify_gate` and the
-real product surface.
+The risk-scaled behavior and evidence gate.
 
-- **Task mode**: checks each `verify:` command, runs the gate, exercises at least one
-  changed behavior through the real surface, runs the required risk scenarios, and
-  records the evidence for `trace-requirement`.
-- **Bug-fix mode**: re-runs the regression test, adds a tested recurrence guard, sweeps
-  the codebase for the same defect class, and posts the resolution to the tracker issue.
-- **When to use it**: a task or a bug fix is implemented and you need to show it is done.
+- **What it does**: reads the story risk (P0 to P3), exercises at least one
+  story-specific observable behavior at every tier, runs the relevant mechanical
+  gates through `truenorth_verify_gate`, and records expected versus actual
+  results. Higher risk adds broader tests, UAT, security review, and P0 NFR
+  evidence. Its `--simulate-user` mode follows the Verification Script from a
+  fresh user perspective.
+- **When to use it**: after `execute-group` or `develop-tdd`, before `audit-code`,
+  or for a mock-user or user-observable simulation.
+- **Inputs**: active story tasks and spec, risk level, and project gate commands.
+- **Outputs**: persisted verification evidence with a mandatory behavior smoke.
+- **Hard gates**: not on `main`; every tier exercises changed behavior; at least
+  one gate provides a contiguous terminal verdict. Manual confirmation is
+  required only when acceptance criteria need human judgment.
+- **Modes**: default risk-scaled verification, `--smoke` for a hotfix, `--cli`
+  for a CLI tool, and `--simulate-user` for fresh-context gap discovery.
+- **Handoff**: gate READY, next `audit-code`.
+
+### enforce-first
+
+Apply the F.I.R.S.T test-quality rubric to a test suite.
+
+- **What it does**: applies the canonical F.I.R.S.T rubric from CONVENTIONS.md (Fast,
+  Independent, Repeatable, Self-Validating, Timely), identifies violating tests, and fixes
+  them.
+- **When to use it**: when `develop-tdd` is writing tests, or when test quality needs a
+  check. It is typically invoked internally by `develop-tdd`, and can run standalone.
+- **Modes**: default (all five criteria), or `--quick` (Fast, Independent, Self-Validating
+  only, used by `execute-group` after the audit gate).
+- **Hard gate**: all enforcement checks (lint, typecheck, tests, coverage) must pass. Do
+  not disable a check to reach green.
+
+### run-evals
+
+Eval-driven development. Define capability and regression evals before building.
+
+- **What it does**: defines evals with a code grader (a verify command) or a model grader
+  (an explicit rubric), and logs pass@k. (Phase: Verify.)
+- **When to use it**: before `develop-tdd` on a new feature, or when measuring agent
+  capability over runs.
+- **Note**: this skill is one of the verify-arc steps; see the workflow-order note below.
+
+---
 
 ## The review chain
 
-### review-change
+### audit-code
 
-Reviews a verified change before it lands. It absorbs the former `audit-code`,
-`request-review`, and `respond-review`.
+A self-review checklist the coding agent runs on its own work before dispatching a
+reviewer.
 
-- **Self-audit**: security, scope, tests, design, and cleanliness, with each failure
-  naming its location, consequence, evidence, and fix. A quick audit covers low-risk
-  work, and a non-interactive gate mode serves automation.
-- **Independent review**: fresh-context reviewers scaled to the risk, from two plus a
-  specialist at P0 to one light review at P3.
-- **Respond**: resolves every blocking finding, records a disposition for the rest, and
-  reruns `truenorth_verify_gate`. It stops after five rounds with an open blocker.
-- **Pass rule**: no open blocking finding. Reviewer counts and scores never decide it.
-- **When to use it**: after `verify-work` and before `release-branch`.
+- **What it does**: reads active project conventions, ranks changed files by
+  churn, and reports concrete defects across correctness, security, performance,
+  clarity, scope, dependencies, and test evidence. A style or size preference
+  cannot block without a convention violation or demonstrated consequence.
+- **When to use it**: before `request-review`, before committing, or on a
+  code-quality request.
+- **Modes**: default risk-scaled audit, `--quick` for eligible P2/P3 changes,
+  `--gate` for a blocker-only CI verdict, and `--parallel` for isolated checks.
+- **Hard gate**: each failure names its location, consequence or violated
+  convention, evidence, and remediation. Pass means no concrete blocker remains.
+- **Handoff**: gate READY, next `commit-message`. When it passes, suggest
+  `request-review`.
+
+### request-review
+
+Dispatch fresh reviewer agents with clean contexts. Reviewer count and focus
+follow story risk.
+
+- **What it does**: prepares a self-contained brief and dispatches two
+  independent reviewers for P0, one reviewer for P1 through P3, and an additional
+  security or domain specialist when the affected boundary requires it.
+- **When to use it**: after `audit-code` passes, before committing, or for an
+  independent audit.
+- **Inputs**: diff, feature behavior, active conventions, risk, verify command,
+  and behavior evidence.
+- **Outputs**: independent reports whose findings are blocking, non-blocking, or
+  advisory.
+- **Hard gate**: every risk-required reviewer completes, required verification
+  passes, and no blocking finding remains unresolved. No percentage score is
+  used. Five unsuccessful rounds require a human decision.
+- **Handoff**: `respond-review` for all findings.
+
+### respond-review
+
+Act on reviewer feedback systematically.
+
+- **What it does**: reads every finding, preserves or assigns its blocking,
+  non-blocking, or advisory class, resolves blockers first, records every
+  disposition, and runs the required suite.
+- **When to use it**: after `request-review` returns a report.
+- **Hard gate**: every reviewer comment must be addressed and no blocker may
+  remain open. Fix it, document evidence-backed disagreement, or ask for
+  clarification.
+- **Handoff**: `commit-message`.
+
+---
 
 ## The bug-fix chain
 
+### investigate-bug
+
+The end-to-end bug entry point: history check, RCA, fix approach, TDD plan, and tracker update.
+
+- **What it does**: reads lean local references and prior external issue history, captures
+  the problem with a security-impact assessment, and runs four ordered RCA phases:
+  reproduce the failure with evidence, isolate the responsible boundary, rank hypotheses
+  with falsification tests, and verify one root cause. It posts the detailed RCA and TDD
+  plan to the same external issue and records or updates only the lean local reference
+  through `truenorth_record_bug`.
+- **When to use it**: when the user reports a bug, mentions triage, or wants to plan a fix.
+- **Hard gate**: do not propose a fix, implementation change, or TDD plan until the Verify
+  phase confirms one root cause with reproducible evidence.
+- **Handoff**: `kickoff-branch` to create a fix branch.
+
 ### fix-bug
 
-The one path for a defect, from report to merged fix. It brings intake, root-cause
-analysis, and the data-only fast path together in a single skill.
+The bug-fix orchestrator. Sets the fix_bug flow and chains the bug-fix skills.
 
-- **Intake mode**: a QA conversation that logs each bug in the external tracker and
-  records a lean reference through `truenorth_record_bug`.
-- **Investigate mode**: a four-phase root-cause analysis (reproduce, isolate,
-  hypothesize, verify), a red-green fix plan posted to the issue, then `kickoff-branch`,
-  `develop-tdd`, `verify-work`, and `release-branch`.
-- **Fast mode**: a guarded one-file, five-line data fix. A change in source code still
-  runs one `truenorth_tdd_cycle` slice, because the commit check requires it.
-- **When to use it**: someone reports a defect, wants a QA session, or a gate turns red
-  during other work.
+- **What it does**: sets `active_flow: fix_bug`, then runs the chain: `investigate-bug`
+  (which owns the complete four-phase RCA), `develop-tdd`, `validate-fix`, and
+  `release-branch`. It supports entry without a user-reported bug for a red baseline or CI failure.
+- **When to use it**: when the user reports a defect.
+- **Hard gate**: set the fix_bug flow and step before starting.
+- **Handoff**: resumes from `bug_cycle.current_step`.
+
+### validate-fix
+
+Prove a fix works before declaring it done, and harden against recurrence.
+
+- **What it does**: re-runs the originally failing test, the full suite, typecheck, and
+  lint through `truenorth_verify_gate`, adds at least one hardening mechanism, generalizes
+  the fix across the defect class, posts resolution and behavioral evidence to the same
+  external issue, and updates its lean local reference through `truenorth_record_bug`.
+- **When to use it**: after implementing a bug fix, when the user asks "is this fixed?", or
+  before closing an investigation.
+- **Hard gates**: the fix must not regress. Never use a type-ignore or lint-disable to fix
+  a bug. Never mark done while any test fails. Loop until the behavior is proven in a single
+  run.
+- **Handoff**: `audit-code`, then `commit-message`.
+
+---
 
 ## Security and quality
 
@@ -68,17 +168,28 @@ Security analysis of code changes, tracing data flow across files.
 
 - **What it does**: resolves scope, researches trust boundaries, assesses
   vulnerabilities, applies proven exclusions, and reports three sections:
-  `Confirmed findings`, `Needs investigation`, and `Excluded`. The report names the
-  commit range it covers.
+  `Confirmed findings`, `Needs investigation`, and `Excluded`.
 - **When to use it**: when reviewing pending changes, before `release-branch`,
-  during `verify-work`, during `orchestrate-work` threat modeling, or on request.
-- **Blocking rule**: requires git context. Confirmed unresolved HIGH/CRITICAL
+  during `verify-work`, during `execute-group` threat modeling, or on request.
+- **Hard gate**: requires git context. Confirmed unresolved HIGH/CRITICAL
   findings block. An uncertain potentially HIGH/CRITICAL path remains visible
   under `Needs investigation` and requires explicit disposition before release.
   Confidence alone never suppresses either class.
-- **Integration**: it touches `orchestrate-work`, `plan-work`,
-  `review-change`, `fix-bug`,
+- **Integration**: it touches `execute-group`, `plan-work`, `plan-release`,
+  `audit-code`, `request-review`, `investigate-bug`, `validate-fix`,
   `verify-work`, and `release-branch`.
+
+### inspect-quality
+
+An interactive QA session that creates external issues and lean local references.
+
+- **What it does**: listens to the user's problem, clarifies lightly, explores the codebase
+  in the background for context and domain language, decides single-issue versus breakdown,
+  creates or updates the external issue, and records only its canonical id, URL, status,
+  linked task or group, and tags through `truenorth_record_bug`.
+- **When to use it**: to report bugs, do QA, or run a QA session.
+- **Hard gate**: quality metrics must be monitored. Surface a degrading metric as a
+  blocker; do not accept a regression.
 
 ### trace-requirement
 
@@ -91,11 +202,10 @@ Build and gate one versioned traceability report from durable project evidence.
   comments are optional legacy hints, never required proof.
 - **When to use it**: report mode after `verify-work`; gate mode before
   `release-branch`.
-- **Blocking rules**: a missing, unreadable, unsupported, stale, or materially
+- **Hard gates**: a missing, unreadable, unsupported, stale, or materially
   incomplete report fails. A failed receipt remains authoritative.
 - **Waivers**: WAIVED requires an explicit approval with owner, rationale, scope,
-  and timestamp. A waiver covers only non-blocking concerns, never a FAIL, and missing
-  evidence is not a waiver.
+  and timestamp. Missing evidence is not a waiver.
 - **Handoff**: route evidence gaps to their planning, implementation, or
   verification owner. A passing or validly waived gate hands off to
   `release-branch`.

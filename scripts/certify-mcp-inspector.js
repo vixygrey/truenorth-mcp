@@ -109,6 +109,7 @@ function main() {
         protocol_version: protocolVersion,
       },
       fixture: {
+        profile: 'generic',
         packaged_wrapper: true,
         install_scripts: false,
         disposable_workspace: true,

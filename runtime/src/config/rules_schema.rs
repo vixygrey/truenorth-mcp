@@ -207,17 +207,7 @@ fn validate_features_block(
         for (k, v) in map {
             if let Some(k_str) = k.as_str() {
                 match k_str {
-                    "ontology" => {
-                        let msg = "`features.ontology` has no effect since 3.0.0 removed the \
-                                   ontology; delete it"
-                            .to_string();
-                        if strict {
-                            errors.push(msg);
-                        } else {
-                            warnings.push(msg);
-                        }
-                    }
-                    "senior_developer" => {
+                    "ontology" | "senior_developer" => {
                         if !v.is_bool() {
                             errors.push(format!(
                                 "`features.{k_str}` must be a boolean (true or false)"
@@ -226,6 +216,7 @@ fn validate_features_block(
                     }
                     unknown => {
                         let sug = match unknown {
+                            "ontolgy" => Some("ontology"),
                             "senior-developr" | "senior_developr" => Some("senior_developer"),
                             _ => None,
                         };
@@ -260,10 +251,7 @@ fn validate_token_caps_block(
         for (k, v) in map {
             if let Some(k_str) = k.as_str() {
                 match k_str {
-                    "skill_lean_tokens" => warnings.push(format!(
-                        "`{prefix}.skill_lean_tokens` has no effect since 3.0.0 removed skill tiers; delete it"
-                    )),
-                    "tool_payload_tokens" => {
+                    "skill_lean_tokens" | "tool_payload_tokens" => {
                         if let Some(n) = v.as_u64() {
                             if n == 0 {
                                 errors
@@ -274,7 +262,9 @@ fn validate_token_caps_block(
                         }
                     }
                     unknown => {
-                        let sug = if unknown.contains("payload") {
+                        let sug = if unknown.contains("lean") {
+                            Some("skill_lean_tokens")
+                        } else if unknown.contains("payload") {
                             Some("tool_payload_tokens")
                         } else {
                             None
